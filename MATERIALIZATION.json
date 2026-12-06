@@ -18,7 +18,7 @@
     }
   ],
   "trackedPage": "site/maxima/examples.qmd",
-  "trackedPageSha256": "eeb1bfb47797e384d3fe4468f8149e9851bbabc1b6373de240589f0c94d6afe6",
+  "trackedPageSha256": "6dbff769d66f39560f154b76d51d65b07f629cf39b84b877dbcbaf688774d28f",
   "backends": [
     "sympy",
     "maxima"
@@ -139,8 +139,8 @@
   "parentPresentation": [
     {
       "path": "maxima/examples.html",
-      "sourceSha256": "1a32e851c6b76f8c29fcd26cc4ea2abfbfb3f300c9364a59fc3f69d1971facf0",
-      "materializedSha256": "e48166ad99ddbe8e58aa882e34a8d84df790938b37b8a960b13cdc9996fa862b",
+      "sourceSha256": "8863bb31b3fadc2d787b318f52ee75e970e150239d505a810c9aad2b1b17b7f6",
+      "materializedSha256": "61caddf4899750b7949205cab696a9b4a593e9a23bb69f7b995e10e5115873df",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": [
         "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
@@ -148,29 +148,29 @@
     },
     {
       "path": "maxima/native.html",
-      "sourceSha256": "1a3b9962dbef692422355b0e5e6e7825f81943a84acee8ef4e6e30285bf0449c",
-      "materializedSha256": "37f8a3a81d707798fcd7ae49e82df5dbf11de9575f8d4e0cfffeccc4e3701f75",
+      "sourceSha256": "dfeb7a39698a9a03cab9ac0a9b0883d6c521791dc209fbf34ecb636280165a47",
+      "materializedSha256": "d27a58488dbc350f6c2fe092760b4c8f38f5bd845f6a704f00ae17e3747fbb5d",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     },
     {
       "path": "maxima/data-flow.html",
-      "sourceSha256": "c383711b0ceabb33515810070819120d86d1b691476fe60f14d4683806bf2e10",
-      "materializedSha256": "955a01b47eab50d746e61e204c442bd48406f5feb87da1c809445d223c7de932",
+      "sourceSha256": "7d8c5e4a7f1ce7c5a390f2cf49dddf70c11915925db6d7111a327b21f2ac738d",
+      "materializedSha256": "250aa4683bd88d0a71f2660bc4abb1427205bf3934b50d46c6cde8888d28a115",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     },
     {
       "path": "maxima/startup.html",
-      "sourceSha256": "77fdfeec74a011021c9330365bccf51724f2c0e13925930526f136ee06faeffc",
-      "materializedSha256": "ef8fc024cbc05f529b404dfa667fbdb27426898333bf27afcd5cd620a14374a0",
+      "sourceSha256": "10f8e3a9f6952b51dbe684a6ceb2791391c85d66c83dca13fb3750175ee0363b",
+      "materializedSha256": "e1d031adab0c38e03ac6ba4aa0ac9a9017a1464fc5552430ab9a72d7010ff39e",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     },
     {
       "path": "licenses.html",
-      "sourceSha256": "1f856491637ddf45b078e8aec7ff1ff1e1723b0964e58ebfc6cc052e218131da",
-      "materializedSha256": "39e3e902ccb28835aff94a4fd9110aed5f158d5c1239ed5e9b8b1ec9bcb4a885",
+      "sourceSha256": "9543f8ca6863f119a9637018751a6413197e1650493f1cf947dc5670ab67c7bd",
+      "materializedSha256": "66e9091df5e97da87f7efe8f75774719f3c93ce518ccc35cd5c7c3852d7a0f6c",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     }
@@ -178,8 +178,8 @@
   "renderedPagePatches": [
     {
       "path": "maxima/examples.html",
-      "sourceSha256": "e48166ad99ddbe8e58aa882e34a8d84df790938b37b8a960b13cdc9996fa862b",
-      "materializedSha256": "8ced26d6f4d3908e3910dd92083ce3d97b37f73b2529157ea05a723b0934853f",
+      "sourceSha256": "61caddf4899750b7949205cab696a9b4a593e9a23bb69f7b995e10e5115873df",
+      "materializedSha256": "11d7b3707bec0b73d42bf43806e03929263b7fad3660b6ab83a0478719367212",
       "obsoleteEs6PolyfillRemoved": 1,
       "sourcePanelCount": 36,
       "authoredBlocks": [
@@ -623,7 +623,7 @@
   "postRender": {
     "script": "scripts/site/post-render.py",
     "scriptSha256": "07b5d1217f4516641cccdeac64c6aa4169abaf0999805f83dcd3b9105e0f2578",
-    "trackedPageSha256": "eeb1bfb47797e384d3fe4468f8149e9851bbabc1b6373de240589f0c94d6afe6",
+    "trackedPageSha256": "6dbff769d66f39560f154b76d51d65b07f629cf39b84b877dbcbaf688774d28f",
     "renderedCards": 36,
     "renderedPairs": 18,
     "renderedSourcePanels": 36,
