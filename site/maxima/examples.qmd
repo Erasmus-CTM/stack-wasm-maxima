@@ -10,6 +10,12 @@ ai-feedback:
     math-exercise: brief-mathematics
 ---
 
+::: {.callout-note}
+## Maintained native STACK pages have moved
+
+This page is part of the prototype and test bench for the native Maxima backend in this repository. The maintained native STACK pages, which use the runtime-v3 release, are on the ctm-stack site: [native STACK overview](https://erasmus-ctm.github.io/ctm-stack/native/), with [simple native questions](https://erasmus-ctm.github.io/ctm-stack/native/simple.html), [STACK XML with JSXGraph](https://erasmus-ctm.github.io/ctm-stack/native/jsxgraph.html) and the [corpus on Maxima](https://erasmus-ctm.github.io/ctm-stack/native/corpus.html).
+:::
+
 Each question appears twice: **SymPy** first, then **Maxima**. Both copies use the same question, options, seed and variants. Choose the same variant number in both copies to compare their assessment. Answers, validation, feedback and reset are independent.
 
 Press **Validate answers** to inspect each interpreted response, then **Check answer** to grade it. After an edit, validate again. The first assessment loads that backend; Maxima can take longer to initialize.
