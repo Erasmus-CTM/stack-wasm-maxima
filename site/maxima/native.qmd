@@ -7,6 +7,12 @@ header-includes:
     <style>.stack-native-backend pre { max-width: 100%; overflow-x: auto; }</style>
 ---
 
+::: {.callout-note}
+## Maintained native STACK pages have moved
+
+This page is the prototype and test bench for the native Maxima backend in this repository. The maintained native STACK pages, which use the runtime-v3 release, are on the ctm-stack site: [native STACK overview](https://erasmus-ctm.github.io/ctm-stack/native/), with [simple native questions](https://erasmus-ctm.github.io/ctm-stack/native/simple.html), [STACK XML with JSXGraph](https://erasmus-ctm.github.io/ctm-stack/native/jsxgraph.html) and the [corpus on Maxima](https://erasmus-ctm.github.io/ctm-stack/native/corpus.html).
+:::
+
 These exercises use the same CTM question controls as the [backend comparison](examples.qmd).
 Question variables, supported input validation and native response-tree nodes run through
 STACK's Maxima libraries in WebAssembly. Native questions start without Python. A visited
