@@ -8,7 +8,7 @@ The Maxima and ECL in the runtime are M. Gerbershagen's Emscripten port of them,
 
 | Source | Repository of the port | Pinned commit | Version |
 |---|---|---|---|
-| Maxima | `gitlab.com/mgerbershagen/maxima` | `813903d33f5ccca09cbe3086dbfe5e228521da52` | `branch_5_49_base_90_g813903d33` (the port's tag `branch-5_49-base` plus 90 commits; not the 5.49 release) |
+| Maxima | `gitlab.com/mgerbershagen/maxima` | `813903d33f5ccca09cbe3086dbfe5e228521da52` | `branch_5_49_base_90_g813903d33` (`git describe`: 90 commits after the tag `branch-5_49-base`) |
 | ECL | `gitlab.com/mgerbershagen/ecl` | `e4bdb2e5b1e444e1773032a53650773848f4d6cd` | 26.3.27 |
 
 The runtime is built with Emscripten 4.0.10. [`runtime/build/check-upstream.py`](runtime/build/check-upstream.py) reports drift of the port's branches from the pins and changes nothing: the Maxima port's branch `emscripten-port-deployed` and the ECL port's branch `maxima-emscripten-hacks-wip`. The second is a work-in-progress branch of the port.

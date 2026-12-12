@@ -6,7 +6,7 @@ That stays true for the repository. The published GitHub Pages site, however, do
 
 | Component | Licence as recorded on the page |
 |---|---|
-| Maxima development build `branch_5_49_base_90_g813903d33` (5.49 branch base plus 90 commits, not the 5.49 release) | GNU GPL version 2 (Maxima `COPYING`; "only" or "or later" is not stated there, GitLab labels the port "v2.0 or later"); share packages and some core files carry their own notices |
+| Maxima development build `branch_5_49_base_90_g813903d33` (`git describe`: 90 commits after the tag `branch-5_49-base`) | GNU GPL version 2 (Maxima `COPYING`; "only" or "or later" is not stated there, GitLab labels the port "v2.0 or later"); share packages and some core files carry their own notices |
 | ECL 26.3.27, with bundled GMP 4.2.1 and Boehm GC 8.2.8 | LGPL-2.1-or-later (ECL and GMP); Boehm-GC (garbage collector); ECL's LOOP (MIT and Symbolics notice, reproduced in `site/LICENSES/`) and `contrib/ecl-cdb` (LGPL-2.0-or-later) are excepted from the LGPL-2.1 grant |
 | gnuplot 6.1 patchlevel 0 (2025-02-15) | gnuplot's own licence (its `Copyright` file); the exported `libgnuplot_main` suggests a modified build, and where its patches are published was not determined |
 | Emscripten glue and system libraries | MIT or NCSA; musl MIT; LLVM libraries Apache-2.0 with LLVM exception |
