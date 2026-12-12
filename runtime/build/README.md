@@ -16,23 +16,25 @@ describes the parent configuration. No optimized runtime has been accepted.
 AC's 23 October decision removes external gnuplot completely before compiler
 optimization or any other trim. This branch removes its source pin/archive,
 source checkout, build/bootstrap commands, delivered library, plot module and
-the old derived Makefile patch/applicator. The pending upstream patch offer is
+the old derived Makefile patch/applicator. The pending patch offer is
 closed because that patch is no longer carried. Historical failed runs remain
 available; no old evidence is presented as a result of this configuration.
 
 Maxima, ECL, Emscripten, SDK archives, both STACK revisions and notices remain
-exactly pinned. `pins.json` has no gnuplot source and no build patch. Original
-Maxima/ECL mathematical sources and STACK sources are unchanged.
+exactly pinned. `pins.json` has no gnuplot source and no build patch. The
+port's Maxima and ECL sources at their pins and the STACK sources are unchanged by this configuration
+(the declared ECL overlay is described at the top of this file).
 
 ## Build and artifact
 
-The unchanged upstream Makefile builds native ECL32, native Maxima, cross ECL,
+The port's unchanged Makefile (`wasm/Makefile` of the pinned Maxima port, Marius
+Gerbershagen's Emscripten port at `gitlab.com/mgerbershagen/maxima`) builds native ECL32, native Maxima, cross ECL,
 main Wasm, share/index and loader files. Its optional-module targets impose an
 artificial plot prerequisite. Their actual ASDF systems depend only on
-`maxima/core`, so `build.sh` invokes the pinned upstream
+`maxima/core`, so `build.sh` invokes the pinned port's
 `cross-compile-maxima-module` directly for the eight nonplot modules and copies
 the resulting Wasm bundles. It creates no placeholder plot target and changes
-no upstream recipe. Browser plot/gnuplot outputs and external source/archive
+no recipe of the port. Browser plot/gnuplot outputs and external source/archive
 paths must be absent.
 
 Two jobs run on independent fresh Ubuntu hosted runners without source, SDK,
@@ -106,7 +108,7 @@ still performs startup, measured separately by the warm-profile reload samples.
 This build change does not implement PWA caching.
 
 Focused run 39920599300 stopped before compilation when the strict Git-blob
-source check caught upstream libffi `eol=crlf` checkout conversion. Source
+source check caught the bundled libffi's `eol=crlf` checkout conversion. Source
 preparation now disables text conversion only in repository-local Git metadata
 for Maxima/ECL compilation checkouts. Canonical archive generation temporarily
 omits that override, preserving the original archive policy and pinned hashes.

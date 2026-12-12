@@ -2,7 +2,7 @@
 
 This separate experiment augments a successful owned-build artifact with gzip-9
 and Brotli-11 sidecars. It preserves all original raw runtime bytes, canonical
-hashes, upstream notices, full source archives, recipe and source manifest.
+hashes, the notices of the pinned sources, full source archives, recipe and source manifest.
 Compression itself trims no file or changes a mathematical source/compiler flag, and the
 published site and default serving behavior are unchanged.
 
