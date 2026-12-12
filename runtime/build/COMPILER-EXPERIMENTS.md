@@ -1,6 +1,6 @@
 # Production selection and historical compiler experiments
 
-The runtime-v3 proposal registers `ecl-oz-maxima-oz` as production, retaining explicit legacy comparator choices. See [selection results](../../measurements/2026-10-25-maxima-oz-selection/README.md), the [collector repair](../../measurements/2026-10-25-maxima-oz-selection/gc-root-cause/README.md), and [release acceptance](PRODUCTION-ACCEPTANCE.md). The original experimental notes below describe earlier revisions.
+The runtime-v3 release registered `ecl-oz-maxima-oz` as production, retaining explicit legacy comparator choices. See [selection results](../../measurements/2026-10-25-maxima-oz-selection/README.md), the [collector repair](../../measurements/2026-10-25-maxima-oz-selection/gc-root-cause/README.md), and [release acceptance](PRODUCTION-ACCEPTANCE.md). The original experimental notes below describe earlier revisions.
 
 # Scoped ECL compiler experiments â€” local draft
 
@@ -10,10 +10,12 @@ whose two cold builds and independent artifact review passed in
 Full compiler-experiment CI and independent review are pending. There is no
 measured optimization benefit and no selected replacement runtime.
 
-The current isolated draft applies the same exact target ECL root-scanner
-overlay to every profile; see [ECL-ROOT-OVERLAY.md](ECL-ROOT-OVERLAY.md). Its
-original source archives remain pinned, and the source-integrity declaration
-records the derivation. Earlier compiler evidence does not accept this overlay.
+runtime-v4 applies no source overlay to any profile: the pinned ECL already links with
+the pass list `flatten,spill-pointers,simplify-locals-notee-nostructure,vacuum,coalesce-locals,reorder-locals,strip-debug`
+(`pinnedEclGcPasses` in `compiler-profiles.json`), so the comparison profiles
+`baseline`, `ecl-oz` and `ecl-o2` flatten before they spill as well. The compiler evidence
+requires that list in the configure output and in the executed Binaryen run. Evidence
+recorded for runtime-v3 (plain `--spill-pointers`) does not apply to this pin.
 
 The capability inventory, source pins, mathematical sources, STACK sources,
 startup adapter and Lisp optimization policy stay the same for all profiles.
