@@ -150,6 +150,36 @@ class CompilerEvidence(unittest.TestCase):
         # Release names only profiles that are listed as releasable.
         self.assertNotEqual(module.production_name(),'gc-control-plain-spill')
 
+    def test_maxima_units_without_a_printed_command_use_their_executed_emcc_driver(self):
+        # The Maxima cross compiler of ECL 26.5.5 prints no C compiler command; the executed driver is the raw argv.
+        def executed(body):
+            lines=[]
+            for line in body.decode().splitlines():
+                if line.startswith(';;; ') and ' -c ' in line and '/emcc ' in line:
+                    argv=shlex.split(line.removeprefix(';;;').lstrip())
+                    lines.append('123 execve('+json.dumps(argv[0])+', '+json.dumps(argv)+', 0x123 /* 50 vars */) = 0')
+                elif '/clang ' in line or '/wasm-opt ' in line:
+                    argv=shlex.split(line)
+                    lines.append('123 execve('+json.dumps(argv[0])+', '+json.dumps(argv)+', 0x123 /* 50 vars */) = 0')
+                else:lines.append(line)
+            return ('\n'.join(lines)+'\n').encode()
+        for profile in profiles()['profiles'].values():
+            ecl,maxima=traces(profile)
+            result=derive(CONFIG,TARGET,ecl,executed(maxima),profile)
+            self.assertTrue(result['maximaGeneratedUnits'])
+            self.assertTrue(all('executed emcc driver' in row['sourceClassEvidence'] for row in result['maximaGeneratedUnits']))
+            # A unit with no raw command of either kind is still rejected,
+            lines=executed(maxima).decode().splitlines()
+            index=next(i for i,line in enumerate(lines) if line.startswith('123 execve') and '/emcc' in line and 'residu.c' in line)
+            with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl,('\n'.join(lines[:index]+lines[index+1:])+'\n').encode(),profile)
+            # as is a driver for another output,
+            lines[index]=lines[index].replace('residu.o','another.o')
+            with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl,('\n'.join(lines)+'\n').encode(),profile)
+        # and the fallback never admits a C file outside the generated Lisp locations.
+        ecl,maxima=traces(compiler_profile('ecl-oz'))
+        other=executed(maxima).decode().replace('/repo/sources/maxima/src/binary-ecl/wasm32-emscripten/maxima/residu.c','/repo/sources/maxima/src/hand-written.c')
+        with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl,other.encode(),compiler_profile('ecl-oz'))
+
     def test_relative_sdk_source_requires_both_exact_root_anchors(self):
         anchors=['-ffile-prefix-map=/repo/sources/emsdk/upstream/emscripten=/emsdk/emscripten',
                  '-ffile-prefix-map=../../..=/emsdk/emscripten','-fdebug-compilation-dir=/emsdk/emscripten']
