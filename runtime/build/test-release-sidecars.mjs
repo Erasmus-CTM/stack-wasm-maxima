@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,readFile,writeFile,rm,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {gunzipSync,brotliDecompressSync} from 'node:zlib';
+import {gunzipSync,gzipSync,brotliDecompressSync} from 'node:zlib';
 import {buildSidecars,verifySidecars,settings} from './release-sidecars.mjs';
 const sha=body=>createHash('sha256').update(body).digest('hex');
 const root=await mkdtemp(join(tmpdir(),'sidecars-'));
@@ -48,6 +48,16 @@ try {
  const t2=await fixture();const d2=await buildSidecars(t2.artifact,t2.output);
  await writeFile(join(t2.output,'runtime/libecl.so.gz'),Buffer.from('not gzip'));
  await assert.rejects(()=>verifySidecars(t2.artifact,t2.output),'A forged gzip sidecar must be rejected');
+ // A well-formed sidecar that is not the recorded file is rejected: another encoding of the same bytes, and other bytes with a forged record.
+ const t2b=await fixture();const d2b=await buildSidecars(t2b.artifact,t2b.output);
+ await writeFile(join(t2b.output,'runtime/libecl.so.gz'),gzipSync(bodies['libecl.so'],{level:1}));
+ await assert.rejects(()=>verifySidecars(t2b.artifact,t2b.output),'Another gzip encoding of the same bytes is not the recorded file');
+ const t2c=await fixture();await buildSidecars(t2c.artifact,t2c.output);
+ const other=gzipSync(Buffer.from('other bytes'),{level:9});await writeFile(join(t2c.output,'runtime/libecl.so.gz'),other);
+ const forged=JSON.parse(await readFile(join(t2c.output,'sidecars.json')));const row=forged.files.find(r=>r.path==='libecl.so');
+ row.gzip.bytes=other.length;row.gzip.sha256=sha(other);forged.totals.gzipBytes=forged.files.reduce((n,r)=>n+r.gzip.bytes,0);
+ await writeFile(join(t2c.output,'sidecars.json'),JSON.stringify(forged));
+ await assert.rejects(()=>verifySidecars(t2c.artifact,t2c.output),/Decoded/,'A sidecar that decodes to other bytes is rejected even when the record names it');
  const t3=await fixture();await buildSidecars(t3.artifact,t3.output);
  await writeFile(join(t3.output,'runtime/extra.gz'),Buffer.from('x'));
  await assert.rejects(()=>verifySidecars(t3.artifact,t3.output),/holds files the record does not list|deepEqual|Expected/,'An unlisted file must be rejected');

@@ -175,10 +175,18 @@ class CompilerEvidence(unittest.TestCase):
             # as is a driver for another output,
             lines[index]=lines[index].replace('residu.o','another.o')
             with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl,('\n'.join(lines)+'\n').encode(),profile)
-        # and the fallback never admits a C file outside the generated Lisp locations.
-        ecl,maxima=traces(compiler_profile('ecl-oz'))
-        other=executed(maxima).decode().replace('/repo/sources/maxima/src/binary-ecl/wasm32-emscripten/maxima/residu.c','/repo/sources/maxima/src/hand-written.c')
-        with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl,other.encode(),compiler_profile('ecl-oz'))
+        # and the fallback never admits a C file outside the generated Lisp locations: a second unit, hand-written, that has
+        # the same executed driver and the same actual clang compile as a real one.
+        profile=compiler_profile('ecl-oz')
+        ecl,maxima=traces(profile)
+        lines=executed(maxima).decode().splitlines()
+        copies=[line.replace('/binary-ecl/wasm32-emscripten/maxima/residu.c','/hand-written.c').replace('residu.o','hw.o') for line in lines if 'residu.c' in line]
+        self.assertEqual(len(copies),2)
+        derive(CONFIG,TARGET,ecl,('\n'.join(lines)+'\n').encode(),profile)
+        with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl,('\n'.join(lines+copies)+'\n').encode(),profile)
+        # The same extra unit under the generated Lisp directory is admitted, so the refusal above is about its location.
+        inside=[line.replace('residu.c','extra.c').replace('residu.o','extra.o') for line in lines if 'residu.c' in line]
+        derive(CONFIG,TARGET,ecl,('\n'.join(lines+inside)+'\n').encode(),profile)
 
     def test_relative_sdk_source_requires_both_exact_root_anchors(self):
         anchors=['-ffile-prefix-map=/repo/sources/emsdk/upstream/emscripten=/emsdk/emscripten',

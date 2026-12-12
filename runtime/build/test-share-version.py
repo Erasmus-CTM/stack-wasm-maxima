@@ -19,6 +19,10 @@ class ShareVersion(unittest.TestCase):
         self.assertEqual(moved, 'share/maxima/5.50.0_1_gabc/share/a.mac')
         self.assertEqual(retarget_share('libecl.so', '5.50.0_1_gabc'), 'libecl.so')
         self.assertEqual(retarget_share('share/maxima/other/a', '5.50.0_1_gabc'), 'share/maxima/other/a')
+        # Only the whole directory component is the deployed name, never a part of another name.
+        for kept in ('share/maxima/x' + DEPLOYED_SHARE_VERSION + '/a', 'share/' + DEPLOYED_SHARE_VERSION + '.mac',
+                     'share/maxima/' + DEPLOYED_SHARE_VERSION + 'x/a'):
+            self.assertEqual(retarget_share(kept, '5.50.0_1_gabc'), kept)
         self.assertEqual(retarget_share('share/maxima/' + DEPLOYED_SHARE_VERSION + '/a', DEPLOYED_SHARE_VERSION),
                          'share/maxima/' + DEPLOYED_SHARE_VERSION + '/a')
 

@@ -33,6 +33,7 @@ try {
  assert.ok(!paths.some(path=>path.includes(DEPLOYED_SHARE_VERSION)),'No path keeps the deployed share directory name');
  assert.equal(retargetShare('share/maxima/'+DEPLOYED_SHARE_VERSION+'/share/x.mac','5.50.0_1_gabc'),'share/maxima/5.50.0_1_gabc/share/x.mac');
  assert.equal(retargetShare('libecl.so','5.50.0_1_gabc'),'libecl.so');
+ for(const kept of ['share/maxima/x'+DEPLOYED_SHARE_VERSION+'/a','share/'+DEPLOYED_SHARE_VERSION+'.mac','share/maxima/'+DEPLOYED_SHARE_VERSION+'x/a'])assert.equal(retargetShare(kept,'5.50.0_1_gabc'),kept);
  assert.equal(retargetShare('share/maxima/other/x','5.50.0_1_gabc'),'share/maxima/other/x');
  assert.throws(()=>retargetShare('share/maxima/'+DEPLOYED_SHARE_VERSION+'/x','../evil'),/Unsafe Maxima version/);
  const deployedNamed=new Set([...await expectedRuntimePaths(repository,DEPLOYED_SHARE_VERSION)]);
