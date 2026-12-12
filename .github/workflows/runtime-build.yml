@@ -72,6 +72,9 @@ jobs:
       - name: Check owned-runtime manifest integrity
         run: |
           node scripts/milestone-one/test-fatal-reporting.mjs
+          node scripts/milestone-one/test-pinned-drift.mjs
+          python runtime/build/test-deployed-comparison.py
+          python scripts/milestone-two/test-deployed-drift.py
           node runtime/build/test-runtime-source.mjs
           node runtime/build/test-toolchain-pins.mjs
           python runtime/build/test-substitution.py
@@ -563,6 +566,9 @@ jobs:
       - name: Compare both runtime builds at both STACK pins
         run: bash runtime/build/validate-probes.sh
       - name: Stage the deployed baseline beside the owned runtime for timings
+        # The deployed site is third-party: its drift from the 21 October record is reported, never fatal.
+        env:
+          CTM_DEPLOYED_DRIFT: informational
         run: |
           python scripts/milestone-two/prepare-runtime.py --output .cache/runtime-build/deployed-demo \
             --stack-source .site-sources/stack --ctm-checkers-source .site-sources/ctm-checkers
