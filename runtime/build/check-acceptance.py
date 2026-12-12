@@ -146,6 +146,7 @@ def main():
             assert reference['summary']['unaccepted'] == 0
             assert reference['browserReport']['sha256'] == browser_sha
             assert reference['wasmRuntime'] == browser['runtime']
+            assert reference['nativeCompiler'] == ('ecl-bytecodes' if name == 'same-source-reference' else 'default')
             if name == 'same-source-reference':
                 assert reference['nativeRuntime']['maxima'] == pinned_version
             report['nativeReplays'].append({'kind': name, 'nativeExecutableVersion': reference['nativeExecutableVersion'], 'summary': reference['summary']})

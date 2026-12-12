@@ -31,6 +31,7 @@ NATIVE = MAXIMA / 'wasm/maxima-ecl-combined/bin/maxima'
 PROTOCOL_CASE = 'first-call-logical-validation'
 REPOSITORY_INPUTS = (
     'runtime/precompiled/full-entry-check.py',
+    'runtime/build/native-init/maxima-init.lisp',
     'scripts/milestone-three/native-reference.py',
     'runtime/precompiled/assignment-adapter.lisp',
     'runtime/precompiled/display2d-bridge.lisp',
@@ -435,8 +436,10 @@ def main():
         ecl = MAXIMA / 'wasm/ecl-host/bin/ecl'
         report['executables'] = [record(NATIVE), record(ecl)]
         env = {**os.environ, 'ECL_SRCDIR': str(ROOT / '.cache/runtime-build/sources/ecl'),
-               'ECL_TO_RUN': str(ecl), 'MAXIMA_PREFIX': str(MAXIMA / 'wasm/maxima-ecl-combined'), 'LC_ALL': 'C'}
-        report['runtimeEnvironment'] = {key: env[key] for key in ('ECL_SRCDIR', 'ECL_TO_RUN', 'MAXIMA_PREFIX', 'LC_ALL')}
+               'ECL_TO_RUN': str(ecl), 'MAXIMA_PREFIX': str(MAXIMA / 'wasm/maxima-ecl-combined'), 'LC_ALL': 'C',
+               # The same-source native Maxima evaluates with ECL's bytecodes compiler, as the Wasm runtime does.
+               'MAXIMA_USERDIR': str(ROOT / 'runtime/build/native-init')}
+        report['runtimeEnvironment'] = {key: env[key] for key in ('ECL_SRCDIR', 'ECL_TO_RUN', 'MAXIMA_PREFIX', 'LC_ALL', 'MAXIMA_USERDIR')}
         report['arms'] = {}
         for arm in ('source', 'compiled'):
             tree = output / 'trees' / arm

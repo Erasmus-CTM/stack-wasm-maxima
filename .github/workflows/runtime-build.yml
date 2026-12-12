@@ -350,7 +350,7 @@ jobs:
         run: |
           python scripts/milestone-three/native-reference.py --browser-report test-results/milestone-three/browser.json \
             --stack-source .site-sources/stack --output test-results/milestone-three/same-source-reference \
-            --maxima "$MAXIMA_PREFIX/bin/maxima"
+            --maxima "$MAXIMA_PREFIX/bin/maxima" --bytecodes-compiler
         if: ${{ matrix.profile == 'ecl-oz-maxima-oz' }}
       - name: 'STACK acceptance: Keep domain errors invalid and fail internal validation faults in both native Maxima builds'
         run: |
@@ -359,7 +359,7 @@ jobs:
             --output test-results/milestone-three/validation-boundary-independent.json
           prefix="$GITHUB_WORKSPACE/.cache/runtime-build/sources/maxima/wasm/maxima-ecl-combined"
           MAXIMA_PREFIX="$prefix" python scripts/milestone-three/test-validation-boundary.py --stack-source .site-sources/stack \
-            --maxima "$prefix/bin/maxima" --output test-results/milestone-three/validation-boundary-same-source.json
+            --maxima "$prefix/bin/maxima" --bytecodes-compiler --output test-results/milestone-three/validation-boundary-same-source.json
         if: ${{ matrix.profile == 'ecl-oz-maxima-oz' }}
       - name: 'STACK acceptance: Require complete compiled controller evidence and replay bindings'
         run: |
@@ -550,7 +550,7 @@ jobs:
         run: |
           python scripts/milestone-three/native-reference.py --browser-report test-results/milestone-three/browser.json \
             --stack-source .site-sources/stack --output test-results/milestone-three/same-source-reference \
-            --maxima "$MAXIMA_PREFIX/bin/maxima"
+            --maxima "$MAXIMA_PREFIX/bin/maxima" --bytecodes-compiler
       - uses: actions/checkout@v7
         with:
           repository: Erasmus-CTM/ctm-checkers

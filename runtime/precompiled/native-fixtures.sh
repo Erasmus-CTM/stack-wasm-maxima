@@ -278,7 +278,7 @@ cat > "$WORK/color-input/check.lisp" <<'COLOR_CHECK'
                  (if (and (not sourcep) (not adapted))
                      (unless (and (search "has a function or macro call which has not been translated properly." output)
                                   (search "If you want the value of the function name, use `apply'" output)
-                                  (eq (cdr (assoc symbol *tr-runtime-warned*)) 'punt-nil))
+                                  (eq (cdr (assoc symbol *tr-runtime-warned*)) '$punt_nil))
                        (error "Original translation did not reproduce the exact first-call warning"))
                      (unless (zerop (length output)) (error "Adapted/source first call printed ~S" output)))
                  ;; Exercise the pinned TeX printer itself. STACK's replacement

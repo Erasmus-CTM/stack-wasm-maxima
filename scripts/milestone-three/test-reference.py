@@ -300,6 +300,44 @@ class ReplayEnvelopeTests(unittest.TestCase):
         self.assertEqual(len(lines[1]), 300)
         self.assertEqual(len(reference.log_excerpt("e\n" * 100)), 30)
 
+    def test_the_same_source_replay_selects_the_bytecodes_compiler_and_the_independent_one_does_not(self):
+        base = {"HOME": "/home/x", "PATH": "/bin"}
+        self.assertEqual(reference.native_environment(False, base), base)
+        selected = reference.native_environment(True, base)
+        self.assertEqual({key: value for key, value in selected.items() if key != "MAXIMA_USERDIR"}, base)
+        init = Path(selected["MAXIMA_USERDIR"]) / "maxima-init.lisp"
+        text = init.read_text(encoding="utf-8")
+        self.assertIn("(ext:install-bytecodes-compiler)", [line for line in text.splitlines() if not line.startswith(";")])
+        self.assertNotIn("MAXIMA_USERDIR", base)
+
+    def test_the_replay_runs_the_native_process_with_the_selected_environment(self):
+        seen = []
+
+        def fake_run(command, **options):
+            seen.append(options.get("env"))
+            raise RuntimeError("stop after the first process")
+
+        for flag, expected in ((False, False), (True, True)):
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                report_path = root / "browser.json"
+                report_path.write_text(json.dumps({"passed": True, "runtime": {"stackRevision": reference.STACK_SHA, "stackLibraryVersion": "1"},
+                                                   "programs": [{"operation": "prepare", "question": "q", "expression": "1", "result": 1},
+                                                                {"operation": "validate", "question": "q", "expression": "1", "result": 1},
+                                                                {"operation": "prt", "question": "q", "expression": "1", "result": 1}]}))
+                with patch.object(reference.subprocess, "run", fake_run), \
+                        patch.object(reference.subprocess, "check_output", lambda command, **options: reference.STACK_SHA if "rev-parse" in command else "5.50"), \
+                        patch.object(reference.shutil, "which", lambda name: "/bin/true"), \
+                        patch.object(reference, "checked_stack_files", lambda source: []):
+                    arguments = ["native-reference.py", "--browser-report", str(report_path), "--stack-source", str(root),
+                                 "--output", str(root / "out")] + (["--bytecodes-compiler"] if flag else [])
+                    with patch.object(sys, "argv", arguments):
+                        reference.main()
+                report = json.loads((root / "out/native-reference.json").read_text(encoding="utf-8"))
+                self.assertEqual(report["nativeCompiler"], "ecl-bytecodes" if flag else "default")
+        self.assertNotIn("MAXIMA_USERDIR", seen[0] or {})
+        self.assertEqual(Path(seen[1]["MAXIMA_USERDIR"]).name, "native-init")
+
 
 if __name__ == "__main__":
     unittest.main()

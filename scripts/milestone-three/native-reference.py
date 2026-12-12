@@ -12,6 +12,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import os
 import math
 from pathlib import Path
 import re
@@ -233,6 +234,21 @@ def compare_results(expected, actual):
             "passed": not unaccepted}
 
 
+BYTECODES_INIT = Path(__file__).resolve().parents[2] / "runtime/build/native-init"
+
+
+def native_environment(bytecodes_compiler=False, base=None):
+    """Process environment for a native Maxima replay.
+
+    With bytecodes_compiler the start-up file in runtime/build/native-init selects ECL's bytecodes compiler, the one the
+    Wasm runtime has. Only the same-source ECL build can take it; the independent SBCL Maxima has no such compiler.
+    """
+    env = dict(os.environ if base is None else base)
+    if bytecodes_compiler:
+        env["MAXIMA_USERDIR"] = str(BYTECODES_INIT)
+    return env
+
+
 def describe_unaccepted(observations, limit=4, width=300):
     """Short lines naming the first programs whose results differ, for the job log.
 
@@ -292,6 +308,8 @@ def main() -> int:
     parser.add_argument("--stack-source", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("test-results/milestone-three/native-reference"))
     parser.add_argument("--maxima", default="maxima")
+    parser.add_argument("--bytecodes-compiler", action="store_true",
+                        help="Use ECL's bytecodes compiler, as the Wasm runtime does (same-source ECL build only)")
     parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--require-operations", nargs="+", default=["prepare", "validate", "prt"])
     args = parser.parse_args()
@@ -332,6 +350,7 @@ def main() -> int:
         executable = shutil.which(args.maxima)
         if not executable:
             raise ValueError(f"Native Maxima executable unavailable: {args.maxima}")
+        report["nativeCompiler"] = "ecl-bytecodes" if args.bytecodes_compiler else "default"
         report["nativeExecutableVersion"] = subprocess.check_output([executable, "--version"], text=True, timeout=30).strip()
         report["stackFiles"] = checked_stack_files(source)
         report["operations"] = dict(operations)
@@ -346,7 +365,8 @@ def main() -> int:
             report["batchSha256"] = sha256(batch.encode("utf-8"))
             started = time.monotonic()
             process = subprocess.run([executable, "--very-quiet", f"--batch={batch_path}"],
-                                     capture_output=True, text=True, timeout=args.timeout, check=False)
+                                     capture_output=True, text=True, timeout=args.timeout, check=False,
+                                     env=native_environment(args.bytecodes_compiler))
             report["elapsedSeconds"] = time.monotonic() - started
             output = process.stdout + process.stderr
             report["nativeLogExcerpt"] = log_excerpt(output)

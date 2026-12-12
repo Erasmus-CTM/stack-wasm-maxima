@@ -266,7 +266,7 @@ jobs:
         run: |
           python scripts/milestone-three/native-reference.py --browser-report test-results/milestone-three/browser.json \
             --stack-source .site-sources/stack --output test-results/milestone-three/same-source-reference \
-            --maxima "$MAXIMA_PREFIX/bin/maxima"
+            --maxima "$MAXIMA_PREFIX/bin/maxima" --bytecodes-compiler
       - name: Require complete compiled controller evidence and replay bindings
         run: |
           python runtime/precompiled/check-controller-parity.py --site site/_site \
