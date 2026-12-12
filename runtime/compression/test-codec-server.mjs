@@ -28,15 +28,15 @@ try {
  }
  const compilerProfile=JSON.parse(await readFile(resolve('runtime/build/compiler-profiles.json'))).profiles[process.env.CTM_ECL_COMPILER_PROFILE||'baseline'];
  // Synthetic identity fields exercise the loader contract, not source/build acceptance.
- const sourceIntegrity={schema:1,allVerifiedFilesUnmodified:false,overlays:[JSON.parse(await readFile(resolve('runtime/build/patches/ecl-root-scanner.json')))],
+ const sourceIntegrity={schema:1,allVerifiedFilesUnmodified:true,overlays:[],
   originalArchives:sourcePins.sources.filter(p=>['maxima','ecl'].includes(p.name)).map(p=>({path:'sources/'+p.name+'.tar',sha256:p.archive.sha256})),
-  beforeSha256:'0'.repeat(64),hostSourceSha256:'1'.repeat(64),afterSha256:'2'.repeat(64),applicationSha256:'3'.repeat(64)};
+  beforeSha256:'0'.repeat(64),afterSha256:'2'.repeat(64),nativeHostSha256:'3'.repeat(64)};
  const raw={schema:1,compilerProfile,sourcePins,configuration,sourceIntegrity,startupAdapter:{content:startup,sha256:configuration.startupSha256},runtimeAssets:rows.filter(r=>r.path!=='runtime-preload.json').map(({path,bytes,sha256})=>({path,bytes,sha256}))};
  const rawBytes=Buffer.from(JSON.stringify(raw)),original=Buffer.from(JSON.stringify({schema:1,files:[]}));
  await writeFile(join(artifact,'manifest.json'),rawBytes);await writeFile(join(artifact,'artifact-manifest.json'),original);
  const manifest={schema:1,toolchain:{node:'v22.16.0'},source:{kind:'ctm-owned-build',manifestSha256:hash(rawBytes),artifactManifestSha256:hash(original)},files:rows};
  await writeFile(join(artifact,'compression-manifest.json'),JSON.stringify(manifest));
- for(const invalid of [undefined,null,{...sourceIntegrity,allVerifiedFilesUnmodified:true},{...sourceIntegrity,overlays:[]},{...sourceIntegrity,applicationSha256:'invalid'}]){
+ for(const invalid of [undefined,null,{...sourceIntegrity,allVerifiedFilesUnmodified:false},{...sourceIntegrity,overlays:[{id:'unreviewed'}]},{...sourceIntegrity,nativeHostSha256:'invalid'}]){
   const invalidBytes=Buffer.from(JSON.stringify({...raw,sourceIntegrity:invalid}));
   await writeFile(join(artifact,'manifest.json'),invalidBytes);
   await writeFile(join(artifact,'compression-manifest.json'),JSON.stringify({...manifest,source:{...manifest.source,manifestSha256:hash(invalidBytes)}}));

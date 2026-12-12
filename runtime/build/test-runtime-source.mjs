@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {join,resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {loadOwnedRuntime} from './runtime-source.mjs';
-import {expectedRuntimePaths} from './inventory.mjs';
+import {expectedRuntimePaths,retargetShare,DEPLOYED_SHARE_VERSION} from './inventory.mjs';
 // Fixtures use the released pins, whatever toolchain the calling job selects.
 delete process.env.CTM_EMSDK;
 const repository=resolve('.'),work=join(repository,'.cache/runtime-build/tests');
@@ -19,18 +19,31 @@ const startup=(await readFile(join(repository,'runtime/build/no-plot.mac'),'utf8
 const catalog=JSON.parse(await readFile(join(repository,'runtime/build/compiler-profiles.json')));
 const compilerProfile={...catalog.profiles,...catalog.experimentalProfiles}[process.env.CTM_ECL_COMPILER_PROFILE||'baseline'];
 const valid={schema:1,compilerProfile,sourcePins,configuration,startupAdapter:{content:startup,sha256:configuration.startupSha256},runtimeAssets:paths.map(path=>({path,bytes:body.length,sha256}))};
-valid.sourceIntegrity={schema:1,allVerifiedFilesUnmodified:false,overlays:[JSON.parse(await readFile(join(repository,'runtime/build/patches/ecl-root-scanner.json')))],
+valid.sourceIntegrity={schema:1,allVerifiedFilesUnmodified:true,overlays:[],
  originalArchives:sourcePins.sources.filter(p=>['maxima','ecl'].includes(p.name)).map(p=>({path:'sources/'+p.name+'.tar',sha256:p.archive.sha256})),
- beforeSha256:'0'.repeat(64),hostSourceSha256:'1'.repeat(64),afterSha256:'2'.repeat(64),applicationSha256:'3'.repeat(64)};
+ beforeSha256:'0'.repeat(64),afterSha256:'2'.repeat(64),nativeHostSha256:'3'.repeat(64)};
 async function check(manifest){await writeFile(join(root,'manifest.json'),JSON.stringify(manifest));return loadOwnedRuntime(root,repository);}
 try {
  assert.equal(await loadOwnedRuntime(undefined,repository),null);
  assert.equal((await check(valid)).records.size,paths.length);
- const oldPins={...sourcePins};delete oldPins.buildPatches;
- const oldConfiguration={...configuration};delete oldConfiguration.targetSourceOverlaySha256;
- await assert.rejects(()=>check({...valid,sourcePins:oldPins,configuration:oldConfiguration,sourceIntegrity:undefined}),'Unchanged older runtime must not be admitted');
- await assert.rejects(()=>check({...valid,sourceIntegrity:undefined}),'Relabelled older manifest still lacks overlay evidence');
- await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,allVerifiedFilesUnmodified:true}}));
+ // The share directory is named after the pinned Maxima version, not the deployed spelling.
+ const pinnedVersion=sourcePins.sources.find(p=>p.name==='maxima').version;
+ assert.ok(pinnedVersion!==DEPLOYED_SHARE_VERSION,'These tests are about a build that is not the deployed Maxima');
+ assert.ok(paths.some(path=>path.startsWith('share/maxima/'+pinnedVersion+'/')),'The closure includes the pinned share directory');
+ assert.ok(!paths.some(path=>path.includes(DEPLOYED_SHARE_VERSION)),'No path keeps the deployed share directory name');
+ assert.equal(retargetShare('share/maxima/'+DEPLOYED_SHARE_VERSION+'/share/x.mac','5.50.0_1_gabc'),'share/maxima/5.50.0_1_gabc/share/x.mac');
+ assert.equal(retargetShare('libecl.so','5.50.0_1_gabc'),'libecl.so');
+ assert.equal(retargetShare('share/maxima/other/x','5.50.0_1_gabc'),'share/maxima/other/x');
+ assert.throws(()=>retargetShare('share/maxima/'+DEPLOYED_SHARE_VERSION+'/x','../evil'),/Unsafe Maxima version/);
+ const deployedNamed=new Set([...await expectedRuntimePaths(repository,DEPLOYED_SHARE_VERSION)]);
+ assert.equal(deployedNamed.size,paths.length);assert.ok([...deployedNamed].some(path=>path.includes(DEPLOYED_SHARE_VERSION)));
+ await assert.rejects(()=>check({...valid,runtimeAssets:valid.runtimeAssets.map(r=>({...r,path:r.path.replace(pinnedVersion,DEPLOYED_SHARE_VERSION)}))}),'A build that names the deployed share directory is not the pinned build');
+ await assert.rejects(()=>check({...valid,sourceIntegrity:undefined}),'A manifest without source evidence must not be admitted');
+ await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,allVerifiedFilesUnmodified:false}}));
+ await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,overlays:[{id:'unreviewed'}]}}),'A source overlay must not be admitted');
+ await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,nativeHostSha256:'invalid'}}));
+ const oldRuntime={...valid,sourcePins:{...sourcePins,sources:sourcePins.sources.map(p=>p.name==='ecl'?{...p,commit:'e4bdb2e5b1e444e1773032a53650773848f4d6cd'}:p)}};
+ await assert.rejects(()=>check(oldRuntime),'The runtime-v3 ECL pin must not be admitted');
  await assert.rejects(()=>check({...valid,compilerProfile:undefined}));
  await assert.rejects(()=>check({...valid,compilerProfile:{...compilerProfile,name:"fabricated"}}));
  const profiles=JSON.parse(await readFile(join(repository,'runtime/build/compiler-profiles.json'))).profiles;

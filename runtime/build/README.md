@@ -1,11 +1,16 @@
 The production profile proposal is `ecl-oz-maxima-oz`: -Oz for ECL and Maxima, with flatten-before-spill collector rooting and local-count cleanup. See [acceptance](PRODUCTION-ACCEPTANCE.md) and the [selection/repair evidence](../../measurements/2026-10-25-maxima-oz-selection/README.md). Source-loaded STACK remains the default; compiled bundles are opt-in. The draft descriptions below are retained historical context.
 
-The current draft also carries the exact target-only ECL root-scanner overlay
-described in [ECL-ROOT-OVERLAY.md](ECL-ROOT-OVERLAY.md). It changes one ECL source
-file after the original native ECL32 host is installed. Original archives and
-the three Maxima build inputs remain unchanged; sourceIntegrity declares the
-derived target source explicitly. This draft has no fresh full-build parity
-acceptance and does not establish the original crash's caller or any speedup.
+runtime-v4 builds the port's current Maxima and ECL (see `pins.json`) with no source
+change at all. The runtime-v3 build carried one declared ECL source overlay
+(`GC_push_all_eager` in `src/c/alloc_2.d`); it is removed. The pinned ECL
+itself links every wasm target with `-sBINARYEN_EXTRA_PASSES=flatten,spill-pointers,…`
+(the port's commit `b32625bd4044`, the collector-root repair), so every profile now
+flattens before it spills. `compiler-profiles.json` records that list as
+`pinnedEclGcPasses`, and the compiler evidence requires the pinned ECL's configure and
+the executed Binaryen run to show exactly it. `source_state.py` records that every
+tracked input byte of the Maxima and ECL trees is the original byte, rooted in the
+hash-pinned original archives, and records the native host ECL, which the port's Makefile
+now builds as a generic x86-64 host (runtime-v3's was a 32-bit ECL32 host).
 
 The compiler experiment is described in [COMPILER-EXPERIMENTS.md](COMPILER-EXPERIMENTS.md).
 Its scoped ECL flags are experimental; the preceding no-gnuplot report below
@@ -16,23 +21,25 @@ describes the parent configuration. No optimized runtime has been accepted.
 AC's 23 October decision removes external gnuplot completely before compiler
 optimization or any other trim. This branch removes its source pin/archive,
 source checkout, build/bootstrap commands, delivered library, plot module and
-the old derived Makefile patch/applicator. The pending upstream patch offer is
+the old derived Makefile patch/applicator. The pending patch offer is
 closed because that patch is no longer carried. Historical failed runs remain
 available; no old evidence is presented as a result of this configuration.
 
 Maxima, ECL, Emscripten, SDK archives, both STACK revisions and notices remain
-exactly pinned. `pins.json` has no gnuplot source and no build patch. Original
-Maxima/ECL mathematical sources and STACK sources are unchanged.
+exactly pinned. `pins.json` has no gnuplot source and no build patch. The
+port's Maxima and ECL sources at their pins and the STACK sources are unchanged by this configuration
+(no source is overlaid; see the top of this file).
 
 ## Build and artifact
 
-The unchanged upstream Makefile builds native ECL32, native Maxima, cross ECL,
+The port's unchanged Makefile (`wasm/Makefile` of the pinned Maxima port, Marius
+Gerbershagen's Emscripten port at `gitlab.com/mgerbershagen/maxima`) builds a native x86-64 ECL host, native Maxima, cross ECL,
 main Wasm, share/index and loader files. Its optional-module targets impose an
 artificial plot prerequisite. Their actual ASDF systems depend only on
-`maxima/core`, so `build.sh` invokes the pinned upstream
+`maxima/core`, so `build.sh` invokes the pinned port's
 `cross-compile-maxima-module` directly for the eight nonplot modules and copies
 the resulting Wasm bundles. It creates no placeholder plot target and changes
-no upstream recipe. Browser plot/gnuplot outputs and external source/archive
+no recipe of the port. Browser plot/gnuplot outputs and external source/archive
 paths must be absent.
 
 Two jobs run on independent fresh Ubuntu hosted runners without source, SDK,
@@ -72,6 +79,16 @@ spill-pointers are unchanged; compiler optimization follows in a separate PR.
 
 ## Measurements and comparator isolation
 
+The "deployed" runtime is the third-party site `maxima-on-wasm.pages.dev`, which
+can be redeployed at any time; its files were hashed once, on 21 October 2026.
+A build never depends on it: `validate-probes.sh` and the timing-comparator
+staging run with `CTM_DEPLOYED_DRIFT=informational`. A file that no longer
+matches the record is served as found, listed in `deployed-status.json` and
+`deployed-drift.json` with both hashes, and reported as a warning. The probe
+comparison with the deployed site is likewise recorded, not required. The owned
+candidates keep every check; a changed owned file is still fatal. Without the
+setting, a mismatch is still an error.
+
 The old fully validated owned build is frozen by exact manifest/artifact hashes
 and original pins in `baseline.json`. Every manifested byte and its acceptance
 record are checked. Only the explicit comparator staging option admits that
@@ -106,7 +123,7 @@ still performs startup, measured separately by the warm-profile reload samples.
 This build change does not implement PWA caching.
 
 Focused run 39920599300 stopped before compilation when the strict Git-blob
-source check caught upstream libffi `eol=crlf` checkout conversion. Source
+source check caught the bundled libffi's `eol=crlf` checkout conversion. Source
 preparation now disables text conversion only in repository-local Git metadata
 for Maxima/ECL compilation checkouts. Canonical archive generation temporarily
 omits that override, preserving the original archive policy and pinned hashes.

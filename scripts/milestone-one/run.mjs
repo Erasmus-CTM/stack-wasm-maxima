@@ -7,7 +7,10 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { loadOwnedRuntime } from '../../runtime/build/runtime-source.mjs';
+import { retargetShare } from '../../runtime/build/inventory.mjs';
+import { withPlotProbes, plotStubs, checkPlotStubs } from './plot-stubs.mjs';
 import { requireCompiledEntryReads } from './result.mjs';
+import { checkPinned, informationalDrift } from './pinned-drift.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const out = join(root, 'test-results/milestone-one');
@@ -26,15 +29,19 @@ const allAssets = [...lock.assets, ...supplement.assets];
 const expected = new Map(runtimeURLs.map(url => [new URL(url).pathname, allAssets.find(asset => asset.url === url)]));
 const owned = await loadOwnedRuntime(process.env.CTM_MAXIMA_RUNTIME_SOURCE, root);
 if (owned) {
-  for (const pathname of expected.keys()) if (!owned.records.has(pathname)&&!owned.omittedRuntimePaths.includes(pathname.slice(1))) throw new Error('Missing required owned runtime file: ' + pathname);
+  for (const pathname of expected.keys()) if (!owned.records.has(retargetShare(pathname, owned.maximaVersion))&&!owned.omittedRuntimePaths.includes(pathname.slice(1))) throw new Error('Missing required owned runtime file: ' + pathname);
   expected.clear();
   for (const [pathname, record] of owned.records) expected.set(pathname, record);
 }
+// The owned no-gnuplot runtime carries the plotting stubs; its session must answer every plotting probe with their message.
+const stubbed = Boolean(owned?.startup.includes('CTM plotting unavailable; use JSXGraph.'));
 const served = new Map();
 const declaredPaths = new Set();
 const requestedPaths = new Set();
 const hash = data => createHash('sha256').update(data).digest('hex');
 const errors = [];
+const drift = [];
+const informational = informationalDrift();
 async function resource(pathname) {
   const known = expected.get(pathname);
   if (owned && !known) throw new Error("Owned runtime file lacks a manifest hash: " + pathname);
@@ -53,10 +60,11 @@ async function resource(pathname) {
     await writeFile(path, data);
   }
   const digest = hash(data);
-  if (known && known.sha256 !== digest) throw new Error('Pinned runtime hash mismatch: ' + pathname);
+  const pin = checkPinned({ pathname, known, digest, bytes: data.length, owned: Boolean(owned), informational, drift });
   served.set(pathname, { path: pathname, url: owned ? null : new URL(pathname, lock.deployment.maximaBaseURL).href,
     ...(owned ? {runtimeBuild:owned.provenance.kind} : {}),
-    fileBytes: data.length, sha256: digest, pinVerified: Boolean(known) });
+    fileBytes: data.length, sha256: digest, pinVerified: pin.pinVerified,
+    ...(pin.drift ? { pinnedSha256: pin.drift.pinnedSha256 } : {}) });
   return data;
 }
 await Promise.all([...expected.keys()].map(resource));
@@ -121,10 +129,14 @@ try {
     try {
       await page.goto(address);
       result = await page.evaluate(({ files, batch, served }) => window.runMilestoneOne({ files, batch, served }),
-        { files: compiled?.files || version.files, batch: (owned?.startup||'')+version.batch,
+        { files: compiled?.files || version.files, batch: (owned?.startup||'')+(stubbed ? withPlotProbes(version.batch) : version.batch),
           served: owned ? [...expected.keys()] : null });
     } catch (error) { result = { ok: false, error: String(error.stack || error), stdout: '' }; }
     if (owned) result.runtimeBuild = owned.provenance;
+    if (stubbed) {
+      try { result.plotStubs = checkPlotStubs(plotStubs(result.stdout || '')); }
+      catch (error) { result.plotStubs = plotStubs(result.stdout || ''); if (result.ok) { result.ok = false; result.error = String(error.message); } }
+    }
     result.browser = browser.version();
     result.stackRevision = version.stackRevision;
     result.sourceRevision = process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
@@ -139,6 +151,7 @@ try {
     result.servedAssets = [...served.values()].filter(asset => requestedPaths.has(asset.path));
     result.prefetchedAssets = [...served.values()].filter(asset => !requestedPaths.has(asset.path));
     result.serverErrors = [...errors];
+    result.deployedDrift = [...drift];
     await writeFile(join(out, 'browser-' + version.stackRevision.slice(0, 7) + '.json'), JSON.stringify(result, null, 2) + '\n');
     await writeFile(join(out, 'console-' + version.stackRevision.slice(0, 7) + '.log'), consoleLines.join('\n') + '\n');
     await page.screenshot({ path: join(out, 'browser-' + version.stackRevision.slice(0, 7) + '.png'), fullPage: false }).catch(() => {});

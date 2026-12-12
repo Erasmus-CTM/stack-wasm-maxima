@@ -178,4 +178,4 @@ python "$ROOT/runtime/precompiled/bundle_provenance.py" --stack-source "$STACK" 
 if [[ ${CTM_ECL_COMPILER_PROFILE:-baseline} == ecl-oz-maxima-oz ]]; then
   python "$ROOT/runtime/precompiled/stack_compiler_evidence.py" --work "$WORK" --pin "$PIN"
 fi
-python "$ROOT/runtime/build/verify-source-state.py" after --target-overlay
+python "$ROOT/runtime/build/verify-source-state.py" after

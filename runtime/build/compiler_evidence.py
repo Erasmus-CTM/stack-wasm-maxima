@@ -151,7 +151,7 @@ def sdk_input(row,sdk_source):
     return None
 
 
-def relevant_compiles(rows,sdk_source,allow_ecl_core_fallback=False):
+def relevant_compiles(rows,sdk_source,allow_ecl_core_fallback=False,allow_generated_driver_fallback=False):
     observed = []
     excluded = []
     for row in c_compiles(rows,['clang','clang++']):
@@ -173,6 +173,13 @@ def relevant_compiles(rows,sdk_source,allow_ecl_core_fallback=False):
             matching=[r for r in raw if r['executed'] and '-DECL_BUILD' in r['tokens'] and include in r['tokens'] and same_source(r['input'],row['input']) and same_source(r['output'],row['output'])]
             if matching:
                 row['sourceClassEvidence']='executed ECL DPP core driver; printed make output absent/corrupted'
+        if not matching and allow_generated_driver_fallback and re.search(r'/binary-ecl/[^/]+/(?:[^/]+/)*[^/]+\.c$|/eclinit[A-Za-z0-9_]*\.c$',row['input']):
+            # The pinned Maxima cross compiler (ECL 26.5.5 host) prints only 'Compiling ... for target', not the C compiler command.
+            # Its executed emcc driver, with the same input and output, is the raw argv before EMCC_CFLAGS; the C file is Lisp output by its path.
+            matching=[r for r in raw if r['executed'] and same_source(r['input'],row['input']) and same_source(r['output'],row['output'])]
+            if matching:
+                row['sourceClassEvidence']='executed emcc driver; the Maxima cross compiler prints no raw command'
+                matching=[{**r,'generatedLisp':True} for r in matching]
         assert matching, 'Missing raw target compile association: '+row['input']
         assert len({r['generatedLisp'] for r in matching})==1, 'Ambiguous source class: '+row['input']
         row['generatedLisp']=matching[0]['generatedLisp']
@@ -192,10 +199,33 @@ def normalized(path,cwd):
     return posixpath.normpath(path if path.startswith('/') else str(cwd)+'/'+path)
 
 
+def pinned_gc_passes():
+    """The pass list the pinned ECL's own configure links every target with."""
+    from compiler_profile import profiles
+    return profiles()['pinnedEclGcPasses'].split(',')
+
+
 def gc_passes(profile):
-    """Profile-selected complete GC pass list, or None for upstream spilling."""
+    """Complete pass list the effective Binaryen run must show for a profile.
+
+    A profile that injects its own list must show that list. Every other profile
+    must show the pinned ECL's own list, which flattens before it spills.
+    """
     value = profile.get('gcSpillPasses')
-    return None if value is None else value.split(',')
+    return pinned_gc_passes() if value is None else value.split(',')
+
+
+def configured_gc_passes(text):
+    """Pass names of a BINARYEN_EXTRA_PASSES setting in a flag string, or None.
+
+    The pinned configure writes the list quoted in LDFLAGS. config.log, make and
+    the driver spell the quotes differently, so any quoting is skipped. A leading
+    -- on a name is accepted: older ECL configures wrote --spill-pointers.
+    """
+    found = re.findall(r"BINARYEN_EXTRA_PASSES=[\\'\"]*([A-Za-z0-9_,\-]+)", text)
+    if len(found) != 1:
+        return None
+    return [name.removeprefix('--') for name in found[0].split(',')]
 
 
 def spill_sequence(tokens, gc):
@@ -211,6 +241,8 @@ def spill_sequence(tokens, gc):
     starts = [i for i in range(len(tokens)-len(wanted)+1) if tokens[i:i+len(wanted)]==wanted]
     assert len(starts)==1, 'Missing exact GC pass sequence: '+shlex.join(tokens)
     assert tokens.count('--spill-pointers')==1, 'Additional spill pass outside the GC sequence'
+    if wanted[0]=='--spill-pointers':
+        assert '--flatten' not in tokens, 'A plain-spill control must run without --flatten'
     assert not any(re.fullmatch(r'-O(?:[0-3sz]|fast)',token) for token in tokens[starts[0]:]), 'Optimization after GC spilling'
 
 
@@ -231,7 +263,7 @@ def link_evidence(rows,cwd,required,gc=None):
         output = output_of(row)
         if not output.endswith(('.wasm','.js','.html','.so','.fas','.fasb')) or 'conftest' in output:
             continue
-        assert '--spill-pointers' in row['command'], 'Missing GC spill setting on target link: '+output
+        assert configured_gc_passes(row['command'])==pinned_gc_passes(), 'Missing pinned GC pass setting on target link: '+output
         assert '-sSTACK_SIZE=33554432' in row['command'], 'Changed target stack setting: '+output
         # Pinned Emscripten emits secondary .wasm beside JS/HTML; SIDE_MODULE
         # outputs are themselves Wasm with their original .so/.fas/.fasb name.
@@ -258,7 +290,7 @@ def derive(config, target, ecl_trace, maxima_trace, profile):
     flags=assignments['CFLAGS']
     assert optimization(shlex.split(flags))=='-O0', 'Upstream raw configure CFLAGS changed'
     links = {name:assignments[name] for name in LINK_FIELDS}
-    assert all('--spill-pointers' in value and '-sSTACK_SIZE=33554432' in value for value in links.values())
+    assert all(configured_gc_passes(value)==pinned_gc_passes() and '-sSTACK_SIZE=33554432' in value for value in links.values()), 'Configure does not link with the pinned ECL pass list'
     cc=assignments['CC']
     assert cc.endswith('/sources/emsdk/upstream/emscripten/emcc'), 'Missing pinned compiler location'
     work=cc.removesuffix('/sources/emsdk/upstream/emscripten/emcc')
@@ -269,7 +301,7 @@ def derive(config, target, ecl_trace, maxima_trace, profile):
     assert target, 'Missing target-info actually installed for Maxima'
     ecl_rows, maxima_rows = commands(ecl_trace), commands(maxima_trace)
     ecl_c,ecl_excluded=relevant_compiles(ecl_rows,sdk_source,allow_ecl_core_fallback=True)
-    maxima,maxima_excluded=relevant_compiles(maxima_rows,sdk_source)
+    maxima,maxima_excluded=relevant_compiles(maxima_rows,sdk_source,allow_generated_driver_fallback=True)
     core = [row for row in ecl_c if not row['generatedLisp']]
     generated = [row for row in ecl_c if row['generatedLisp']]
     assert any(PurePosixPath(row['input']).name=='main.o.c' for row in core), 'Missing actual ECL core main compile'

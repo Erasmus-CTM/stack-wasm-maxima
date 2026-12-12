@@ -72,6 +72,10 @@ jobs:
       - name: Check owned-runtime manifest integrity
         run: |
           node scripts/milestone-one/test-fatal-reporting.mjs
+          node scripts/milestone-one/test-pinned-drift.mjs
+          node scripts/milestone-one/test-plot-stubs.mjs
+          python runtime/build/test-deployed-comparison.py
+          python scripts/milestone-two/test-deployed-drift.py
           node runtime/build/test-runtime-source.mjs
           node runtime/build/test-toolchain-pins.mjs
           python runtime/build/test-substitution.py
@@ -88,7 +92,9 @@ jobs:
           node runtime/precompiled/test-entry-reads.mjs
           node runtime/precompiled/test-measure-worker.mjs
           python runtime/build/test-source-checkout.py
-          python runtime/build/test-source-overlay.py
+          python runtime/build/test-source-state.py
+          python runtime/build/test-share-version.py
+          node runtime/build/test-release-sidecars.mjs
       - name: Record read-only upstream drift
         run: python runtime/build/check-upstream.py
       - name: Fetch exact source commits and verify their archive hashes
@@ -96,15 +102,18 @@ jobs:
           set -o pipefail
           mkdir -p .cache/runtime-build/logs
           python runtime/build/prepare-sources.py 2>&1 | tee .cache/runtime-build/logs/source-prepare.log
-      - name: Install native and 32-bit build prerequisites
+      - name: Install native build prerequisites
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential gcc-multilib g++-multilib \
-            libc6-dev-i386 autoconf automake libtool libltdl-dev texinfo bison flex gettext gawk pkg-config strace
+          sudo apt-get install -y --no-install-recommends build-essential \
+            autoconf automake libtool libltdl-dev texinfo bison flex gettext gawk pkg-config strace
           python runtime/precompiled/test-stack-compiler-evidence.py
       - name: Build without external gnuplot or restored compiler caches
         id: build
         run: bash runtime/build/build.sh
+      - name: Show the compiler trace excerpts the evidence code met
+        if: ${{ failure() && steps.build.outcome == 'failure' }}
+        run: python runtime/build/trace-excerpt.py
       - name: Package runtime, hashes, source archives, size table and licences
         run: python runtime/build/package.py --notices .cache/runtime-build/notices
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -141,7 +150,7 @@ jobs:
         if: ${{ matrix.profile == 'ecl-oz-maxima-oz' }}
       - name: 'STACK acceptance: Replay packaged runtime and both successful FAS compiler proofs'
         run: |
-          python runtime/build/verify-source-overlay.py .cache/runtime-build/artifact
+          python runtime/build/verify-source-integrity.py .cache/runtime-build/artifact
           python runtime/precompiled/stack_compiler_evidence.py \
             --work .cache/precompiled-stack --pin 33383047af39c204bf4442802a058f8b918b2b1b \
             --runtime-artifact .cache/runtime-build/artifact
@@ -563,6 +572,9 @@ jobs:
       - name: Compare both runtime builds at both STACK pins
         run: bash runtime/build/validate-probes.sh
       - name: Stage the deployed baseline beside the owned runtime for timings
+        # The deployed site is third-party: its drift from the 21 October record is reported, never fatal.
+        env:
+          CTM_DEPLOYED_DRIFT: informational
         run: |
           python scripts/milestone-two/prepare-runtime.py --output .cache/runtime-build/deployed-demo \
             --stack-source .site-sources/stack --ctm-checkers-source .site-sources/ctm-checkers

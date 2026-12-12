@@ -208,7 +208,7 @@ def run_case(reference, output, arm, tree, case, env, expected_version, helper):
                 raise ValueError('Malformed diagnostic protocol')
         if len(values) != 1 or len(versions) != 1 or ends != 1:
             raise ValueError('Incomplete or duplicate diagnostic protocol')
-        if versions[0]['stackLibrary'] != expected_version or '813903d33' not in versions[0]['maxima']:
+        if versions[0]['stackLibrary'] != expected_version or 'g81ab11aba' not in versions[0]['maxima']:
             raise ValueError('Unexpected pinned STACK/Maxima runtime version')
         envelope = values[0]
         if not isinstance(envelope, list) or len(envelope) != 2 or envelope[0] is not True:

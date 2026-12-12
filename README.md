@@ -1,6 +1,21 @@
 # STACK Wasm Maxima
 
-Maxima in WebAssembly with CTM Assessment's Quarto frontend and STACK grading libraries. The runtime-v3 proposal selects `ecl-oz-maxima-oz` with the complete collector spill pass sequence. See the [selection evidence](measurements/2026-10-25-maxima-oz-selection/README.md), [collector repair](measurements/2026-10-25-maxima-oz-selection/gc-root-cause/README.md) and [production acceptance gates](runtime/build/PRODUCTION-ACCEPTANCE.md). The site release pin is updated separately after AC publishes the accepted runtime.
+Maxima in WebAssembly with CTM Assessment's Quarto frontend and STACK grading libraries. The runtime-v3 release selected `ecl-oz-maxima-oz` with the complete collector spill pass sequence; runtime-v4 (in preparation) keeps that profile on the port's current sources. See the [selection evidence](measurements/2026-10-25-maxima-oz-selection/README.md), [collector repair](measurements/2026-10-25-maxima-oz-selection/gc-root-cause/README.md) and [production acceptance gates](runtime/build/PRODUCTION-ACCEPTANCE.md). The site release pin is updated separately after AC publishes the accepted runtime.
+
+## Where Maxima and ECL come from
+
+The Maxima and ECL in the runtime are M. Gerbershagen's Emscripten port of them, taken at the exact commits that [`runtime/build/pins.json`](runtime/build/pins.json) records. This repository does not record how the port differs from the official Maxima and ECL sources.
+
+| Source | Repository of the port | Pinned commit | Version |
+|---|---|---|---|
+| Maxima | `gitlab.com/mgerbershagen/maxima` | `81ab11abad30e2888be76083c4c533f71a7d0752` | `5.50.0_88_g81ab11aba` (`git describe`: 88 commits after the tag `5.50.0`; Maxima 5.50 development, not a release) |
+| ECL | `gitlab.com/mgerbershagen/ecl` | `b32625bd4044b14eb73ddd32b01dd05359163f25` | 26.5.5 |
+
+The runtime is built with Emscripten 4.0.10. [`runtime/build/check-upstream.py`](runtime/build/check-upstream.py) reports drift of the port's branches from the pins and changes nothing: the Maxima port's branch `emscripten-port-deployed` and the ECL port's branch `maxima-emscripten-hacks-wip`. The second is a work-in-progress branch of the port.
+
+The build modifies no Maxima or ECL source. The pinned ECL is the port's own commit that links every wasm target with the Binaryen passes `flatten,spill-pointers,…`, which is the collector-root repair that runtime-v3 carried as a declared ECL overlay; [`runtime/build/source_state.py`](runtime/build/source_state.py) records that every tracked input byte of both source trees is the original byte. The three Maxima build inputs of the port (`wasm/Makefile`, `wasm/build.lisp`, `src/maxima.asd`) are used as they are, and the port's Makefile builds a native x86-64 host ECL. The build compiles ECL and Maxima with `-Oz` (profile `ecl-oz-maxima-oz`, see [`runtime/build/PRODUCTION-ACCEPTANCE.md`](runtime/build/PRODUCTION-ACCEPTANCE.md)). Maxima 5.50 is a development version that STACK does not list as supported; the runtime-v3 Maxima was a development build as well.
+
+The STACK Maxima library is unchanged at the STACK commits `10d323311b7f39fb7b092dd10ce75f7d8632f525` and `33383047af39c204bf4442802a058f8b918b2b1b` of `maths/moodle-qtype_stack`.
 
 Milestone 1 runs unmodified STACK answer-test libraries in browser Wasm Maxima. At both tested STACK revisions, all 22 selected official fixture probes matched the native reference. See the [execution report](reports/milestone-one/latest.md).
 
@@ -25,4 +40,4 @@ node scripts/measure-runtime-assets.mjs measurements/local-runtime-assets.json
 
 The course configuration uses Pyodide 0.28.3, SymPy 1.13.3 and mpmath 1.3.0. The hybrid comparison retains those Python resources. The native question path loads Python only for a visited PythonChecker node. Original four-file Maxima estimates omit dynamically loaded libraries and modules; use the dependency supplement and execution reports for the measured closure.
 
-New code in this repository is licensed under AGPL-3.0-or-later; see [LICENSE](LICENSE). No upstream runtime binaries or third-party source code are committed here.
+New code in this repository is licensed under AGPL-3.0-or-later; see [LICENSE](LICENSE). No third-party runtime binaries or third-party source code are committed here.

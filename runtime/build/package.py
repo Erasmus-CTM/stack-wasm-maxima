@@ -9,16 +9,18 @@ from pathlib import Path
 import shutil
 from configuration import configuration, startup
 from recipe_inputs import recipe_files, committed_recipe
-from source_overlay import DESCRIPTOR, PATCH, SOURCE, integrity, verify_packaged
-from source_state import verify as verify_source_state
+from source_state import integrity, verify_packaged, verify as verify_source_state
 from compiler_profile import compiler_profile
 from compiler_evidence import derive
 from toolchain_pins import effective_pins
+from share_version import pinned_maxima_version, retarget_share
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = 'https://maxima-on-wasm.pages.dev/'
 
-def records():
+def records(version=None):
+    """The deployed closure with its share directory named after the owned Maxima version."""
+    version = version or pinned_maxima_version(ROOT)
     inventory = json.loads((ROOT / 'measurements/2026-10-21-runtime-assets.json').read_text())
     linked = json.loads((ROOT / 'measurements/2026-10-21-runtime-dependencies.json').read_text())
     extra = json.loads((ROOT / 'measurements/2026-10-22-demo-runtime-dependencies.json').read_text())
@@ -28,7 +30,7 @@ def records():
     result = {}
     for record in inventory['assets'] + linked['assets'] + extra['assets'] + observed['servedAssets']:
         if record['url'] in wanted:
-            path = record['url'].removeprefix(BASE)
+            path = retarget_share(record['url'].removeprefix(BASE), version)
             assert record['url'].startswith(BASE) and not Path(path).is_absolute() and '..' not in Path(path).parts
             if path in result:
                 assert record['sha256'] == result[path]['sha256']
@@ -59,10 +61,10 @@ def main():
     if any(pin['name']=='gnuplot' for pin in pins['sources']):
         raise ValueError('Current build must have no gnuplot source')
     recipe_revision, _ = committed_recipe(ROOT)
-    verify_source_state(ROOT, work, 'after', target_overlay=True)
+    verify_source_state(ROOT, work, 'after')
     source_integrity = integrity(ROOT, work)
-    if json.loads((work / 'logs/target-source-overlay.json').read_bytes())['recipeRevision'] != recipe_revision:
-        raise ValueError('Source overlay was applied by a different recipe revision')
+    if json.loads((work / 'logs/native-host.json').read_bytes())['recipeRevision'] != recipe_revision:
+        raise ValueError('The native host was recorded by a different recipe revision')
     expected_archives = {pin['name'] + ('.tar' if pin['archive']['format']=='git-archive-tar' else '.tar.gz') for pin in pins['sources']}
     if {path.name for path in (work / 'source-archives').iterdir()} != expected_archives:
         raise ValueError('Source archive directory contains stale or missing provenance')
@@ -81,7 +83,7 @@ def main():
         raise ValueError('Pinned upstream build inputs differ from preserved bytes')
     recipe_evidence = {'path':'wasm/Makefile','sha256':hashlib.sha256(upstream_recipe.read_bytes()).hexdigest(),
                        'verifiedFilesUnmodified':True,'verifiedInputs':critical,'patches':[],
-                       'scope':'Only the three pinned Maxima build inputs: wasm/Makefile, wasm/build.lisp, src/maxima.asd. ECL source derivation is described separately in sourceIntegrity.'}
+                       'scope':'Only the three pinned Maxima build inputs: wasm/Makefile, wasm/build.lisp, src/maxima.asd. No Maxima or ECL source is modified; see sourceIntegrity.'}
     for pin in pins['sources']:
         suffix = '.tar' if pin['archive']['format'] == 'git-archive-tar' else '.tar.gz'
         archive = work / 'source-archives' / (pin['name'] + suffix)
@@ -118,17 +120,6 @@ def main():
     shutil.copytree(work / 'source-archives', args.output / 'sources', dirs_exist_ok=True)
     shutil.copytree(work / 'logs', args.output / 'logs', dirs_exist_ok=True)
     shutil.copytree(work / 'build-recipes', args.output / 'build-recipes', dirs_exist_ok=True)
-    overlay = args.output / 'source-overlays/ecl'
-    (overlay / SOURCE).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / DESCRIPTOR, overlay / 'descriptor.json')
-    shutil.copy2(ROOT / PATCH, overlay / 'root-scanner.patch')
-    shutil.copy2(work / 'sources/ecl' / SOURCE, overlay / SOURCE)
-    shutil.copy2(work / 'sources/ecl/LICENSE', overlay / 'LICENSE')
-    (overlay / 'README.txt').write_text(
-        'CTM target-only ECL source modification: replace eight root-range pushes in src/c/alloc_2.d with GC_push_all_eager.\n'
-        'The native ECL32 host is built before this overlay is applied. Its source and executable identities are retained in logs/.\n'
-        'The complete original ECL archive is unchanged in sources/ecl.tar. Apply root-scanner.patch there with git apply to reproduce the provided derived file.\n'
-        'Original file copyright notices and the ECL LICENSE apply to this derived source and patch. See descriptor.json for exact original, derived and patch hashes.\n')
     recipe = {'repository':'https://github.com/Erasmus-CTM/stack-wasm-maxima',
               'revision':recipe_revision,
               'files':[]}
@@ -142,11 +133,11 @@ def main():
         recipe['files'].append({'path':relative,'bytes':len(body),'sha256':hashlib.sha256(body).hexdigest()})
     (args.output / 'source-manifest.json').write_text(json.dumps({'schema':1,'compilerProfile':profile,'sourcePins':pins,'recipe':recipe,'toolchain':toolchain,'upstreamRecipe':recipe_evidence,'sourceIntegrity':source_integrity,'configuration':config,'startupAdapter':{'content':startup(config),'sha256':config['startupSha256']}},indent=2)+'\n')
     notices = ["# Notices for this owned-build artifact", "",
-               "These runtime files were rebuilt by CTM from the pinned original source archives plus the declared target ECL overlay and recipe recorded in source-manifest.json.",
+               "These runtime files were rebuilt by CTM from the pinned original source archives and the recipe recorded in source-manifest.json. No Maxima or ECL source file is modified.",
                "The licence text files under LICENSES are copied unchanged from the pinned third-party-notices PR; upstream original notices and full source archives are retained too.",
                "Component licence summaries are not replacements for the preserved per-file terms. Maxima's COPYING contains GPL v2 and the tree has mixed per-file notices; no blanket or-later grant is asserted here.",
                "ECL's LICENSE lists exceptions for loop.lsp, pprint.lsp, format.lsp, contrib and examples. Their original terms remain in the complete ECL source archive.",
-               "The target ECL contains the declared root-scanner overlay under source-overlays/ecl/. Original ECL archives remain unchanged; this directory preserves the patch, exact derived source, descriptor and ECL licence. Native ECL32 and all three Maxima build inputs use original source bytes.",
+               "The pinned ECL is the Emscripten port's own commit; its collector-root fix is part of that source. CTM adds no ECL patch. Native host ECL and all three Maxima build inputs use original source bytes.",
                "SITE-NOTICES-context.md is the legacy site's notice for its deployed dependencies; it is retained only as site context and does not describe the provenance of these rebuilt files.",
                "Build inputs, exact archive hashes, SDK binary identities, recipe revision and recipe files are in source-manifest.json and recipe/.", ""]
     (args.output / 'BUILD-NOTICES.md').write_text('\n'.join(notices))
