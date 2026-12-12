@@ -28,6 +28,11 @@ releasing `runtime-v4` takes and what each consumer changes. Nothing here has be
 
 `math-exercise` has no runtime pin of its own; it gets the runtime through `ctm-stack`.
 
+The literal edits below are scripted: `runtime/diagnostics/v4-study/repin-ctm-stack.py CTM_STACK_CHECKOUT RELEASE_FOLDER runtime-v3 runtime-v4`
+rewrites the seven files that name the tag and `native/release.json` (it fails when a file no longer names the old tag, so
+a changed consumer is reviewed rather than skipped). The study workflow `runtime-v4-ctm.yml` applies it to a scratch checkout
+and runs ctm-stack's native suites on the result. Workflows, texts, goldens and the two data files below stay manual.
+
 All places below name `runtime-v3` today and change to `runtime-v4`:
 
 * `_extensions/ctm-stack/native/release.json`: `tag`, `record`, `recordSha256`.
@@ -62,6 +67,15 @@ Each runtime file `F` is also published as `F.gz` (gzip -9) and `F.br` (brotli q
    error, not a fallback to something else.
 
 Static hosts that already send `Content-Encoding: br` for the raw files need none of this.
+
+### Native builds of Maxima for the same sources
+
+A stock native Maxima built from the same sources with ECL 26.5.5 compiles translated Maxima code with its C compiler and then
+enforces the declared types: a `block([simp], ...)` of translated code fails with "The constant value $SIMP is not a BOOLEAN".
+The Wasm runtime has only the bytecodes compiler and is not affected. A consumer that replays programs on a native build of
+the same sources must install the bytecodes compiler (`runtime/build/native-init/maxima-init.lisp`); the precompiled STACK
+adapter in this repository removes the boolean hints during translation for the same reason. Maxima 5.50 also names the
+translator's first-call warning tag `$punt_nil` where 5.49 used `punt-nil`.
 
 ## 3. STACK bump (separate)
 
