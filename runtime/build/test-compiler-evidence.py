@@ -17,8 +17,13 @@ if REQUIRE_STRACE:
     sys.argv.remove('--require-strace')
     assert shutil.which('strace'), 'The build requires OS execution tracing'
 
-GC = '-sSTACK_SIZE=33554432 -sBINARYEN_EXTRA_PASSES=--spill-pointers'
-CONFIG = ("CC='/repo/sources/emsdk/upstream/emscripten/emcc'\nCFLAGS='-O0 -DECL_C_COMPATIBLE_VARIADIC_DISPATCH -O0'\n"+''.join(f"{key}='{GC}'\n" for key in ['LDFLAGS','SHARED_LDFLAGS','BUNDLE_LDFLAGS','PROGRAM_LDFLAGS'])).encode()
+PINNED = profiles()['pinnedEclGcPasses']
+# The pinned configure writes the list with literal single quotes; config.log shell-quotes the whole value.
+GC = f"-sSTACK_SIZE=33554432 --profiling-funcs -sBINARYEN_EXTRA_PASSES='{PINNED}'"
+LEGACY_GC = '-sSTACK_SIZE=33554432 -sBINARYEN_EXTRA_PASSES=--spill-pointers'
+def config(gc=GC):
+    return ("CC='/repo/sources/emsdk/upstream/emscripten/emcc'\nCFLAGS='-O0 -DECL_C_COMPATIBLE_VARIADIC_DISPATCH -O0'\n"+''.join(f"{key}={shlex.quote(gc)}\n" for key in ['LDFLAGS','SHARED_LDFLAGS','BUNDLE_LDFLAGS','PROGRAM_LDFLAGS'])).encode()
+CONFIG = config()
 TARGET = b'(:cc "emcc" :cflags "-O0")'
 
 
@@ -32,7 +37,10 @@ def traces(profile):
     def link(output,wasm):
         side='-sSIDE_MODULE' if output.endswith(('.so','.fas','.fasb')) else ''
         if gc is None:
-            return f';;; {cc} -o {output} {GC} {side} unit.o\n /sdk/bin/wasm-opt --spill-pointers {wasm} -o {wasm}\n'
+            # No injected list: the pinned configure's own list is the effective one.
+            native=' '.join('--'+name for name in PINNED.split(','))
+            return (f';;; {cc} -o {output} {GC} {side} unit.o\n'
+                    f' /sdk/bin/wasm-opt --post-emscripten -Oz --low-memory-unused {native} --no-stack-ir {wasm} -o {wasm}\n')
         # EMCC_CFLAGS reaches only emcc's environment; the upstream setting
         # stays in the printed driver argv and Binaryen shows the effect.
         passes=' '.join('--'+name for name in gc.split(','))
@@ -314,6 +322,29 @@ else: wait_for('warning-start')
         with self.assertRaises(AssertionError):derive(CONFIG.replace(b'-O0',b'-Oz'),TARGET,ecl,maxima,profile)
         with self.assertRaises(AssertionError):derive(CONFIG.replace(b"CC=",b"OTHER="),TARGET,ecl,maxima,profile)
 
+    def test_every_profile_requires_the_pinned_flatten_before_spill_list(self):
+        # Without an injected list the pinned ECL's own list is the evidence: an
+        # ECL that links with plain --spill-pointers (the runtime-v3 pin) is refused.
+        pinned=profiles()['pinnedEclGcPasses'].split(',')
+        self.assertEqual(pinned[:2],['flatten','spill-pointers'])
+        for name,profile in profiles()['profiles'].items():
+            ecl,maxima=traces(profile)
+            self.assertEqual(derive(CONFIG,TARGET,ecl,maxima,profile)['gcSpillPasses'],
+                             (profile.get('gcSpillPasses') or ','.join(pinned)).split(','))
+            with self.subTest(profile=name,case='legacy configure'):
+                with self.assertRaises(AssertionError):derive(config(LEGACY_GC),TARGET,ecl,maxima,profile)
+            for case,bad in [('no flatten',GC.replace('flatten,','')),('different order',GC.replace('flatten,spill-pointers','spill-pointers,flatten')),
+                             ('no strip-debug',GC.replace(',strip-debug','')),('no stack size',GC.replace('-sSTACK_SIZE=33554432 ',''))]:
+                with self.subTest(profile=name,case=case):
+                    with self.assertRaises(AssertionError):derive(config(bad),TARGET,ecl,maxima,profile)
+            if profile.get('gcSpillPasses') is None:
+                native=' '.join('--'+n for n in pinned)
+                for case,replacement in [('plain spill','--spill-pointers --strip-debug'),('spill before flatten','--spill-pointers --flatten'),
+                                         ('optimization after',native+' -Oz'),('second spill',native+' --spill-pointers')]:
+                    with self.subTest(profile=name,case=case):
+                        with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl.replace(native.encode(),replacement.encode()),maxima,profile)
+                        with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl,maxima.replace(native.encode(),replacement.encode()),profile)
+
     def test_each_delivered_target_requires_its_own_spill_execution(self):
         profile=profiles()['profiles']['baseline'];ecl,maxima=traces(profile)
         for target in ['maxima.wasm']+['maxima/'+module+'.fasb' for module in MODULES]:
@@ -323,9 +354,9 @@ else: wait_for('warning-start')
             target_output='maxima.html' if target=='maxima.wasm' else target
             without_link=('\n'.join(line for line in lines if not ('/emcc -o ' in line and '/'+target_output+' ' in line))+'\n').encode()
             with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl,without_link,profile)
-        wrong_ecl=ecl.replace(b'--spill-pointers libecl.so -o libecl.so',b'--spill-pointers /unrelated/libecl.so -o /unrelated/libecl.so')
+        wrong_ecl=ecl.replace(b'--no-stack-ir libecl.so -o libecl.so',b'--no-stack-ir /unrelated/libecl.so -o /unrelated/libecl.so')
         with self.assertRaises(AssertionError):derive(CONFIG,TARGET,wrong_ecl,maxima,profile)
-        wrong_output=ecl.replace(b'--spill-pointers libecl.so -o libecl.so',b'--spill-pointers libecl.so -o other.so')
+        wrong_output=ecl.replace(b'--no-stack-ir libecl.so -o libecl.so',b'--no-stack-ir libecl.so -o other.so')
         with self.assertRaises(AssertionError):derive(CONFIG,TARGET,wrong_output,maxima,profile)
         # Deleting actual execution while leaving a raw compile also fails.
         missing_clang=('\n'.join(line for line in ecl.decode().splitlines() if not ('/clang ' in line and 'other-core.o.c' in line))+'\n').encode()

@@ -53,9 +53,9 @@ def validate_build(root, label, expected):
         from compiler_evidence import verify_packaged
         assert manifest['compilerProfile']==expected['compilerProfile']
         verify_packaged(artifact,expected['compilerProfile'])
-        from source_overlay import verify_packaged as verify_overlay
+        from source_state import verify_packaged as verify_sources
         from pathlib import Path
-        integrity = verify_overlay(artifact, Path(__file__).resolve().parents[2])
+        integrity = verify_sources(artifact, Path(__file__).resolve().parents[2])
     assert manifest['configuration'] == expected['configuration'], 'Stale build configuration'
     assert manifest['startupAdapter'] == expected['startupAdapter'], 'Changed startup adapter'
     assert manifest['recipe'] == expected['recipe'], 'Stale or incomplete current recipe'

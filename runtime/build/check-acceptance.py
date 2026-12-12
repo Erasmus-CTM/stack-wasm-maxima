@@ -54,11 +54,11 @@ def main():
         assert artifact['configuration'] == config
         assert artifact['startupAdapter'] == {'content':startup(config),'sha256':config['startupSha256']}
         assert all(row['name'] != 'gnuplot' for row in pins['sources'])
-        from source_overlay import verify_packaged
+        from source_state import verify_packaged
         source_integrity = verify_packaged(artifact_path.parent, ROOT)
         assert artifact['upstreamRecipe']['verifiedFilesUnmodified'] and artifact['upstreamRecipe']['patches'] == []
         assert artifact['upstreamRecipe']['scope'].startswith('Only the three pinned Maxima build inputs:')
-        assert artifact['sourceIntegrity']['allVerifiedFilesUnmodified'] is False
+        assert artifact['sourceIntegrity']['allVerifiedFilesUnmodified'] is True
         assert {row['path'] for row in artifact['upstreamRecipe']['verifiedInputs']} == {'wasm/Makefile','wasm/build.lisp','src/maxima.asd'}
         for row in artifact['upstreamRecipe']['verifiedInputs']:
             assert row['sha256'] == digest(artifact_path.parent / 'build-recipes/maxima' / row['path'])

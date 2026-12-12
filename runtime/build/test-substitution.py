@@ -28,23 +28,24 @@ class Substitution(unittest.TestCase):
             profiles={**catalog['profiles'], **catalog.get('experimentalProfiles', {})}
             compiler = profiles[os.environ.get('CTM_ECL_COMPILER_PROFILE','baseline')]
             manifest = {'schema': 1,'compilerProfile':compiler, 'sourcePins': json.loads((ROOT / 'runtime/build/pins.json').read_text()), 'runtimeAssets': [record], 'configuration':config, 'startupAdapter':{'content':(ROOT / 'runtime/build/no-plot.mac').read_text().strip()+'\n','sha256':config['startupSha256']}}
-            manifest['sourceIntegrity'] = {'schema':1,'allVerifiedFilesUnmodified':False,
-                'overlays':[json.loads((ROOT / 'runtime/build/patches/ecl-root-scanner.json').read_bytes())],
+            manifest['sourceIntegrity'] = {'schema':1,'allVerifiedFilesUnmodified':True,
+                'overlays':[],
                 'originalArchives':[{'path':'sources/'+p['name']+'.tar','sha256':p['archive']['sha256']}
                                     for p in manifest['sourcePins']['sources'] if p['name'] in ('maxima','ecl')],
-                'beforeSha256':'0'*64,'hostSourceSha256':'1'*64,'afterSha256':'2'*64,'applicationSha256':'3'*64}
+                'beforeSha256':'0'*64,'afterSha256':'2'*64,'nativeHostSha256':'3'*64}
             def check(value):
                 (root / 'manifest.json').write_text(json.dumps(value))
                 return module.owned_runtime_source(root, {module.BASE + 'asset.wasm'})
             self.assertEqual(check(manifest)['records']['asset.wasm'], record)
-            old_pins={k:v for k,v in manifest['sourcePins'].items() if k!='buildPatches'}
-            old_config={k:v for k,v in config.items() if k!='targetSourceOverlaySha256'}
+            old_pins={**manifest['sourcePins'],'sources':[{**p,'commit':'e4bdb2e5b1e444e1773032a53650773848f4d6cd'} if p['name']=='ecl' else p for p in manifest['sourcePins']['sources']]}
             with self.assertRaises(ValueError):
-                check({**manifest,'sourcePins':old_pins,'configuration':old_config,'sourceIntegrity':None})
+                check({**manifest,'sourcePins':old_pins})
             with self.assertRaises(AssertionError):
                 check({**manifest,'sourceIntegrity':None})
             with self.assertRaises(AssertionError):
-                check({**manifest,'sourceIntegrity':{**manifest['sourceIntegrity'],'allVerifiedFilesUnmodified':True}})
+                check({**manifest,'sourceIntegrity':{**manifest['sourceIntegrity'],'allVerifiedFilesUnmodified':False}})
+            with self.assertRaises(AssertionError):
+                check({**manifest,'sourceIntegrity':{**manifest['sourceIntegrity'],'overlays':[{'id':'unreviewed'}]}})
             alternate=next(profile for profile in profiles.values() if profile['name']!=compiler['name'])
             optimized={**manifest,'compilerProfile':alternate}
             with self.assertRaises(ValueError):check(optimized)

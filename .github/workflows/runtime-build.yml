@@ -88,7 +88,7 @@ jobs:
           node runtime/precompiled/test-entry-reads.mjs
           node runtime/precompiled/test-measure-worker.mjs
           python runtime/build/test-source-checkout.py
-          python runtime/build/test-source-overlay.py
+          python runtime/build/test-source-state.py
       - name: Record read-only upstream drift
         run: python runtime/build/check-upstream.py
       - name: Fetch exact source commits and verify their archive hashes
@@ -96,11 +96,11 @@ jobs:
           set -o pipefail
           mkdir -p .cache/runtime-build/logs
           python runtime/build/prepare-sources.py 2>&1 | tee .cache/runtime-build/logs/source-prepare.log
-      - name: Install native and 32-bit build prerequisites
+      - name: Install native build prerequisites
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential gcc-multilib g++-multilib \
-            libc6-dev-i386 autoconf automake libtool libltdl-dev texinfo bison flex gettext gawk pkg-config strace
+          sudo apt-get install -y --no-install-recommends build-essential \
+            autoconf automake libtool libltdl-dev texinfo bison flex gettext gawk pkg-config strace
           python runtime/precompiled/test-stack-compiler-evidence.py
       - name: Build without external gnuplot or restored compiler caches
         id: build
@@ -141,7 +141,7 @@ jobs:
         if: ${{ matrix.profile == 'ecl-oz-maxima-oz' }}
       - name: 'STACK acceptance: Replay packaged runtime and both successful FAS compiler proofs'
         run: |
-          python runtime/build/verify-source-overlay.py .cache/runtime-build/artifact
+          python runtime/build/verify-source-integrity.py .cache/runtime-build/artifact
           python runtime/precompiled/stack_compiler_evidence.py \
             --work .cache/precompiled-stack --pin 33383047af39c204bf4442802a058f8b918b2b1b \
             --runtime-artifact .cache/runtime-build/artifact

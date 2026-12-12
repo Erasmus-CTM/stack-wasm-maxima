@@ -192,10 +192,33 @@ def normalized(path,cwd):
     return posixpath.normpath(path if path.startswith('/') else str(cwd)+'/'+path)
 
 
+def pinned_gc_passes():
+    """The pass list the pinned ECL's own configure links every target with."""
+    from compiler_profile import profiles
+    return profiles()['pinnedEclGcPasses'].split(',')
+
+
 def gc_passes(profile):
-    """Profile-selected complete GC pass list, or None for upstream spilling."""
+    """Complete pass list the effective Binaryen run must show for a profile.
+
+    A profile that injects its own list must show that list. Every other profile
+    must show the pinned ECL's own list, which flattens before it spills.
+    """
     value = profile.get('gcSpillPasses')
-    return None if value is None else value.split(',')
+    return pinned_gc_passes() if value is None else value.split(',')
+
+
+def configured_gc_passes(text):
+    """Pass names of a BINARYEN_EXTRA_PASSES setting in a flag string, or None.
+
+    The pinned configure writes the list quoted in LDFLAGS. config.log, make and
+    the driver spell the quotes differently, so any quoting is skipped. A leading
+    -- on a name is accepted: older ECL configures wrote --spill-pointers.
+    """
+    found = re.findall(r"BINARYEN_EXTRA_PASSES=[\\'\"]*([A-Za-z0-9_,\-]+)", text)
+    if len(found) != 1:
+        return None
+    return [name.removeprefix('--') for name in found[0].split(',')]
 
 
 def spill_sequence(tokens, gc):
@@ -231,7 +254,7 @@ def link_evidence(rows,cwd,required,gc=None):
         output = output_of(row)
         if not output.endswith(('.wasm','.js','.html','.so','.fas','.fasb')) or 'conftest' in output:
             continue
-        assert '--spill-pointers' in row['command'], 'Missing GC spill setting on target link: '+output
+        assert configured_gc_passes(row['command'])==pinned_gc_passes(), 'Missing pinned GC pass setting on target link: '+output
         assert '-sSTACK_SIZE=33554432' in row['command'], 'Changed target stack setting: '+output
         # Pinned Emscripten emits secondary .wasm beside JS/HTML; SIDE_MODULE
         # outputs are themselves Wasm with their original .so/.fas/.fasb name.
@@ -258,7 +281,7 @@ def derive(config, target, ecl_trace, maxima_trace, profile):
     flags=assignments['CFLAGS']
     assert optimization(shlex.split(flags))=='-O0', 'Upstream raw configure CFLAGS changed'
     links = {name:assignments[name] for name in LINK_FIELDS}
-    assert all('--spill-pointers' in value and '-sSTACK_SIZE=33554432' in value for value in links.values())
+    assert all(configured_gc_passes(value)==pinned_gc_passes() and '-sSTACK_SIZE=33554432' in value for value in links.values()), 'Configure does not link with the pinned ECL pass list'
     cc=assignments['CC']
     assert cc.endswith('/sources/emsdk/upstream/emscripten/emcc'), 'Missing pinned compiler location'
     work=cc.removesuffix('/sources/emsdk/upstream/emscripten/emcc')

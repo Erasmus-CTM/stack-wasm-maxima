@@ -9,7 +9,6 @@ MAXIMA="$ROOT/.cache/runtime-build/sources/maxima"
 export ECL_SRCDIR="$ROOT/.cache/runtime-build/sources/ecl"
 export ECL_TO_RUN="$MAXIMA/wasm/ecl-host/bin/ecl"
 MODE=${1:-standalone}
-SOURCE_STATE_FLAGS=()
 [[ $# -le 1 && ( "$MODE" == standalone || "$MODE" == --reuse-built-native ) ]] || { echo "Invalid fixture mode" >&2; exit 64; }
 test ! -e "$WORK"
 mkdir -p "$WORK/logs"
@@ -17,7 +16,6 @@ exec > >(tee "$WORK/logs/fixtures.log") 2>&1
 export MAXIMA_PREFIX="$MAXIMA/wasm/maxima-ecl-combined"
 NATIVE="$MAXIMA_PREFIX/bin/maxima"
 if [[ "$MODE" == --reuse-built-native ]]; then
-  SOURCE_STATE_FLAGS=(--target-overlay)
   # Preserve the cold build's provenance; never bootstrap an already-built tree.
   test -x "$ECL_TO_RUN" && test -x "$NATIVE"
   sha256sum --check "$ROOT/.cache/runtime-build/logs/host-ecl.sha256"
@@ -34,7 +32,7 @@ VERIFY
     cp "$report" "$WORK/provenance/"
     sha256sum "$report" >> "$WORK/provenance/original-reports.sha256"
   done
-  python "$ROOT/runtime/build/verify-source-state.py" after "${SOURCE_STATE_FLAGS[@]}"
+  python "$ROOT/runtime/build/verify-source-state.py" after
   sha256sum --check "$WORK/provenance/original-reports.sha256"
 else
   python "$ROOT/runtime/build/verify-source-state.py" before
@@ -44,7 +42,7 @@ else
   # Exact native prerequisites from the unmodified pinned upstream Makefile.
   make -f Makefile -j2 "$ECL_TO_RUN" maxima-ecl-combined/share
 fi
-"$ECL_TO_RUN" --norc --eval '(unless (= (integer-length most-positive-fixnum) 29) (ext:quit 65))' --eval '(ext:quit)'
+"$ECL_TO_RUN" --norc --eval '(unless (= (integer-length most-positive-fixnum) 61) (ext:quit 65))' --eval '(ext:quit)'
 sha256sum "$ECL_TO_RUN" "$NATIVE" > "$WORK/logs/native-executables.sha256"
 export CTM_FIXTURE_PARSER=false
 export CTM_FIXTURE_BRIDGE_FILE="$ROOT/runtime/precompiled/display2d-bridge.lisp"

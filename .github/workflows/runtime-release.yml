@@ -86,7 +86,7 @@ jobs:
           repository = Path.cwd()
           sys.path.insert(0, str(repository / 'runtime/build'))
           from recipe_inputs import committed_recipe
-          from source_overlay import verify_packaged as verify_source
+          from source_state import verify_packaged as verify_source
           from compiler_evidence import verify_packaged as verify_compiler
           root = Path('accepted/.cache/runtime-build')
           acceptance = json.loads((root / 'validation/acceptance.json').read_text())
@@ -136,7 +136,7 @@ jobs:
           # The two archive member lists below must cover the complete artifact.
           assert {Path(path).parts[0] for path in paths} == {
               'runtime', 'manifest.json', 'BUILD-NOTICES.md', 'SITE-NOTICES-context.md', 'LICENSES', 'sizes.md',
-              'sources', 'recipe', 'build-recipes', 'source-overlays', 'source-manifest.json', 'logs'}
+              'sources', 'recipe', 'build-recipes', 'source-manifest.json', 'logs'}
           print('accepted', os.environ['PROFILE'], len(manifest['runtimeAssets']), 'runtime assets')
           EOF
       - name: Package the runtime and the source offer
@@ -151,7 +151,7 @@ jobs:
           # Original archives, declared derived source and complete build provenance.
           tar -C accepted/.cache/runtime-build/artifact --sort=name --owner=0 --group=0 --numeric-owner \
             --mtime='2000-01-01 00:00Z' -czf "release/$base-sources.tar.gz" \
-            sources recipe build-recipes source-overlays source-manifest.json logs
+            sources recipe build-recipes source-manifest.json logs
           cp accepted/.cache/runtime-build/validation/acceptance.json "release/$base-acceptance.json"
           python3 - <<'EOF'
           import hashlib, json, os
@@ -178,7 +178,7 @@ jobs:
           Owned Maxima/ECL Wasm runtime, compiler profile \`$PROFILE\`, built in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) from the exact sources pinned at $GITHUB_SHA, with every acceptance gate of \`runtime-build.yml\`.
 
           - \`maxima-$TAG.tar.gz\`: the runtime files, manifest, notices and licence texts.
-          - \`maxima-$TAG-sources.tar.gz\`: the original source archives, declared source overlays, build recipe and provenance logs (source offer).
+          - \`maxima-$TAG-sources.tar.gz\`: the original source archives, build recipe and provenance logs (source offer).
           - \`maxima-$TAG.json\` and \`SHA256SUMS\`: hashes; sites pin the JSON's SHA-256.
           - \`maxima-$TAG-acceptance.json\`: the acceptance report.
           EOF

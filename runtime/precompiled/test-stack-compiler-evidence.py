@@ -45,7 +45,7 @@ def traces(pin, base='/repo/.cache/runtime-build'):
                    directory+'ctm-stackmaxima-'+pin[:7]+'.fasb']:
         # The candidate's passes arrive through EMCC_CFLAGS, not driver argv.
         command([cc, '-o', output, '-sSIDE_MODULE', '-sSTACK_SIZE=33554432',
-                 '-sBINARYEN_EXTRA_PASSES=--spill-pointers', 'unit.o'], ';;; ')
+                 '-sBINARYEN_EXTRA_PASSES=' + fixtures.PINNED, 'unit.o'], ';;; ')
         command([opt, '--post-emscripten', '-Oz', *GC_SEQUENCE, '--no-stack-ir', output, '-o', output])
     config = fixtures.CONFIG.replace(b'/repo', base.encode())
     return config, fixtures.TARGET, ('\n'.join(printed)+'\n').encode(), ('\n'.join(executed)+'\n').encode()

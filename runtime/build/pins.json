@@ -4,33 +4,33 @@
     {
       "name": "maxima",
       "repository": "https://gitlab.com/mgerbershagen/maxima.git",
-      "commit": "813903d33f5ccca09cbe3086dbfe5e228521da52",
-      "version": "branch_5_49_base_90_g813903d33",
+      "commit": "81ab11abad30e2888be76083c4c533f71a7d0752",
+      "version": "5.50.0_88_g81ab11aba",
       "licence": "Project COPYING contains GPL v2; mixed per-file notices apply (no blanket or-later assertion)",
       "archive": {
         "format": "git-archive-tar",
         "prefix": "maxima/",
-        "sha256": "05192416af11303dc5974fe02d0e5a894df813593af8a57d37e51897707dab42"
+        "sha256": "6d2c9d731fc9549228523f8445216ce992165260fac09821612d091262765b79"
       },
       "tag": {
-        "name": "branch-5_49-base",
-        "object": "00acb694f8128b8e8bfcc544e1540df3def04d3e",
-        "commit": "cce856a60952c971e6f3604706335455c9a46fca"
+        "name": "5.50.0",
+        "object": "459319d68f666ff6699822d7d3de30b2b2d26965",
+        "commit": "b71667689b9366a9e286a76f4e92a66b40dd7d00"
       },
-      "evidence": "Deployed version suffix and exact upstream commit; existing tag plus ancestry gives 90 commits. Git core.abbrev=9 preserves deployed version spelling."
+      "evidence": "Head of the port branch emscripten-port-deployed on 12 Dec 2026. git describe with core.abbrev=9 gives 5.50.0-88-g81ab11aba (annotated tag 5.50.0, 88 commits); version here is that string with - written as _. The tag commit b716676 is Maxima master of 17 Aug 2026. Not a descendant of the runtime-v3 pin 813903d (merge base 6692e65): the port rebased its branch."
     },
     {
       "name": "ecl",
       "repository": "https://gitlab.com/mgerbershagen/ecl.git",
-      "commit": "e4bdb2e5b1e444e1773032a53650773848f4d6cd",
-      "version": "26.3.27",
+      "commit": "b32625bd4044b14eb73ddd32b01dd05359163f25",
+      "version": "26.5.5",
       "licence": "LGPL-2.1-or-later AND bundled notices",
       "archive": {
         "format": "git-archive-tar",
         "prefix": "ecl/",
-        "sha256": "fafd6275264c33dd4d8562703752f709bf992b29c40fd766d1351782f4c507b0"
+        "sha256": "dc59830dc00d8777ea106a6897647e7fae8a1500e9c1038a01043ed38069b3d1"
       },
-      "evidence": "Exact full commit and version embedded in deployed libecl.so.",
+      "evidence": "Head of the port branch maxima-emscripten-hacks-wip on 12 Dec 2026, the port commit b32625b that links with flatten before spill-pointers. Version 26.5.5 is AC_INIT in src/configure.ac at this commit. git describe --tags gives ECL-16.1.3-2598-gb32625bd: the nearest tag is an old release and says nothing about the ECL version, so the exact commit is the identity. Not a descendant of the runtime-v3 pin e4bdb2e (merge base ed3bf8e, ECL master of 27 Mar 2026): the port rebased its branch onto ECL develop of 5 Nov 2026.",
       "noticeExceptions": [
         "src/lsp/loop.lsp",
         "src/lsp/pprint.lsp",
@@ -120,12 +120,6 @@
       "file": "node-v22.16.0-linux-x64.tar.xz",
       "bytes": 30425588,
       "sha256": "f4cb75bb036f0d0eddf6b79d9596df1aaab9ddccd6a20bf489be5abe9467e84e"
-    }
-  ],
-  "buildPatches": [
-    {
-      "descriptor": "runtime/build/patches/ecl-root-scanner.json",
-      "sha256": "b1e3d49a9ff13b7a2a6d517ba585d08e4a6ea017f0c58ff00ffc5de5e8fa485d"
     }
   ]
 }

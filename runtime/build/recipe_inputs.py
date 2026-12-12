@@ -26,10 +26,8 @@ def committed_recipe(repository):
     untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '-z', '--',
                                         *scope['directories'], *scope['files']], cwd=repository)
     assert not untracked, 'Untracked recipe inputs cannot be omitted from provenance'
-    required = {'runtime/build/source_overlay.py', 'runtime/build/source_state.py',
-                'runtime/build/apply-target-overlay.py', 'runtime/build/patches/ecl-root-scanner.json',
-                'runtime/build/patches/ecl-root-scanner.patch'}
-    assert required <= {row['path'] for row in records}, 'Overlay recipe inputs must be tracked'
+    required = {'runtime/build/source_state.py', 'runtime/build/record-native-host.py'}
+    assert required <= {row['path'] for row in records}, 'Source-evidence recipe inputs must be tracked'
     for row in records:
         original = subprocess.check_output(['git', 'show', revision + ':' + row['path']], cwd=repository)
         assert original == (repository / row['path']).read_bytes(), 'Uncommitted recipe input: ' + row['path']

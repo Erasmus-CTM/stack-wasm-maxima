@@ -1,6 +1,7 @@
 {
   "schema": 1,
-  "scope": "Production compiles ECL, Maxima main, its eight optional modules and opt-in STACK bundles at -Oz, with flatten-before-spill GC rooting and local-count cleanup. The explicit baseline/ecl-oz/ecl-o2 comparison profiles retain their original flags and upstream spill pass; original configure CFLAGS are unchanged.",
+  "scope": "Production compiles ECL, Maxima main, its eight optional modules and opt-in STACK bundles at -Oz, with flatten-before-spill GC rooting and local-count cleanup. The explicit baseline/ecl-oz/ecl-o2 comparison profiles retain their original flags and the pinned ECL's own link pass list (pinnedEclGcPasses, which already flattens before spilling); original configure CFLAGS are unchanged.",
+  "pinnedEclGcPasses": "flatten,spill-pointers,simplify-locals-notee-nostructure,vacuum,coalesce-locals,reorder-locals,strip-debug",
   "production": "ecl-oz-maxima-oz",
   "productionNote": "2026-10-25: initial source-STACK selection evidence is run 40169223514 (10 balanced cold/reload repetitions per CPU condition; medians and raw samples in measurements/2026-10-25-maxima-oz-selection). The first-use JS-glue gain is explained in FIRST-GRADE.md. The flattened candidate additionally repairs the independently reproduced Binaryen value-stack root gap (run 40231542637). Final-head acceptance, GC stress and refreshed no-rebuild timings are required and retained with the promotion PR before merge; source-loaded STACK remains default.",
   "profiles": {
