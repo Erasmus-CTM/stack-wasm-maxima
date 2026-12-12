@@ -438,7 +438,7 @@ def main():
         env = {**os.environ, 'ECL_SRCDIR': str(ROOT / '.cache/runtime-build/sources/ecl'),
                'ECL_TO_RUN': str(ecl), 'MAXIMA_PREFIX': str(MAXIMA / 'wasm/maxima-ecl-combined'), 'LC_ALL': 'C',
                # The same-source native Maxima evaluates with ECL's bytecodes compiler, as the Wasm runtime does.
-               'MAXIMA_USERDIR': str(ROOT / 'runtime/build/native-init')}
+               'MAXIMA_USERDIR': str(reference.native_environment(True, output / 'maxima-userdir')['MAXIMA_USERDIR'])}
         report['runtimeEnvironment'] = {key: env[key] for key in ('ECL_SRCDIR', 'ECL_TO_RUN', 'MAXIMA_PREFIX', 'LC_ALL', 'MAXIMA_USERDIR')}
         report['arms'] = {}
         for arm in ('source', 'compiled'):

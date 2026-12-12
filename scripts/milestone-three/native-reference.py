@@ -234,18 +234,24 @@ def compare_results(expected, actual):
             "passed": not unaccepted}
 
 
-BYTECODES_INIT = Path(__file__).resolve().parents[2] / "runtime/build/native-init"
+BYTECODES_INIT = Path(__file__).resolve().parents[2] / "runtime/build/native-init/maxima-init.lisp"
 
 
-def native_environment(bytecodes_compiler=False, base=None):
+def native_environment(bytecodes_compiler=False, userdir=None, base=None):
     """Process environment for a native Maxima replay.
 
-    With bytecodes_compiler the start-up file in runtime/build/native-init selects ECL's bytecodes compiler, the one the
-    Wasm runtime has. Only the same-source ECL build can take it; the independent SBCL Maxima has no such compiler.
+    With bytecodes_compiler the start-up file runtime/build/native-init/maxima-init.lisp, copied into userdir, selects
+    ECL's bytecodes compiler, the one the Wasm runtime has. Only the same-source ECL build can take it; the independent
+    SBCL Maxima has no such compiler. Maxima also keeps its compiled share files in its user directory, so the
+    directory is a scratch one of the caller, never the repository.
     """
     env = dict(os.environ if base is None else base)
     if bytecodes_compiler:
-        env["MAXIMA_USERDIR"] = str(BYTECODES_INIT)
+        if userdir is None:
+            raise ValueError("The bytecodes compiler start-up file needs a scratch user directory")
+        Path(userdir).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(BYTECODES_INIT, Path(userdir) / "maxima-init.lisp")
+        env["MAXIMA_USERDIR"] = str(userdir)
     return env
 
 
@@ -366,7 +372,7 @@ def main() -> int:
             started = time.monotonic()
             process = subprocess.run([executable, "--very-quiet", f"--batch={batch_path}"],
                                      capture_output=True, text=True, timeout=args.timeout, check=False,
-                                     env=native_environment(args.bytecodes_compiler))
+                                     env=native_environment(args.bytecodes_compiler, home / "maxima-userdir"))
             report["elapsedSeconds"] = time.monotonic() - started
             output = process.stdout + process.stderr
             report["nativeLogExcerpt"] = log_excerpt(output)

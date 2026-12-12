@@ -75,7 +75,7 @@ def main() -> int:
         batch.write_text("\n".join(lines) + "\n", encoding="utf-8")
         process = subprocess.run([executable, "--very-quiet", f"--batch={batch}"],
                                  capture_output=True, text=True, timeout=900, check=False,
-                                 env=reference.native_environment(args.bytecodes_compiler))
+                                 env=reference.native_environment(args.bytecodes_compiler, home / "maxima-userdir"))
     output = process.stdout + process.stderr
     assert process.returncode == 0, output[-2000:]
     observed = {}

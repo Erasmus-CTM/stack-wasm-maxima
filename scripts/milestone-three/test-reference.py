@@ -302,13 +302,17 @@ class ReplayEnvelopeTests(unittest.TestCase):
 
     def test_the_same_source_replay_selects_the_bytecodes_compiler_and_the_independent_one_does_not(self):
         base = {"HOME": "/home/x", "PATH": "/bin"}
-        self.assertEqual(reference.native_environment(False, base), base)
-        selected = reference.native_environment(True, base)
-        self.assertEqual({key: value for key, value in selected.items() if key != "MAXIMA_USERDIR"}, base)
-        init = Path(selected["MAXIMA_USERDIR"]) / "maxima-init.lisp"
-        text = init.read_text(encoding="utf-8")
-        self.assertIn("(ext:install-bytecodes-compiler)", [line for line in text.splitlines() if not line.startswith(";")])
+        self.assertEqual(reference.native_environment(False, None, base), base)
+        with tempfile.TemporaryDirectory() as directory:
+            userdir = Path(directory) / "userdir"
+            selected = reference.native_environment(True, userdir, base)
+            self.assertEqual({key: value for key, value in selected.items() if key != "MAXIMA_USERDIR"}, base)
+            self.assertEqual(selected["MAXIMA_USERDIR"], str(userdir))
+            text = (userdir / "maxima-init.lisp").read_text(encoding="utf-8")
+            self.assertIn("(ext:install-bytecodes-compiler)", [line for line in text.splitlines() if not line.startswith(";")])
         self.assertNotIn("MAXIMA_USERDIR", base)
+        with self.assertRaises(ValueError):
+            reference.native_environment(True, None, base)
 
     def test_the_replay_runs_the_native_process_with_the_selected_environment(self):
         seen = []
@@ -336,7 +340,9 @@ class ReplayEnvelopeTests(unittest.TestCase):
                 report = json.loads((root / "out/native-reference.json").read_text(encoding="utf-8"))
                 self.assertEqual(report["nativeCompiler"], "ecl-bytecodes" if flag else "default")
         self.assertNotIn("MAXIMA_USERDIR", seen[0] or {})
-        self.assertEqual(Path(seen[1]["MAXIMA_USERDIR"]).name, "native-init")
+        self.assertEqual(Path(seen[1]["MAXIMA_USERDIR"]).name, "maxima-userdir")
+        self.assertFalse(Path(seen[1]["MAXIMA_USERDIR"]).is_relative_to(reference.BYTECODES_INIT.parents[3]),
+                         "Maxima's compiled-file cache must not land in the repository")
 
 
 if __name__ == "__main__":
