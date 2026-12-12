@@ -1,0 +1,4 @@
+[
+ "eval_string_lisp(\"(format nil \\\"~{~a~^,~}\\\" (sort (loop for s being the symbols of :maxima when (and (> (length (symbol-name s)) 1) (char= (char (symbol-name s) 0) #\\\\$) (boundp s)) collect (symbol-name s)) (function string<)))\")",
+ "eval_string_lisp(\"(format nil \\\"~{~a~^,~}\\\" (sort (loop for s being the symbols of :maxima when (and (> (length (symbol-name s)) 1) (char= (char (symbol-name s) 0) #\\\\$) (or (fboundp s) (get s (quote autoload)) (get s (quote mfexpr*)))) collect (symbol-name s)) (function string<)))\")"
+]

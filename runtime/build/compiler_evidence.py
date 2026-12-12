@@ -221,11 +221,17 @@ def configured_gc_passes(text):
     The pinned configure writes the list quoted in LDFLAGS. config.log, make and
     the driver spell the quotes differently, so any quoting is skipped. A leading
     -- on a name is accepted: older ECL configures wrote --spill-pointers.
+
+    ECL's own link command is "<kind> flags" followed by the LDFLAGS, so the list
+    appears once in each of the two and the setting may be repeated. Repeats must
+    all name the same list: the last one wins in Emscripten, and two different
+    lists would leave it unclear which one ran.
     """
     found = re.findall(r"BINARYEN_EXTRA_PASSES=[\\'\"]*([A-Za-z0-9_,\-]+)", text)
-    if len(found) != 1:
+    lists = {tuple(name.removeprefix('--') for name in value.split(',')) for value in found}
+    if not found or len(lists)!=1:
         return None
-    return [name.removeprefix('--') for name in found[0].split(',')]
+    return list(lists.pop())
 
 
 def spill_sequence(tokens, gc):

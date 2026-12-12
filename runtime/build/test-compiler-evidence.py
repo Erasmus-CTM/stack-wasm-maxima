@@ -39,12 +39,12 @@ def traces(profile):
         if gc is None:
             # No injected list: the pinned configure's own list is the effective one.
             native=' '.join('--'+name for name in PINNED.split(','))
-            return (f';;; {cc} -o {output} {GC} {side} unit.o\n'
+            return (f';;; {cc} -o {output} {GC} {side} {GC} unit.o\n'
                     f' /sdk/bin/wasm-opt --post-emscripten -Oz --low-memory-unused {native} --no-stack-ir {wasm} -o {wasm}\n')
         # EMCC_CFLAGS reaches only emcc's environment; the upstream setting
         # stays in the printed driver argv and Binaryen shows the effect.
         passes=' '.join('--'+name for name in gc.split(','))
-        return (f';;; {cc} -o {output} {GC} {side} unit.o\n'
+        return (f';;; {cc} -o {output} {GC} {side} {GC} unit.o\n'
                 f' /sdk/bin/wasm-opt --post-emscripten -Oz --low-memory-unused {passes} --no-stack-ir {wasm} -o {wasm}\n')
     ecl=compile('main.o.c','main.o.o','-O0',profile['eclCoreOptimization'])
     ecl+=compile('other-core.o.c','other-core.o','-O0',profile['eclCoreOptimization'])
@@ -128,6 +128,22 @@ class CompilerEvidence(unittest.TestCase):
         for name in ('baseline','ecl-oz','ecl-o2'):
             standard=profiles()['profiles'][name]
             self.assertNotIn('gcSpillPasses',standard)
+
+    def test_a_link_repeats_the_pinned_list_but_never_a_different_one(self):
+        """ECL links with SHARED_LDFLAGS then LDFLAGS, so the pinned list is on the command twice."""
+        import compiler_evidence as module
+        pinned=PINNED.split(',')
+        once=f"-shared -sBINARYEN_EXTRA_PASSES='{PINNED}'"
+        self.assertEqual(module.configured_gc_passes(once),pinned)
+        self.assertEqual(module.configured_gc_passes(once+' '+once),pinned)
+        self.assertIsNone(module.configured_gc_passes('-shared'))
+        self.assertIsNone(module.configured_gc_passes(once+" -sBINARYEN_EXTRA_PASSES='--spill-pointers'"))
+        profile=compiler_profile('ecl-oz-maxima-oz')
+        ecl,maxima=traces(profile)
+        different=ecl.replace(f"-o libecl.so {GC} -sSIDE_MODULE {GC}".encode(),f"-o libecl.so {GC} -sSIDE_MODULE -sSTACK_SIZE=33554432 -sBINARYEN_EXTRA_PASSES=--spill-pointers".encode())
+        self.assertNotEqual(different,ecl)
+        with self.assertRaises(AssertionError):
+            derive(CONFIG,TARGET,different,maxima,profile)
 
     def test_plain_spill_control_is_diagnostic_only_and_must_show_the_plain_pass(self):
         # The negative control of the GC reproducer matrix links with plain --spill-pointers on purpose.

@@ -6,6 +6,7 @@ The raw traces are retained as a build artifact; this excerpt makes the job log 
 how many commands of each kind were recorded, a couple of full examples of each kind, and every row that names a given file.
 """
 import collections
+import re
 import sys
 from pathlib import Path
 
@@ -39,6 +40,11 @@ def excerpt(name, needles):
         print('-- %s executed=%s printedLisp=%s: %d rows' % (key[0], key[1], key[2], len(group)))
         for row in group[:2]:
             print('   ' + show(row))
+    links = [r for r in rows if r['executable'] in ('emcc', 'em++') and '-c' not in r['tokens'] and '-o' in r['tokens']]
+    print('-- %d target link rows (BINARYEN_EXTRA_PASSES settings found on each)' % len(links))
+    for row in links[:12]:
+        settings = re.findall(r"BINARYEN_EXTRA_PASSES=\S+", row['command'])
+        print('   executed=%s printedLisp=%s settings=%s -o %s' % (row['executed'], row['generatedLisp'], settings, row['tokens'][row['tokens'].index('-o') + 1]))
     for needle in needles:
         print('-- rows naming ' + needle)
         for row in [r for r in rows if needle in r['command']][:6]:
