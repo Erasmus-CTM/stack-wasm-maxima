@@ -122,6 +122,26 @@ def owned_runtime_source(path: Path | None, wanted: set[str], baseline_comparato
             'startup': manifest.get('startupAdapter', {}).get('content', '')}
 
 
+def informational_drift() -> bool:
+    """The third-party deployed comparison may drift; see scripts/milestone-one/pinned-drift.mjs."""
+    return os.environ.get("CTM_DEPLOYED_DRIFT") == "informational"
+
+
+def check_pinned(url: str, body: bytes, expected: dict, owned: bool, drift: list) -> str:
+    """Return the digest to record. A mismatch is fatal unless the deployed comparison is informational."""
+    digest = hashlib.sha256(body).hexdigest()
+    if digest == expected["sha256"]:
+        return digest
+    if owned or not informational_drift():
+        raise ValueError("Pinned runtime hash mismatch: " + url)
+    if not any(row["url"] == url for row in drift):
+        drift.append({"url": url, "pinnedSha256": expected["sha256"], "observedSha256": digest,
+                      "pinnedBytes": expected.get("fileBytes"), "observedBytes": len(body)})
+        print(f"::warning title=Deployed runtime drift::{url} differs from the 21 October record "
+              f"(pinned {expected['sha256'][:12]}, observed {digest[:12]}); informational only.")
+    return digest
+
+
 def classified_errcatch() -> str:
     """One-line Lisp form shared with the independent native reference."""
     body = (ROOT / "prototype/native/classified-errcatch.lisp").read_text(encoding="utf-8")
@@ -212,17 +232,17 @@ def main() -> None:
                 raise ValueError("Runtime asset exceeds size limit")
             cache.parent.mkdir(parents=True, exist_ok=True)
             cache.write_bytes(body)
-        if hashlib.sha256(body).hexdigest() != expected["sha256"]:
-            raise ValueError("Pinned runtime hash mismatch: " + url)
+        digest = check_pinned(url, body, expected, bool(owned), drift)
         target = runtime / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(body)
         result = {"path": relative, "sourceURL": None if owned else url,
-                  "fileBytes": len(body), "sha256": expected["sha256"]}
+                  "fileBytes": len(body), "sha256": digest}
         if owned:
             result["deployedComparisonURL"] = url
         return result
 
+    drift: list = []
     with ThreadPoolExecutor(max_workers=6) as pool:
         assets = list(pool.map(copy_asset, sorted(wanted)))
     # Emscripten's lazy files otherwise issue synchronous HEAD/range requests
@@ -240,12 +260,16 @@ def main() -> None:
                "fileBytes": len(preload_body), "paths": preload_paths}
     index = (runtime / "share_files.js").read_bytes()
     if not owned and hashlib.sha256(index).hexdigest() != demo_linked["shareIndexSha256"]:
-        raise ValueError("Demo dependencies name another runtime share index")
+        if not informational_drift():
+            raise ValueError("Demo dependencies name another runtime share index")
+        print("::warning title=Deployed runtime drift::The share index differs from the one the demo dependencies were recorded against; informational only.")
     import re
     declared = {BASE + match[3] for match in re.finditer(
         r"FS\.createLazyFile\('([^']*)',\s*'([^']*)',\s*'([^']*)'", index.decode("utf-8"))}
     if not {asset["url"] for asset in demo_linked["assets"]} <= declared:
-        raise ValueError("Demo dependencies must be declared by the pinned runtime")
+        if owned or not informational_drift():
+            raise ValueError("Demo dependencies must be declared by the pinned runtime")
+        print("::warning title=Deployed runtime drift::The share index no longer declares every recorded demo dependency; informational only.")
     files = []
     for path in sorted((stack / "stack/maxima").rglob("*")):
         if path.is_file() and path.suffix in (".mac", ".lisp"):
@@ -292,6 +316,8 @@ def main() -> None:
     if owned:
         record["runtimeBuild"] = owned["provenance"]
     (args.output / "runtime-assets.json").write_text(json.dumps(record, indent=2) + "\n")
+    if not owned and informational_drift():
+        (args.output / "deployed-drift.json").write_text(json.dumps({"schema": 1, "informational": True, "drift": sorted(drift, key=lambda r: r["url"])}, indent=2) + "\n")
     print(json.dumps({k: v for k, v in record.items() if k != "assets"}))
 
 if __name__ == "__main__":
