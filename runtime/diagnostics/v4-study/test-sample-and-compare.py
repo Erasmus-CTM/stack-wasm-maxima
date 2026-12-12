@@ -20,29 +20,39 @@ QUESTION = '<question type="stack"><name><text>{}</text></name></question>'
 
 
 class SampleTests(unittest.TestCase):
-    def test_groups_and_stratified_sample(self):
-        self.assertEqual(sampler.group_of('ctm-checkers/examples/stack/a.xml'), 'ctm-checkers/top')
-        self.assertEqual(sampler.group_of('ctm-checkers/examples/stack/corpus/a.xml'), 'ctm-checkers/corpus')
-        self.assertEqual(sampler.group_of('native-questions/a.xml'), 'ctm-stack/native-questions')
-        self.assertEqual(sampler.group_of('native-questions/jsxgraph/a.xml'), 'ctm-stack/native-questions/jsxgraph')
-        self.assertEqual(sampler.group_of('moodle-qtype_stack/samplequestions/stacklibrary/HELM/x/y.xml'), 'stack-library/HELM')
-        self.assertEqual(sampler.group_of('moodle-qtype_stack/samplequestions/stackdemo/y.xml'), 'stack-samplequestions/stackdemo')
-        self.assertEqual(sampler.group_of('moodle-qtype_stack/tests/behat/x.xml'), 'stack-tests-fixtures')
+    def test_choose_is_stratified_deterministic_and_keeps_some_failing_questions(self):
+        files = [{'rel': f'{g}/a.xml', 'path': '', 'group': g} for g in ('big', 'small', 'mid')]
+        questions = [[f'{g}/a.xml', f'{g}-{i}', True, True, True, ''] for g, n in (('big', 40), ('small', 1), ('mid', 9)) for i in range(n)]
+        questions += [['mid/a.xml', f'mid-bad-{i}', False, False, False, 'x'] for i in range(5)]
+        sample = sampler.choose(questions, files, 20, 3, 1)
+        self.assertEqual(len(sample), 20)
+        count = lambda group, before: sum(1 for r in sample if r['group'] == group and r['before'] == before)
+        self.assertEqual(count('small', 'pass'), 1)
+        self.assertGreaterEqual(count('mid', 'pass'), 2)
+        self.assertGreater(count('big', 'pass'), count('mid', 'pass'))
+        self.assertEqual(sum(1 for r in sample if r['before'] != 'pass'), 3)
+        self.assertEqual(sampler.choose(questions, files, 20, 3, 1), sample)
+        self.assertNotEqual(sampler.choose(questions, files, 20, 3, 2), sample)
+
+    def test_layout_finds_each_source_in_its_checkout(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            files = []
-            for group, count in (('big', 40), ('small', 1), ('mid', 9)):
-                path = root / (group + '.xml')
-                path.write_text(XML.format(''.join(QUESTION.format(f'{group}-{i}') for i in range(count))) + '')
-                files.append({'rel': 'native-questions/' + group + '.xml', 'path': str(path), 'group': group})
-            pool, chosen = sampler.sample(files, 20, 1)
-            counts = {g: sum(1 for c in chosen if c[0] == g) for g in pool}
-            self.assertEqual(counts['small'], 1)
-            self.assertGreaterEqual(counts['mid'], 2)
-            self.assertGreater(counts['big'], counts['mid'])
-            self.assertEqual(len(chosen), len(set(chosen)))
-            self.assertEqual(sampler.sample(files, 20, 1)[1], chosen)
-            self.assertNotEqual(sampler.sample(files, 20, 2)[1], chosen)
+            for rel in ('stack/samplequestions/x.xml', 'chk/examples/stack/y.xml', 'cs/native-questions/z.xml'):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text('<quiz/>')
+            sample = [{'group': 'g', 'rel': 'moodle-qtype_stack/samplequestions/x.xml', 'question': 'a', 'before': 'pass'},
+                      {'group': 'g', 'rel': 'ctm-checkers/examples/stack/y.xml', 'question': 'b', 'before': 'pass'},
+                      {'group': 'h', 'rel': 'native-questions/z.xml', 'question': 'c', 'before': 'pass'},
+                      {'group': 'h', 'rel': 'native-questions/z.xml', 'question': 'd', 'before': 'pass'}]
+            self.assertEqual(sampler.layout(sample, root / 'out', root / 'stack', root / 'chk', root / 'cs'), (4, 3))
+            files = json.load(open(root / 'out/FILES.json'))
+            self.assertEqual(files[2]['path'], str(root / 'cs/native-questions/z.xml'))
+            self.assertEqual(len((root / 'out/keys.jsonl').read_text().splitlines()), 4)
+            with self.assertRaises(ValueError):
+                sampler.resolve('elsewhere/q.xml', root, root, root)
+            sample[0]['rel'] = 'moodle-qtype_stack/samplequestions/missing.xml'
+            with self.assertRaises(FileNotFoundError):
+                sampler.layout(sample, root / 'out2', root / 'stack', root / 'chk', root / 'cs')
 
     def test_state_changes_are_listed_in_both_directions(self):
         with tempfile.TemporaryDirectory() as directory:

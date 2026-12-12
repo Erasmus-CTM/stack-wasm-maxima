@@ -13,15 +13,17 @@ import sys
 
 def load(directory):
     requests = {}
-    for line in open(os.path.join(directory, 'requests.jsonl')):
-        row = json.loads(line)
-        requests[tuple(row['key'])] = row
+    with open(os.path.join(directory, 'requests.jsonl')) as handle:
+        for line in handle:
+            row = json.loads(line)
+            requests[tuple(row['key'])] = row
     dyn = {}
     for name in sorted(os.listdir(directory)):
         if name.startswith('dyn-') and name.endswith('.jsonl'):
-            for line in open(os.path.join(directory, name)):
-                row = json.loads(line)
-                dyn[tuple(row['key'])] = row
+            with open(os.path.join(directory, name)) as handle:
+                for line in handle:
+                    row = json.loads(line)
+                    dyn[tuple(row['key'])] = row
     return requests, dyn
 
 
