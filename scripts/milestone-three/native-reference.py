@@ -279,12 +279,13 @@ def log_excerpt(output, limit=30, width=300):
     return lines[:limit]
 
 
-def make_batch(source: Path, home: Path, programs: list[dict]) -> str:
+def make_batch(source: Path, home: Path, programs: list[dict], preface: str = "") -> str:
+    """preface: complete batch lines (for example a :lisp line) placed before everything else."""
     (home / "moodle-qtype_stack-master").symlink_to(source, target_is_directory=True)
     for directory in ("tmp", "plots", "obj"):
         (home / directory).mkdir()
     loader = home / "moodle-qtype_stack-master/stack/maxima/stacklocallinux.mac"
-    lines = ["display2d:false$", f"maxima_userdir:{literal(str(home))}$",
+    lines = ([preface.rstrip("\n")] if preface else []) + ["display2d:false$", f"maxima_userdir:{literal(str(home))}$",
              f"load({literal(str(loader))})$", "display2d:false$", "linel:1000000$",
              # The same validation error classifier the Wasm startup defines.
              f"load({literal(str(CLASSIFIER))})$",

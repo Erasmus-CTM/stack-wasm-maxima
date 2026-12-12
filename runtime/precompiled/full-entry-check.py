@@ -22,6 +22,8 @@ import time
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import older_stack_compat  # noqa: E402
 WORKDIRS = {
     '33383047af39c204bf4442802a058f8b918b2b1b': '.cache/precompiled-stack',
     '10d323311b7f39fb7b092dd10ce75f7d8632f525': '.cache/precompiled-stack-10d3233',
@@ -36,6 +38,7 @@ REPOSITORY_INPUTS = (
     'runtime/precompiled/assignment-adapter.lisp',
     'runtime/precompiled/display2d-bridge.lisp',
     'runtime/precompiled/parser_bootstrap.py',
+    'runtime/precompiled/older_stack_compat.py',
     'runtime/precompiled/translate-and-cross-compile.sh',
     'runtime/precompiled/native-fixtures.sh',
     'runtime/precompiled/restart-checks.json',
@@ -169,14 +172,14 @@ def expression(case, capture: Path):
     return 'block([' + local + '],' + ','.join(commands) + ')'
 
 
-def run_case(reference, output, arm, tree, case, env, expected_version, helper):
+def run_case(reference, output, arm, tree, case, env, expected_version, helper, preface=''):
     directory = output / 'processes' / arm / case['id']
     directory.mkdir(parents=True)
     home = directory / 'home'
     home.mkdir()
     capture = directory / 'captured-stdout.txt'
     program = expression(case, capture)
-    batch = reference.make_batch(tree, home, [{'expression': program}])
+    batch = reference.make_batch(tree, home, [{'expression': program}], preface)
     anchor = 'm3_emit(sconcat("CTMNATIVE-VERSION|",MAXIMA_VERSION_STR,"|",stackmaximaversion))$\n'
     assert batch.count(anchor) == 1
     batch = batch.replace(anchor, anchor + ':lisp (load ' + literal(str(helper)) + ')\n'
@@ -441,6 +444,7 @@ def main():
                'MAXIMA_USERDIR': str(reference.native_environment(True, output / 'maxima-userdir')['MAXIMA_USERDIR'])}
         report['runtimeEnvironment'] = {key: env[key] for key in ('ECL_SRCDIR', 'ECL_TO_RUN', 'MAXIMA_PREFIX', 'LC_ALL', 'MAXIMA_USERDIR')}
         report['arms'] = {}
+        report['sessionCompat'] = older_stack_compat.lisp_form(pin) or None
         for arm in ('source', 'compiled'):
             tree = output / 'trees' / arm
             for row in originals:
@@ -467,7 +471,7 @@ def main():
                 inventory.append({**current, 'path': row['path']})
             report['arms'][arm] = {'files': inventory, 'loaderOverlay': overlay}
             for case in cases:
-                row = run_case(reference, output, arm, tree, case, env, expected_version, helper)
+                row = run_case(reference, output, arm, tree, case, env, expected_version, helper, older_stack_compat.batch_line(pin))
                 report['observations'].append(row)
                 save(output / 'report.json', report)
             for row in inventory:

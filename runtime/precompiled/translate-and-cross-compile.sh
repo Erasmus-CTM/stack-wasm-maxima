@@ -122,6 +122,8 @@ cp "$WORK/display2d-bridge.lisp" "$WORK/source-initialized/display2d-bridge.lisp
 {
   printf '(load (merge-pathnames #P"assignment-adapter.lisp" *load-truename*))\n'
   printf '(in-package :maxima)\n'
+  # The older pin declares two associativities together, which Maxima 5.50 rejects (older_stack_compat.py); empty for the newer pin.
+  python "$ROOT/runtime/precompiled/older_stack_compat.py" "$PIN"; printf '\n'
   printf '(mfuncall (quote $batchload) (namestring (merge-pathnames #P"source-initialized/parser-declarations.mac" *load-truename*)))\n'
   sed -e 's@source/stackmaxima.mac@source-initialized/stackmaxima.mac@g' \
       -e 's@(translate-file source nil)@(ctm-translate-stack-entry source)@g' "$WORK/translate-driver.lisp"
