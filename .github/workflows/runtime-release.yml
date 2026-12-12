@@ -74,6 +74,9 @@ jobs:
       TAG: ${{ needs.check.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
       - uses: actions/download-artifact@v7
         with:
           name: ${{ needs.check.outputs.profile == 'baseline' && format('owned-runtime-{0}', github.sha) || format('owned-runtime-{0}-{1}', needs.check.outputs.profile, github.sha) }}
@@ -139,11 +142,21 @@ jobs:
               'sources', 'recipe', 'build-recipes', 'source-manifest.json', 'logs'}
           print('accepted', os.environ['PROFILE'], len(manifest['runtimeAssets']), 'runtime assets')
           EOF
+      - name: Compress every runtime file once and verify what a consumer decodes
+        run: |
+          set -euo pipefail
+          node runtime/build/test-release-sidecars.mjs
+          node runtime/build/release-sidecars.mjs build accepted/.cache/runtime-build/artifact sidecars
+          node runtime/build/release-sidecars.mjs verify accepted/.cache/runtime-build/artifact sidecars
       - name: Package the runtime and the source offer
         run: |
           set -euo pipefail
           mkdir -p release
           base="maxima-$TAG"
+          # The raw files stay where they are in the runtime archive. The same files, gzip -9 and brotli -11, ship beside it as a
+          # plain tar that mirrors runtime/<path>.gz and runtime/<path>.br; the release record lists every file's raw and compressed hashes.
+          tar -C sidecars --sort=name --owner=0 --group=0 --numeric-owner \
+            --mtime='2000-01-01 00:00Z' -cf "release/$base-compressed.tar" runtime
           # Runtime with its manifest, notices and licences (what a site serves).
           tar -C accepted/.cache/runtime-build/artifact --sort=name --owner=0 --group=0 --numeric-owner \
             --mtime='2000-01-01 00:00Z' -czf "release/$base.tar.gz" \
@@ -164,6 +177,9 @@ jobs:
             'runtimeManifestSha256': hashlib.sha256(Path('accepted/.cache/runtime-build/artifact/manifest.json').read_bytes()).hexdigest(),
             'sourcePins': manifest['sourcePins'],
             'files': {p.name: {'sha256': hashlib.sha256(p.read_bytes()).hexdigest(), 'bytes': p.stat().st_size} for p in files},
+            # Per runtime file: the raw bytes the consumer checks after decoding, and the two compressed forms in maxima-<tag>-compressed.tar.
+            'runtimeFiles': json.loads(Path('sidecars/sidecars.json').read_text())['files'],
+            'compression': json.loads(Path('sidecars/sidecars.json').read_text())['codec'],
             'buildRun': f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
           }
           Path(f'release/maxima-{tag}.json').write_text(json.dumps(record, indent=2) + '\n')
@@ -178,6 +194,7 @@ jobs:
           Owned Maxima/ECL Wasm runtime, compiler profile \`$PROFILE\`, built in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) from the exact sources pinned at $GITHUB_SHA, with every acceptance gate of \`runtime-build.yml\`.
 
           - \`maxima-$TAG.tar.gz\`: the runtime files, manifest, notices and licence texts.
+          - \`maxima-$TAG-compressed.tar\`: every runtime file again as \`runtime/<path>.gz\` (gzip -9) and \`runtime/<path>.br\` (brotli -11); decoded, each equals the raw file whose SHA-256 \`maxima-$TAG.json\` lists under \`runtimeFiles\`.
           - \`maxima-$TAG-sources.tar.gz\`: the original source archives, build recipe and provenance logs (source offer).
           - \`maxima-$TAG.json\` and \`SHA256SUMS\`: hashes; sites pin the JSON's SHA-256.
           - \`maxima-$TAG-acceptance.json\`: the acceptance report.

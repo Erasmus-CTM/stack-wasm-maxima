@@ -7,6 +7,8 @@ evidence that says so: every tracked input byte, the hash-pinned original
 archives, the native host ECL, and the packaged and released copies of them.
 """
 import copy
+import gzip
+import hashlib
 import contextlib
 import importlib.util
 import io
@@ -222,8 +224,25 @@ class SourceEvidence(unittest.TestCase):
         with self.assertRaises(AssertionError): admit()
         environment['GITHUB_SHA'] = self.revision
         admit()
+        # The sidecar step runs the repository's own scripts against the fixture artifact.
+        sidecar_step = step('Compress every runtime file once and verify what a consumer decodes').replace('runtime/build/', str(ROOT / 'runtime/build') + '/')
+        subprocess.run(['bash', '-e', '-c', sidecar_step], cwd=self.root, env={**os.environ, **environment}, check=True, stdout=subprocess.PIPE)
         subprocess.run(['bash', '-e', '-c', step('Package the runtime and the source offer')],
                        cwd=self.root, env={**os.environ, **environment}, check=True, stdout=subprocess.PIPE)
+        record = json.loads((self.root / 'release/maxima-runtime-v1.json').read_text())
+        sidecar_archive = 'maxima-runtime-v1-compressed.tar'
+        self.assertIn(sidecar_archive, record['files'])
+        manifest = json.loads((artifact / 'manifest.json').read_text())
+        self.assertEqual([row['path'] for row in record['runtimeFiles']], sorted(row['path'] for row in manifest['runtimeAssets']))
+        with tarfile.open(self.root / 'release' / sidecar_archive) as archive:
+            names = {row.name for row in archive.getmembers() if row.isfile()}
+            self.assertEqual(names, {row[kind]['path'] for row in record['runtimeFiles'] for kind in ('gzip', 'br')})
+            for row in record['runtimeFiles']:
+                raw = (artifact / 'runtime' / row['path']).read_bytes()
+                self.assertEqual(row['raw'], {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()})
+                self.assertEqual(gzip.decompress(archive.extractfile(row['gzip']['path']).read()), raw)
+                self.assertEqual(hashlib.sha256(archive.extractfile(row['br']['path']).read()).hexdigest(), row['br']['sha256'])
+        self.assertEqual(record['compression']['gzip'], {'level': 9, 'mtime': 0})
         union = set()
         for name in ('maxima-runtime-v1.tar.gz', 'maxima-runtime-v1-sources.tar.gz'):
             with tarfile.open(self.root / 'release' / name) as archive:
