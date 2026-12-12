@@ -38,10 +38,10 @@ async function files(path) {
     .sort();
 }
 
-function fetchEncoded(url) {
+function fetchEncoded(url, extraHeaders = {}) {
   return new Promise((resolveRequest, reject) => {
     const get = new URL(url).protocol === 'http:' ? getHttp : getHttps;
-    const request = get(url, { headers: { 'Accept-Encoding': ACCEPT_ENCODING } }, response => {
+    const request = get(url, { headers: { 'Accept-Encoding': ACCEPT_ENCODING, ...extraHeaders } }, response => {
       const chunks = [];
       let received = 0;
       response.on('error', reject);
@@ -106,10 +106,34 @@ function summary(records) {
 
 const megabytes = bytes => (bytes / 1e6).toFixed(2);
 
+// Cache and negotiation behaviour of the largest files: the headers that decide whether a second page or a second card
+// re-downloads them, a conditional request with the ETag, and a request that accepts only brotli.
+async function cacheProbe(record) {
+  const { headers } = await fetchEncoded(record.url);
+  const probe = { path: record.path, cacheControl: headers['cache-control'] ?? null, etag: headers.etag ?? null,
+    lastModified: headers['last-modified'] ?? null, age: headers.age ?? null, acceptRanges: headers['accept-ranges'] ?? null,
+    server: headers.server ?? null, via: headers.via ?? null, xCache: headers['x-cache'] ?? null, vary: headers.vary ?? null };
+  if (probe.etag) {
+    const conditional = await fetchEncoded(record.url, { 'If-None-Match': probe.etag });
+    probe.conditionalStatus = conditional.status; probe.conditionalBytes = conditional.encoded.length;
+  }
+  const brotliOnly = await fetchEncoded(record.url, { 'Accept-Encoding': 'br' });
+  probe.brotliOnlyEncoding = brotliOnly.headers['content-encoding'] || 'identity';
+  probe.brotliOnlyBytes = brotliOnly.encoded.length;
+  const identity = await fetchEncoded(record.url, { 'Accept-Encoding': 'identity' });
+  probe.identityEncoding = identity.headers['content-encoding'] || 'identity';
+  probe.identityBytes = identity.encoded.length;
+  return probe;
+}
+
 const paths = (await Promise.all(PATHS.map(files))).flat();
 const records = await inParallel(paths, measure);
 const { groups, total } = summary(records);
 const problems = records.filter(record => record.problem);
+const probes = [];
+for (const record of [...records].sort((a, b) => b.fileBytes - a.fileBytes).slice(0, 5)) {
+  try { probes.push(await cacheProbe(record)); } catch (error) { probes.push({ path: record.path, error: String(error.message || error) }); }
+}
 
 const lines = [
   '# What GitHub Pages sends', '',
@@ -123,13 +147,18 @@ const lines = [
   '| Largest files | Content-Encoding | Transfer MB | File MB |', '|---|---|---:|---:|',
   ...[...records].sort((a, b) => b.fileBytes - a.fileBytes).slice(0, 12)
     .map(record => `| \`${record.path}\` | ${record.contentEncoding} | ${megabytes(record.transferBytes)} | ${megabytes(record.fileBytes)} |`),
+  '', '| Probe (largest files) | Cache-Control | ETag | Last-Modified | Age | If-None-Match | br-only | identity-only |', '|---|---|---|---|---|---|---|---|',
+  ...probes.map(probe => probe.error ? `| \`${probe.path}\` | ${probe.error} | | | | | | |`
+    : `| \`${probe.path}\` | ${probe.cacheControl ?? '-'} | ${probe.etag ?? '-'} | ${probe.lastModified ?? '-'} | ${probe.age ?? '-'} `
+      + `| ${probe.conditionalStatus ?? '-'} (${probe.conditionalBytes ?? '-'} B) | ${probe.brotliOnlyEncoding} ${probe.brotliOnlyBytes} B `
+      + `| ${probe.identityEncoding} ${probe.identityBytes} B |`),
   '', problems.length ? `**${problems.length} problem(s):**` : 'No problems.',
   ...problems.map(record => `- \`${record.path}\`: ${record.problem}`), '',
 ];
 
 await mkdir(OUT, { recursive: true });
 await writeFile(join(OUT, 'pages-encoding.json'), JSON.stringify({ base: BASE, acceptEncoding: ACCEPT_ENCODING,
-  measuredAt: new Date().toISOString(), total, groups, records }, null, 1) + '\n');
+  measuredAt: new Date().toISOString(), total, groups, probes, records }, null, 1) + '\n');
 await writeFile(join(OUT, 'pages-encoding.md'), lines.join('\n'));
 console.log(lines.join('\n'));
 if (problems.length) process.exitCode = 1;
