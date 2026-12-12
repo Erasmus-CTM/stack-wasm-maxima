@@ -275,6 +275,31 @@ class ReplayEnvelopeTests(unittest.TestCase):
         self.assertEqual(report["summary"]["presentationEquivalent"], 1)
         self.assertEqual(report["summary"]["unaccepted"], 0)
 
+    def test_a_failed_replay_names_the_first_differing_programs_in_its_output(self):
+        observations = [
+            {"index": 0, "operation": "prepare", "question": "A", "passed": True, "unacceptedDifferences": []},
+            {"index": 1, "operation": "prt", "question": "B", "passed": False,
+             "unacceptedDifferences": [{"nativeError": "CAS evaluation failed"}, {"path": "$.x"}]},
+            {"index": 2, "operation": "prt", "question": "C", "passed": False,
+             "unacceptedDifferences": [{"path": "$.y", "expected": "a" * 1000, "actual": "b"}]},
+        ]
+        lines = reference.describe_unaccepted(observations, limit=1)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("program 1 prt 'B': 2 field(s)", lines[0])
+        self.assertIn("CAS evaluation failed", lines[0])
+        both = reference.describe_unaccepted(observations)
+        self.assertEqual(len(both), 2)
+        self.assertLess(len(both[1]), 500)
+        self.assertEqual(reference.describe_unaccepted(observations[:1]), [])
+
+    def test_the_native_log_excerpt_keeps_maxima_messages_and_drops_result_markers(self):
+        output = "CTMNATIVE-VERSION|5.50|2026\n\n -- an error. To debug this try: debugmode(true);\nCTMNATIVE-REFERENCE|0|[true,1]\n" + "x" * 900 + "\nCTMNATIVE-END|1\n"
+        lines = reference.log_excerpt(output)
+        self.assertEqual(lines[0], " -- an error. To debug this try: debugmode(true);")
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(len(lines[1]), 300)
+        self.assertEqual(len(reference.log_excerpt("e\n" * 100)), 30)
+
 
 if __name__ == "__main__":
     unittest.main()

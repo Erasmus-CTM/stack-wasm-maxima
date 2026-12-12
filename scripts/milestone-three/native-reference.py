@@ -233,6 +233,30 @@ def compare_results(expected, actual):
             "passed": not unaccepted}
 
 
+def describe_unaccepted(observations, limit=4, width=300):
+    """Short lines naming the first programs whose results differ, for the job log.
+
+    A failed replay otherwise prints only counts; the full report stays in the retained evidence.
+    """
+    lines = []
+    for row in observations:
+        if row["passed"]:
+            continue
+        first = row["unacceptedDifferences"][0] if row["unacceptedDifferences"] else {}
+        shown = json.dumps(first, ensure_ascii=False, sort_keys=True)
+        lines.append(f"program {row['index']} {row.get('operation')} {row.get('question')!r}: {len(row['unacceptedDifferences'])} field(s); first {shown[:width]}")
+        if len(lines) >= limit:
+            break
+    return lines
+
+
+def log_excerpt(output, limit=30, width=300):
+    """The first lines Maxima itself printed outside the result markers (its own error messages)."""
+    lines = [line[:width] for line in output.splitlines()
+             if line.strip() and not line.lstrip().startswith(("CTMNATIVE-REFERENCE|", "CTMNATIVE-VERSION|", "CTMNATIVE-END|"))]
+    return lines[:limit]
+
+
 def make_batch(source: Path, home: Path, programs: list[dict]) -> str:
     (home / "moodle-qtype_stack-master").symlink_to(source, target_is_directory=True)
     for directory in ("tmp", "plots", "obj"):
@@ -325,6 +349,7 @@ def main() -> int:
                                      capture_output=True, text=True, timeout=args.timeout, check=False)
             report["elapsedSeconds"] = time.monotonic() - started
             output = process.stdout + process.stderr
+            report["nativeLogExcerpt"] = log_excerpt(output)
             (args.output / "native.log").write_text(output, encoding="utf-8")
             (args.output / "reference.mac").write_text(batch, encoding="utf-8")
             report["exitCode"] = process.returncode
@@ -377,6 +402,11 @@ def main() -> int:
         report["failure"] = str(error)
     (args.output / "native-reference.json").write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({key: report.get(key) for key in ("passed", "operations", "summary", "failure")}), flush=True)
+    if not report["passed"]:
+        for line in describe_unaccepted(report.get("observations", [])):
+            print(line, flush=True)
+        for line in report.get("nativeLogExcerpt", []):
+            print("native log: " + line, flush=True)
     return 0 if report["passed"] else 1
 
 
