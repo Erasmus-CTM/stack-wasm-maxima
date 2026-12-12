@@ -1,6 +1,6 @@
 # Third-party notices
 
-The executable runtime and STACK source files are fetched into ignored working directories during the experiment; no upstream runtime binaries are committed.
+The executable runtime and STACK source files are fetched into ignored working directories during the experiment; no third-party runtime binaries are committed.
 
 That stays true for the repository. The published GitHub Pages site, however, does redistribute the runtime binaries and the STACK sources. It serves the Maxima, ECL and gnuplot WebAssembly runtime (`maxima-runtime/`: the binaries and `maxima.js` copied byte for byte from https://maxima-on-wasm.pages.dev/; `runtime-preload.json` is assembled by this project from those unmodified files), the STACK Maxima libraries (`stack-sources.json`), STACK JavaScript and sample questions, JSXGraph linked from shared native board assets (inlined in older previews), and the Quarto page libraries. The page `site/licenses.qmd` (published as `licenses.html`, "Licences and sources") lists each component with its version, licence, the evidence for that licence and the exact upstream source. The licence texts (27 files) are in `site/LICENSES/`. The same runtime files and the same STACK commit are also served in the preview copies under `previews/research/` (`2026-10-native-stack`, `2026-10-runtime-feasibility`); the page covers those copies too. In summary:
 
@@ -22,4 +22,6 @@ The experiment loads unmodified STACK Maxima libraries at 10d323311b7f39fb7b092d
 
 Maxima-on-Wasm is the ECL/Emscripten implementation by Marius Gerbershagen at https://maxima-on-wasm.pages.dev/ and https://gitlab.com/mgerbershagen/maxima. The committed measurement identifies the actual files by SHA-256. Experiment evidence identifies additional share-library files loaded at runtime.
 
-New adapter and measurement code is AGPL-3.0-or-later. This notice does not replace upstream licences.
+The Maxima and ECL of the owned runtime build (`runtime-v3`) are that port, taken from its repositories: Maxima from `gitlab.com/mgerbershagen/maxima` at commit `813903d33f5ccca09cbe3086dbfe5e228521da52` (version `branch_5_49_base_90_g813903d33`) and ECL from `gitlab.com/mgerbershagen/ecl` at commit `e4bdb2e5b1e444e1773032a53650773848f4d6cd` (version 26.3.27), built with Emscripten 4.0.10, as recorded in `runtime/build/pins.json`. One declared overlay changes the ECL file `src/c/alloc_2.d` (`runtime/build/ECL-ROOT-OVERLAY.md`); ECL's original notices and licence apply to it. The STACK Maxima library is unchanged at its pinned commits. This repository does not record how the port differs from the official Maxima and ECL sources.
+
+New adapter and measurement code is AGPL-3.0-or-later. This notice does not replace the licences of the components.
