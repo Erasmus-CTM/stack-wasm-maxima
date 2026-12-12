@@ -12,6 +12,7 @@ export async function loadOwnedRuntime(source,repository) {
  const manifest=JSON.parse(bytes);
  const pins=await effectivePins(repository);
  assert.equal(manifest.schema,1);assert.deepEqual(manifest.sourcePins,pins,'Owned runtime must match the exact current source pins');
+ const maximaVersion=pins.sources.find(pin=>pin.name==='maxima').version;
  const profiles=JSON.parse(await readFile(resolve(repository,'runtime/build/compiler-profiles.json')));
  const profile={...profiles.profiles,...profiles.experimentalProfiles}[process.env.CTM_ECL_COMPILER_PROFILE||'baseline'];
  assert.ok(profile,'Unknown compiler experiment');assert.deepEqual(manifest.compilerProfile,profile,'Current compiler profile differs');
@@ -38,6 +39,6 @@ export async function loadOwnedRuntime(source,repository) {
   records.set('/'+record.path,{...record,fileBytes:record.bytes});
  }
  for(const path of manifest.configuration?.omittedRuntimePaths||[])assert.ok(!records.has('/'+path),'Omitted file present in candidate manifest');
- assert.deepEqual(new Set([...records.keys()].map(path=>path.slice(1))),await expectedRuntimePaths(repository),'Current candidate inventory must match the exact no-gnuplot closure');
- return {root:resolve(root,'runtime'),records,startup,omittedRuntimePaths:manifest.configuration?.omittedRuntimePaths||[],provenance:{kind:'ctm-owned-build',manifestSha256:hash(bytes),sourcePins:pins,compilerProfile:profile}};
+ assert.deepEqual(new Set([...records.keys()].map(path=>path.slice(1))),await expectedRuntimePaths(repository,maximaVersion),'Current candidate inventory must match the exact no-gnuplot closure');
+ return {root:resolve(root,'runtime'),records,startup,maximaVersion,omittedRuntimePaths:manifest.configuration?.omittedRuntimePaths||[],provenance:{kind:'ctm-owned-build',manifestSha256:hash(bytes),sourcePins:pins,compilerProfile:profile}};
 }

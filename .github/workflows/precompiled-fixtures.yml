@@ -27,6 +27,7 @@ jobs:
           python runtime/precompiled/test-bundle-provenance.py
           python runtime/precompiled/test-controller-parity.py
           python runtime/build/test-source-state.py
+          python runtime/build/test-share-version.py
       - name: Fetch exact source commits and verify archive hashes
         run: python runtime/build/prepare-sources.py
       - name: Install native and 32-bit build prerequisites

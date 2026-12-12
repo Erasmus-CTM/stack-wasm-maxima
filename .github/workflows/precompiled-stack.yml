@@ -59,6 +59,7 @@ jobs:
           python runtime/build/test-cold-evidence.py
           python runtime/build/test-source-checkout.py
           python runtime/build/test-source-state.py
+          python runtime/build/test-share-version.py
       - name: Fetch exact source commits and verify archive hashes
         run: python runtime/build/prepare-sources.py
       - name: Install native build prerequisites

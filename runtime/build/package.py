@@ -13,11 +13,14 @@ from source_state import integrity, verify_packaged, verify as verify_source_sta
 from compiler_profile import compiler_profile
 from compiler_evidence import derive
 from toolchain_pins import effective_pins
+from share_version import pinned_maxima_version, retarget_share
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = 'https://maxima-on-wasm.pages.dev/'
 
-def records():
+def records(version=None):
+    """The deployed closure with its share directory named after the owned Maxima version."""
+    version = version or pinned_maxima_version(ROOT)
     inventory = json.loads((ROOT / 'measurements/2026-10-21-runtime-assets.json').read_text())
     linked = json.loads((ROOT / 'measurements/2026-10-21-runtime-dependencies.json').read_text())
     extra = json.loads((ROOT / 'measurements/2026-10-22-demo-runtime-dependencies.json').read_text())
@@ -27,7 +30,7 @@ def records():
     result = {}
     for record in inventory['assets'] + linked['assets'] + extra['assets'] + observed['servedAssets']:
         if record['url'] in wanted:
-            path = record['url'].removeprefix(BASE)
+            path = retarget_share(record['url'].removeprefix(BASE), version)
             assert record['url'].startswith(BASE) and not Path(path).is_absolute() and '..' not in Path(path).parts
             if path in result:
                 assert record['sha256'] == result[path]['sha256']

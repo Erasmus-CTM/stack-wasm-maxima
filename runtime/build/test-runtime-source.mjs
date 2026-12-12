@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {join,resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {loadOwnedRuntime} from './runtime-source.mjs';
-import {expectedRuntimePaths} from './inventory.mjs';
+import {expectedRuntimePaths,retargetShare,DEPLOYED_SHARE_VERSION} from './inventory.mjs';
 // Fixtures use the released pins, whatever toolchain the calling job selects.
 delete process.env.CTM_EMSDK;
 const repository=resolve('.'),work=join(repository,'.cache/runtime-build/tests');
@@ -26,6 +26,18 @@ async function check(manifest){await writeFile(join(root,'manifest.json'),JSON.s
 try {
  assert.equal(await loadOwnedRuntime(undefined,repository),null);
  assert.equal((await check(valid)).records.size,paths.length);
+ // The share directory is named after the pinned Maxima version, not the deployed spelling.
+ const pinnedVersion=sourcePins.sources.find(p=>p.name==='maxima').version;
+ assert.ok(pinnedVersion!==DEPLOYED_SHARE_VERSION,'These tests are about a build that is not the deployed Maxima');
+ assert.ok(paths.some(path=>path.startsWith('share/maxima/'+pinnedVersion+'/')),'The closure includes the pinned share directory');
+ assert.ok(!paths.some(path=>path.includes(DEPLOYED_SHARE_VERSION)),'No path keeps the deployed share directory name');
+ assert.equal(retargetShare('share/maxima/'+DEPLOYED_SHARE_VERSION+'/share/x.mac','5.50.0_1_gabc'),'share/maxima/5.50.0_1_gabc/share/x.mac');
+ assert.equal(retargetShare('libecl.so','5.50.0_1_gabc'),'libecl.so');
+ assert.equal(retargetShare('share/maxima/other/x','5.50.0_1_gabc'),'share/maxima/other/x');
+ assert.throws(()=>retargetShare('share/maxima/'+DEPLOYED_SHARE_VERSION+'/x','../evil'),/Unsafe Maxima version/);
+ const deployedNamed=new Set([...await expectedRuntimePaths(repository,DEPLOYED_SHARE_VERSION)]);
+ assert.equal(deployedNamed.size,paths.length);assert.ok([...deployedNamed].some(path=>path.includes(DEPLOYED_SHARE_VERSION)));
+ await assert.rejects(()=>check({...valid,runtimeAssets:valid.runtimeAssets.map(r=>({...r,path:r.path.replace(pinnedVersion,DEPLOYED_SHARE_VERSION)}))}),'A build that names the deployed share directory is not the pinned build');
  await assert.rejects(()=>check({...valid,sourceIntegrity:undefined}),'A manifest without source evidence must not be admitted');
  await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,allVerifiedFilesUnmodified:false}}));
  await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,overlays:[{id:'unreviewed'}]}}),'A source overlay must not be admitted');
