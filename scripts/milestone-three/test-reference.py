@@ -292,6 +292,19 @@ class ReplayEnvelopeTests(unittest.TestCase):
         self.assertLess(len(both[1]), 500)
         self.assertEqual(reference.describe_unaccepted(observations[:1]), [])
 
+    def test_the_log_shows_both_results_of_a_differing_program(self):
+        rows = [{"index": 0, "passed": True, "wasm": 1, "native": 1, "unacceptedDifferences": []},
+                {"index": 1, "passed": False, "wasm": {"sequence": {"valid": True}}, "native": {"sequence": {"valid": False}},
+                 "unacceptedDifferences": [{"path": "$.sequence.valid", "actual": True, "expected": False}]}]
+        lines = reference.describe_values(rows)
+        self.assertEqual(len(lines), 3)
+        self.assertIn('program 1 wasm result: {"sequence": {"valid": true}}', lines[0])
+        self.assertIn('program 1 native result: {"sequence": {"valid": false}}', lines[1])
+        self.assertIn('"path": "$.sequence.valid"', lines[2])
+        self.assertEqual(reference.describe_values(rows[:1]), [])
+        long = [{"index": 2, "passed": False, "wasm": "w" * 5000, "native": "n", "unacceptedDifferences": []}]
+        self.assertLess(len(reference.describe_values(long)[0]), 1600)
+
     def test_the_native_log_excerpt_keeps_maxima_messages_and_drops_result_markers(self):
         output = "CTMNATIVE-VERSION|5.50|2026\n\n -- an error. To debug this try: debugmode(true);\nCTMNATIVE-REFERENCE|0|[true,1]\n" + "x" * 900 + "\nCTMNATIVE-END|1\n"
         lines = reference.log_excerpt(output)

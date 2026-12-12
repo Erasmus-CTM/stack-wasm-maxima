@@ -272,6 +272,21 @@ def describe_unaccepted(observations, limit=4, width=300):
     return lines
 
 
+def describe_values(observations, limit=2, width=1500):
+    """The two results of the first differing programs, so that a log shows what each side answered (the full report stays in the evidence)."""
+    lines = []
+    for row in observations:
+        if row["passed"]:
+            continue
+        for side in ("wasm", "native"):
+            lines.append(f"program {row['index']} {side} result: " + json.dumps(row.get(side), ensure_ascii=False, sort_keys=True)[:width])
+        for difference in row["unacceptedDifferences"][:8]:
+            lines.append(f"program {row['index']} difference: " + json.dumps(difference, ensure_ascii=False, sort_keys=True)[:width])
+        if len(lines) >= limit * 10:
+            break
+    return lines
+
+
 def log_excerpt(output, limit=30, width=300):
     """The first lines Maxima itself printed outside the result markers (its own error messages)."""
     lines = [line[:width] for line in output.splitlines()
@@ -431,6 +446,8 @@ def main() -> int:
     print(json.dumps({key: report.get(key) for key in ("passed", "operations", "summary", "failure")}), flush=True)
     if not report["passed"]:
         for line in describe_unaccepted(report.get("observations", [])):
+            print(line, flush=True)
+        for line in describe_values(report.get("observations", [])):
             print(line, flush=True)
         for line in report.get("nativeLogExcerpt", []):
             print("native log: " + line, flush=True)

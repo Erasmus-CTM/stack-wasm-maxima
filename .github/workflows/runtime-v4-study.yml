@@ -39,6 +39,7 @@ jobs:
       divisor: ${{ steps.read.outputs.divisor }}
       programs_run: ${{ steps.read.outputs.programs_run }}
       programs_name: ${{ steps.read.outputs.programs_name }}
+      programs_accepted: ${{ steps.read.outputs.programs_accepted }}
     steps:
       - uses: actions/checkout@v7
       - id: read
@@ -55,12 +56,14 @@ jobs:
           assert all(a['label'].replace('-', '').replace('_', '').isalnum() and isinstance(a['run'], int) for a in artifacts)
           # Optional: the acceptance run whose captured native programs (test-results/milestone-three/browser.json) every runtime replays.
           programs = request.get('programs') or {'run': 0, 'name': ''}
+          # Or ctm-stack's committed accepted programs (the ones runtime-v3 was accepted with), when no acceptance run is named.
+          accepted = 'true' if programs.get('accepted') is True else 'false'
           assert isinstance(programs['run'], int)
           iterations = str(int(os.environ.get('INPUT_ITERATIONS') or request.get('iterations', 1500)))
           divisor = str(int(os.environ.get('INPUT_DIVISOR') or request.get('divisor', 1000)))
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write('artifacts=' + json.dumps(artifacts) + '\n' + 'iterations=' + iterations + '\n' + 'divisor=' + divisor + '\n'
-                        + 'programs_run=' + str(programs['run']) + '\n' + 'programs_name=' + programs['name'] + '\n')
+                        + 'programs_run=' + str(programs['run']) + '\n' + 'programs_name=' + programs['name'] + '\n' + 'programs_accepted=' + accepted + '\n')
           PY
   study:
     needs: plan
@@ -80,7 +83,9 @@ jobs:
           repository: Erasmus-CTM/ctm-stack
           ref: ${{ env.CTM_STACK_COMMIT }}
           path: ctm-stack
-          sparse-checkout: _extensions/ctm-stack/native
+          sparse-checkout: |
+            _extensions/ctm-stack/native
+            tests/native/accepted-programs.json.gz
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: maths/moodle-qtype_stack
@@ -124,6 +129,9 @@ jobs:
           set -euo pipefail
           gh run download "${{ needs.plan.outputs.programs_run }}" --repo "$GITHUB_REPOSITORY" --name "${{ needs.plan.outputs.programs_name }}" --dir programs-source
           test -f programs-source/test-results/milestone-three/browser.json
+      - name: Take ctm-stack's accepted programs as the captured programs
+        if: ${{ needs.plan.outputs.programs_accepted == 'true' }}
+        run: python3 "$STUDY/accepted-programs.py" ctm-stack/tests/native/accepted-programs.json.gz programs-source/test-results/milestone-three/browser.json
       - name: Set up the session files
         run: |
           set -euo pipefail
@@ -228,7 +236,7 @@ jobs:
             RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-gc.mjs "${{ needs.plan.outputs.divisor }}" "${{ needs.plan.outputs.iterations }}" "$LABEL" "$GITHUB_WORKSPACE/measurements/2026-10-25-maxima-oz-selection/caught-condition.json"
             echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Replay the captured native programs here and on runtime-v3
-        if: ${{ always() && matrix.entry.run != 0 && needs.plan.outputs.programs_run != '0' }}
+        if: ${{ always() && matrix.entry.run != 0 && (needs.plan.outputs.programs_run != '0' || needs.plan.outputs.programs_accepted == 'true') }}
         run: |
           set -euo pipefail
           report="$PWD/programs-source/test-results/milestone-three/browser.json"

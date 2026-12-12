@@ -9,6 +9,7 @@ import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
 import {serveDemo} from '../milestone-two/serve.mjs';
 import {matrixCells} from '../milestone-two/browser.mjs';
+import {authoredTestFailureLines} from './failure-details.mjs';
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const site = resolve(process.env.NATIVE_SITE || process.argv[2] || 'site/_site');
@@ -569,6 +570,7 @@ try {
       const tested=payload.question.qtests.length ? await action(card,'tests') : null;
       const result=tested?.call.response.result || {results:[]};
       if(tested) {
+        for(const line of authoredTestFailureLines(id,result))console.log(line);
         assert.equal(result.passed,true,id+': every authored test must pass');
         assert.equal(result.results.length,payload.question.qtests.length,id+': every authored row must execute');
         for(const actual of result.results)assert.equal(actual.passed,true);
