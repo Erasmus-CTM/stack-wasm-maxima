@@ -37,6 +37,8 @@ jobs:
       artifacts: ${{ steps.read.outputs.artifacts }}
       iterations: ${{ steps.read.outputs.iterations }}
       divisor: ${{ steps.read.outputs.divisor }}
+      programs_run: ${{ steps.read.outputs.programs_run }}
+      programs_name: ${{ steps.read.outputs.programs_name }}
     steps:
       - uses: actions/checkout@v7
       - id: read
@@ -51,10 +53,14 @@ jobs:
           artifacts = json.loads(os.environ.get('INPUT_ARTIFACTS') or 'null') or request['artifacts']
           assert isinstance(artifacts, list) and artifacts and all(set(a) == {'label', 'run', 'name'} for a in artifacts)
           assert all(a['label'].replace('-', '').replace('_', '').isalnum() and isinstance(a['run'], int) for a in artifacts)
+          # Optional: the acceptance run whose captured native programs (test-results/milestone-three/browser.json) every runtime replays.
+          programs = request.get('programs') or {'run': 0, 'name': ''}
+          assert isinstance(programs['run'], int)
           iterations = str(int(os.environ.get('INPUT_ITERATIONS') or request.get('iterations', 1500)))
           divisor = str(int(os.environ.get('INPUT_DIVISOR') or request.get('divisor', 1000)))
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
-              out.write('artifacts=' + json.dumps(artifacts) + '\n' + 'iterations=' + iterations + '\n' + 'divisor=' + divisor + '\n')
+              out.write('artifacts=' + json.dumps(artifacts) + '\n' + 'iterations=' + iterations + '\n' + 'divisor=' + divisor + '\n'
+                        + 'programs_run=' + str(programs['run']) + '\n' + 'programs_name=' + programs['name'] + '\n')
           PY
   study:
     needs: plan
@@ -112,6 +118,12 @@ jobs:
         run: |
           echo "RT=$PWD/v3" >> "$GITHUB_ENV"
           echo "RESULTS=$PWD/v3-results" >> "$GITHUB_ENV"
+      - name: Fetch the captured native programs
+        if: ${{ needs.plan.outputs.programs_run != '0' }}
+        run: |
+          set -euo pipefail
+          gh run download "${{ needs.plan.outputs.programs_run }}" --repo "$GITHUB_REPOSITORY" --name "${{ needs.plan.outputs.programs_name }}" --dir programs-source
+          test -f programs-source/test-results/milestone-three/browser.json
       - name: Set up the session files
         run: |
           set -euo pipefail
@@ -191,11 +203,10 @@ jobs:
             RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-gc.mjs "${{ needs.plan.outputs.divisor }}" "${{ needs.plan.outputs.iterations }}" "$LABEL" "$GITHUB_WORKSPACE/measurements/2026-10-25-maxima-oz-selection/caught-condition.json"
             echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Replay the captured native programs here and on runtime-v3
-        if: ${{ always() && matrix.entry.run != 0 }}
+        if: ${{ always() && matrix.entry.run != 0 && needs.plan.outputs.programs_run != '0' }}
         run: |
           set -euo pipefail
-          report="$RESULTS/test-results/milestone-three/browser.json"
-          test -f "$report" || { echo "no captured programs in this artifact"; exit 0; }
+          report="$PWD/programs-source/test-results/milestone-three/browser.json"
           cd "$WORK"
           RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-programs.mjs "$report" "$GITHUB_WORKSPACE/out/programs-$LABEL.json"
           RT="$GITHUB_WORKSPACE/v3" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-programs.mjs "$report" "$GITHUB_WORKSPACE/out/programs-v3.json"
