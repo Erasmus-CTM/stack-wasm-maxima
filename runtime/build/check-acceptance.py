@@ -106,6 +106,8 @@ def main():
             assert row['runtimeBuild']['manifestSha256'] == artifact_sha
             assert row['runtimeBuild']['sourcePins'] == pins
             assert all(a['pinVerified'] for a in row['servedAssets'])
+            # No gnuplot: every plotting entry point stops with the CTM message in the STACK-loaded session of the built runtime.
+            assert row['plotStubs'] == {name: '["CTM plotting unavailable; use JSXGraph."]' for name in ('plot2d','plot3d','draw2d','contour_plot')}, row.get('plotStubs')
             assert assets(row['servedAssets'] + row['prefetchedAssets'], 'fileBytes') == owned_assets
             values = runner.parse_output(row['stdout'], prepared['cases'], 0)
             assert len(values) == 22

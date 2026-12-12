@@ -73,6 +73,7 @@ jobs:
         run: |
           node scripts/milestone-one/test-fatal-reporting.mjs
           node scripts/milestone-one/test-pinned-drift.mjs
+          node scripts/milestone-one/test-plot-stubs.mjs
           python runtime/build/test-deployed-comparison.py
           python scripts/milestone-two/test-deployed-drift.py
           node runtime/build/test-runtime-source.mjs
