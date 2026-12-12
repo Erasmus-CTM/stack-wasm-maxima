@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {gunzipSync,brotliDecompressSync} from 'node:zlib';
-import {buildSidecars,verifySidecars} from './release-sidecars.mjs';
+import {buildSidecars,verifySidecars,settings} from './release-sidecars.mjs';
 const sha=body=>createHash('sha256').update(body).digest('hex');
 const root=await mkdtemp(join(tmpdir(),'sidecars-'));
 const bodies={'maxima.wasm':Buffer.from('wasm '.repeat(5000)),'share/maxima/5.50.0/a.mac':Buffer.from('a:1$\n'),'empty.txt':Buffer.alloc(0),'libecl.so':Buffer.from([0,1,2,3,255,254].concat(Array(400).fill(7)))};
@@ -28,6 +28,7 @@ try {
   assert.deepEqual(gunzipSync(await readFile(join(output,row.gzip.path))),raw);
   assert.deepEqual(brotliDecompressSync(await readFile(join(output,row.br.path))),raw);
  }
+ assert.deepEqual(description.codec.brotli,{quality:11,lgwin:24,mode:'generic'});assert.equal(settings.gzip.level,9);
  assert.equal(description.totals.rawBytes,Object.values(bodies).reduce((t,b)=>t+b.length,0));
  await verifySidecars(artifact,output);
  // Deterministic: a second build writes the same bytes and the same record.

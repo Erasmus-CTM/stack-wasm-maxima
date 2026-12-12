@@ -7,8 +7,18 @@
 import assert from 'node:assert/strict';
 import {mkdir,readFile,readdir,writeFile,stat} from 'node:fs/promises';
 import {dirname,join,relative,resolve} from 'node:path';
-import {brotliDecompressSync,gunzipSync} from 'node:zlib';
-import {encode,hash,settings} from '../compression/codec.mjs';
+import {brotliCompressSync,brotliDecompressSync,gunzipSync,gzipSync,constants} from 'node:zlib';
+import {hash} from '../compression/codec.mjs';
+// gzip -9 with a zero mtime, and brotli quality 11 with the largest window the browser decoders accept in a worker (lgwin 24).
+export const settings=Object.freeze({gzip:{level:9,mtime:0},brotli:{quality:11,lgwin:24,mode:'generic'}});
+export function encode(body){
+ const gzip=gzipSync(body,{level:settings.gzip.level});
+ assert.equal(gzip.readUInt32LE(4),0,'Deterministic gzip header must have mtime zero');
+ const br=brotliCompressSync(body,{params:{[constants.BROTLI_PARAM_QUALITY]:settings.brotli.quality,[constants.BROTLI_PARAM_LGWIN]:settings.brotli.lgwin,
+  [constants.BROTLI_PARAM_MODE]:constants.BROTLI_MODE_GENERIC,[constants.BROTLI_PARAM_SIZE_HINT]:body.length}});
+ assert.deepEqual(gunzipSync(gzip),body);assert.deepEqual(brotliDecompressSync(br),body);
+ return {gzip,br};
+}
 const SCHEMA=1;
 const safe=path=>typeof path==='string'&&path&&!path.includes('\\')&&!path.startsWith('/')&&!path.includes(':')&&path.split('/').every(part=>part&&part!=='.'&&part!=='..');
 async function walk(directory){
@@ -49,7 +59,7 @@ export async function buildSidecars(artifact,output){
  }
  const sum=key=>rows.reduce((total,row)=>total+row[key].bytes,0);
  const description={schema:SCHEMA,
-  codec:{gzip:{level:settings.gzip.level,mtime:settings.gzip.mtime},brotli:{quality:settings.brotli.quality,mode:settings.brotli.mode},
+  codec:{gzip:{level:settings.gzip.level,mtime:settings.gzip.mtime},brotli:{quality:settings.brotli.quality,lgwin:settings.brotli.lgwin,mode:settings.brotli.mode},
    producedWith:{node:process.version,zlib:process.versions.zlib,brotli:process.versions.brotli}},
   totals:{files:rows.length,rawBytes:sum('raw'),gzipBytes:sum('gzip'),brotliBytes:sum('br')},files:rows};
  await writeFile(join(output,'sidecars.json'),JSON.stringify(description,null,2)+'\n');
