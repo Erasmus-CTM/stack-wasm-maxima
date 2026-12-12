@@ -234,6 +234,8 @@ def spill_sequence(tokens, gc):
     starts = [i for i in range(len(tokens)-len(wanted)+1) if tokens[i:i+len(wanted)]==wanted]
     assert len(starts)==1, 'Missing exact GC pass sequence: '+shlex.join(tokens)
     assert tokens.count('--spill-pointers')==1, 'Additional spill pass outside the GC sequence'
+    if wanted[0]=='--spill-pointers':
+        assert '--flatten' not in tokens, 'A plain-spill control must run without --flatten'
     assert not any(re.fullmatch(r'-O(?:[0-3sz]|fast)',token) for token in tokens[starts[0]:]), 'Optimization after GC spilling'
 
 

@@ -129,6 +129,27 @@ class CompilerEvidence(unittest.TestCase):
             standard=profiles()['profiles'][name]
             self.assertNotIn('gcSpillPasses',standard)
 
+    def test_plain_spill_control_is_diagnostic_only_and_must_show_the_plain_pass(self):
+        # The negative control of the GC reproducer matrix links with plain --spill-pointers on purpose.
+        import compiler_profile as module
+        control=compiler_profile('gc-control-plain-spill')
+        self.assertTrue(control['controlOnly'])
+        self.assertNotIn('gc-control-plain-spill',profiles()['profiles'])
+        self.assertEqual(module.spill_passes_setting(control),'-sBINARYEN_EXTRA_PASSES=spill-pointers')
+        ecl,maxima=traces(control)
+        self.assertEqual(derive(CONFIG,TARGET,ecl,maxima,control)['gcSpillPasses'],['spill-pointers'])
+        # The control cannot stand in for the production profile, nor production's flatten list for the control.
+        with self.assertRaises(AssertionError):derive(CONFIG,TARGET,ecl,maxima,compiler_profile('ecl-oz-maxima-oz'))
+        production=compiler_profile('ecl-oz-maxima-oz')
+        pecl,pmaxima=traces(production)
+        with self.assertRaises(AssertionError):derive(CONFIG,TARGET,pecl,pmaxima,control)
+        # Only the control may select plain spilling; a release-style profile may not.
+        for passes in ('spill-pointers','spill-pointers,vacuum'):
+            with self.assertRaises(AssertionError):module.spill_passes_setting({**production,'gcSpillPasses':passes})
+        with self.assertRaises(AssertionError):module.spill_passes_setting({**control,'gcSpillPasses':'flatten,spill-pointers'})
+        # Release names only profiles that are listed as releasable.
+        self.assertNotEqual(module.production_name(),'gc-control-plain-spill')
+
     def test_relative_sdk_source_requires_both_exact_root_anchors(self):
         anchors=['-ffile-prefix-map=/repo/sources/emsdk/upstream/emscripten=/emsdk/emscripten',
                  '-ffile-prefix-map=../../..=/emsdk/emscripten','-fdebug-compilation-dir=/emsdk/emscripten']

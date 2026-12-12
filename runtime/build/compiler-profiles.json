@@ -36,5 +36,19 @@
       "stackGeneratedOptimization": "-Oz",
       "gcSpillPasses": "flatten,spill-pointers,simplify-locals-notee-nostructure,vacuum,coalesce-locals,reorder-locals"
     }
-  }
+  },
+  "experimentalProfiles": {
+    "gc-control-plain-spill": {
+      "name": "gc-control-plain-spill",
+      "injectedEmccFlags": "-Oz",
+      "eclCoreOptimization": "-Oz",
+      "eclGeneratedLispOptimization": "-Oz",
+      "maximaGeneratedOptimization": "-Oz",
+      "maximaInjectedEmccFlags": "-Oz",
+      "stackGeneratedOptimization": "-Oz",
+      "gcSpillPasses": "spill-pointers",
+      "controlOnly": true
+    }
+  },
+  "experimentalNote": "gc-control-plain-spill is a negative control for the GC reproducer matrix and is never a release candidate: the production flags with plain --spill-pointers (no flatten), the setting that lost pointers held on the Wasm value stack. Release admission accepts only the profiles listed under profiles."
 }

@@ -42,7 +42,11 @@ def spill_passes_setting(profile):
     if passes is None:
         return None
     names = passes.split(',')
-    assert names[:2] == ['flatten', 'spill-pointers'] and all(names), 'GC passes must flatten immediately before spilling'
+    if profile.get('controlOnly') is True:
+        # The negative control of the GC reproducer matrix: plain spilling, no flatten. Never a release profile.
+        assert names == ['spill-pointers'], 'A GC control profile selects exactly the plain spill pass'
+    else:
+        assert names[:2] == ['flatten', 'spill-pointers'] and all(names), 'GC passes must flatten immediately before spilling'
     return '-sBINARYEN_EXTRA_PASSES=' + passes
 
 
