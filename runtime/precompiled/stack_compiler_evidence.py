@@ -70,7 +70,7 @@ def derive(config, target, printed, execution, profile, pin):
     assert not any(r['executed'] for r in commands(printed)), 'Execution log must be independently retained'
     assert all(r['executed'] for r in commands(execution)), 'Execution trace contains printed tool claims'
     process_exits = successful_tools(execution)
-    observed, excluded = relevant_compiles(rows, cc.removesuffix('/emcc'))
+    observed, excluded = relevant_compiles(rows, cc.removesuffix('/emcc'), allow_generated_driver_fallback=True)
     actual = [row for row in observed if row['executed']]
     assert actual and all(row['optimization'] == profile['stackGeneratedOptimization'] for row in observed), 'Wrong/missing STACK optimization'
     expected = {generated + 'stackmaxima.c', generated + 'display2d-bridge.c'}

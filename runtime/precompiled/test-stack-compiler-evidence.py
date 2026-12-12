@@ -107,11 +107,19 @@ class StackCompilerEvidence(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 derive(config, target, printed, bad, self.profile, pin)
 
-    def test_raw_printed_source_association_is_still_required(self):
+    def test_the_executed_driver_stands_in_for_a_cross_compiler_that_prints_no_command(self):
+        """The 26.5.5 host prints 'Compiling ... for target' only; the executed emcc driver is the raw argv."""
         pin = self.pins[0]
         config, target, printed, execution = traces(pin)
+        unprinted = b'\n'.join(line for line in printed.splitlines() if not line.startswith(b';;; ')) + b'\n'
+        observed = derive(config, target, unprinted, execution, self.profile, pin)
+        sources = {row['sourceClassEvidence'] for row in observed['generatedCompiles']}
+        self.assertEqual(sources, {'executed emcc driver; the cross compiler prints no raw command'})
+        self.assertTrue(all(row['generatedLisp'] is True for row in observed['generatedCompiles']))
+        # Without the executed driver (only the clang child is left) there is no raw source-class evidence at all.
+        no_driver = b'\n'.join(block for block in execution.split(b'\n') if b'/emcc"' not in block or b'"-c"' not in block)
         with self.assertRaises(AssertionError):
-            derive(config, target, b'\n'.join(line for line in printed.splitlines() if not line.startswith(b';;; ')), execution, self.profile, pin)
+            derive(config, target, unprinted, no_driver, self.profile, pin)
 
     def test_distinct_exact_directory_intermediates_cannot_be_replaced_by_final_links(self):
         for pin in self.pins:

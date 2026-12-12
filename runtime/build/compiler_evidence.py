@@ -173,12 +173,12 @@ def relevant_compiles(rows,sdk_source,allow_ecl_core_fallback=False,allow_genera
             matching=[r for r in raw if r['executed'] and '-DECL_BUILD' in r['tokens'] and include in r['tokens'] and same_source(r['input'],row['input']) and same_source(r['output'],row['output'])]
             if matching:
                 row['sourceClassEvidence']='executed ECL DPP core driver; printed make output absent/corrupted'
-        if not matching and allow_generated_driver_fallback and re.search(r'/binary-ecl/[^/]+/(?:[^/]+/)*[^/]+\.c$|/eclinit[A-Za-z0-9_]*\.c$',row['input']):
-            # The pinned Maxima cross compiler (ECL 26.5.5 host) prints only 'Compiling ... for target', not the C compiler command.
+        if not matching and allow_generated_driver_fallback and re.search(r'/binary-ecl/[^/]+/(?:[^/]+/)*[^/]+\.c$|/source-initialized/wasm32-emscripten/[^/]+\.c$|/eclinit[A-Za-z0-9_]*\.c$',row['input']):
+            # The pinned cross compiler (ECL 26.5.5 host) prints only 'Compiling ... for target', not the C compiler command.
             # Its executed emcc driver, with the same input and output, is the raw argv before EMCC_CFLAGS; the C file is Lisp output by its path.
             matching=[r for r in raw if r['executed'] and same_source(r['input'],row['input']) and same_source(r['output'],row['output'])]
             if matching:
-                row['sourceClassEvidence']='executed emcc driver; the Maxima cross compiler prints no raw command'
+                row['sourceClassEvidence']='executed emcc driver; the cross compiler prints no raw command'
                 matching=[{**r,'generatedLisp':True} for r in matching]
         assert matching, 'Missing raw target compile association: '+row['input']
         assert len({r['generatedLisp'] for r in matching})==1, 'Ambiguous source class: '+row['input']

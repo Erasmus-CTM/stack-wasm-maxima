@@ -37,6 +37,32 @@
                      originals)
         (error "Translation-process noun translators were not restored")))))
 
+(defun ctm-boolean-mode-variables ()
+  "Maxima option variables the translator treats as boolean-valued (mode property $boolean), except the constants."
+  (let ((found nil))
+    (do-symbols (symbol (find-package :maxima))
+      (when (and (eq (symbol-package symbol) (find-package :maxima))
+                 (eq (get symbol 'mode) '$boolean)
+                 (not (member symbol '($true $false t nil))))
+        (push symbol found)))
+    (sort found #'string< :key #'symbol-name)))
+
+(defun ctm-with-boolean-mode-hints-removed (thunk)
+  ;; The translator declares an option variable such as simp or keepfloat boolean in every block that lists it as a
+  ;; local, but an unbound local holds its own symbol, as a source-loaded block does. ECL 26.5.5's C compiler
+  ;; rejects that value when the function is called (The constant value $SIMP is not a BOOLEAN). Without the hint the
+  ;; translated block evaluates exactly as the interpreted one. The mode property is restored afterwards.
+  (let ((variables (ctm-boolean-mode-variables)))
+    (unless (member '$simp variables)
+      (error "Expected the pinned translator to hint simp as boolean"))
+    (unwind-protect
+         (progn
+           (dolist (variable variables) (remprop variable 'mode))
+           (funcall thunk))
+      (dolist (variable variables) (setf (get variable 'mode) '$boolean))
+      (unless (every (lambda (variable) (eq (get variable 'mode) '$boolean)) variables)
+        (error "Translation-process boolean mode hints were not restored")))))
+
 (defun ctm-props-registration-p (form)
   (and (consp form)
        (or (and (eq (car form) 'add2lnc) (eq (third form) '$props))
@@ -59,8 +85,10 @@
            (progn
              (dolist (row originals)
                (setf (get (car row) 'assign) 'ctm-stack-assignment-bridge))
-             (let ((result (ctm-with-stack-noun-call-translation
-                             (lambda () (translate-file source nil)))))
+             (let ((result (ctm-with-boolean-mode-hints-removed
+                             (lambda ()
+                               (ctm-with-stack-noun-call-translation
+                                (lambda () (translate-file source nil)))))))
                (with-standard-io-syntax
                  (let ((*package* (find-package :maxima)) (*read-eval* nil)
                        (eof (gensym)) (dependencies nil))

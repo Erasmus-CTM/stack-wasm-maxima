@@ -393,6 +393,25 @@ COLOR_SOURCE
     fi
   done
 done
+for arm in boolean-control boolean-adapted; do
+  mkdir "$WORK/$arm"
+  export CTM_BOOL_ADAPTED=false
+  [[ "$arm" != boolean-adapted ]] || export CTM_BOOL_ADAPTED=true
+  export CTM_FIXTURE_SOURCE="$WORK/$arm/fixture.mac"
+  export CTM_FIXTURE_LISP="$WORK/$arm/fixture.LISP"
+  export CTM_BOOL_FAS="$WORK/$arm/fixture.fas"
+  export CTM_COLOR_ADAPTER="$WORK/color-input/assignment-adapter.lisp"
+  # An unbound local holds its own symbol, as in a source-loaded block; the translator hints these option variables boolean.
+  printf 'ctm_bool_probe(x):=block([simp,keepfloat],simp:false,keepfloat:false,x+x)$\n' > "$CTM_FIXTURE_SOURCE"
+  marker='^CTM-BOOLEAN-HINTS-OK|'
+  [[ "$arm" != boolean-control ]] || marker='^CTM-BOOLEAN-CONTROL-REPRODUCED|'
+  if "$NATIVE" --very-quiet --quit-on-error --batch-lisp="$ROOT/runtime/precompiled/fixture-boolean-hints.lisp" > "$WORK/$arm/check.log" 2>&1 &&
+    grep -q "$marker" "$WORK/$arm/check.log"; then
+    echo passed > "$WORK/$arm/check-status.txt"
+  else
+    echo failed > "$WORK/$arm/check-status.txt"
+  fi
+done
 python runtime/build/verify-source-state.py after "${SOURCE_STATE_FLAGS[@]}"
 if [[ "$MODE" == --reuse-built-native ]]; then
   sha256sum --check "$WORK/provenance/original-reports.sha256"
@@ -404,7 +423,7 @@ import hashlib,json
 from pathlib import Path
 root=Path('.cache/precompiled-fixtures')
 report={'schema':1,'scope':'Native fixture experiments only; no browser bundle, parity or speedup established','arms':{}}
-for arm in ('assignment-control','assignment-bridge','reset-control','reset-package','parser-control','parser-bootstrap','color-control','color-apply'):
+for arm in ('assignment-control','assignment-bridge','reset-control','reset-package','parser-control','parser-bootstrap','color-control','color-apply','boolean-control','boolean-adapted'):
     directory=root/arm
     report['arms'][arm]={p.name:p.read_text().strip() for p in directory.glob('*status.txt')}
 report['files']=[{'path':str(p.relative_to(root)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(root.rglob('*')) if p.is_file() and p != root/'logs/fixtures.log']
@@ -429,4 +448,6 @@ assert all(a['parser-bootstrap']['check-'+mode+'-status.txt']=='passed' for mode
 for arm in ('color-control','color-apply'):
     assert a[arm]['translation-status.txt']=='translated'
     assert all(a[arm]['check-'+mode+'-status.txt']=='passed' for mode in ('source','compiled'))
+assert a['boolean-control']['check-status.txt']=='passed' and 'is not a BOOLEAN' in (root/'boolean-control/check.log').read_text()
+assert a['boolean-adapted']['check-status.txt']=='passed' and 'CTM-BOOLEAN-HINTS-OK|42' in (root/'boolean-adapted/check.log').read_text()
 PY
