@@ -1,0 +1,12 @@
+[
+  "string(sin(%pi/12))",
+  "string(sin(%pi/5))",
+  "system(\"echo x\")",
+  "eval_string_lisp(\"1\")",
+  "cl_eval(\"1\")",
+  "common_lisp(\"1\")",
+  "to_cl(\"1\")",
+  "oid_to_octets(\"1.2\")",
+  "?fboundp(?stack\\-system\\-original)",
+  "2+2"
+]

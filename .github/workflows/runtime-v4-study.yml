@@ -1,0 +1,211 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Measurement only. Takes owned runtime builds that runtime-build.yml produced (and the released runtime-v3 for comparison) and
+# measures them in Node with ctm-stack's own unchanged session files: file sizes (raw, gzip -9, brotli -11), what wasm-opt would
+# add, STACK 4.15.0's stacksecure.lisp, plotting stubs, the GC reproducer under frequent collections, and the captured native
+# programs replayed on both runtimes. Nothing here is a release gate; every result is printed in the job log and its step summary.
+name: Runtime v4 study
+on:
+  # A push that changes request.json starts the study of the runtimes it names (so a branch can run it before it is on main);
+  # a manual dispatch passes the same three fields.
+  push:
+    paths:
+      - runtime/diagnostics/v4-study/request.json
+  workflow_dispatch:
+    inputs:
+      artifacts:
+        description: 'JSON list of runtimes: [{"label":"v3","run":0,"name":""},{"label":"v4","run":<build run id>,"name":"owned-runtime-<profile>-<sha>"}]'
+        type: string
+        required: false
+      iterations:
+        description: GC reproducer iterations
+        type: string
+        required: false
+      divisor:
+        description: GC_FREE_SPACE_DIVISOR of the reproducer
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+env:
+  CTM_STACK_COMMIT: 192b078bad2b40fa65d0c6ad03ea677b23946434
+  STUDY: runtime/diagnostics/v4-study
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      artifacts: ${{ steps.read.outputs.artifacts }}
+      iterations: ${{ steps.read.outputs.iterations }}
+      divisor: ${{ steps.read.outputs.divisor }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        env:
+          INPUT_ARTIFACTS: ${{ inputs.artifacts }}
+          INPUT_ITERATIONS: ${{ inputs.iterations }}
+          INPUT_DIVISOR: ${{ inputs.divisor }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          request = json.load(open('runtime/diagnostics/v4-study/request.json'))
+          artifacts = json.loads(os.environ.get('INPUT_ARTIFACTS') or 'null') or request['artifacts']
+          assert isinstance(artifacts, list) and artifacts and all(set(a) == {'label', 'run', 'name'} for a in artifacts)
+          assert all(a['label'].replace('-', '').replace('_', '').isalnum() and isinstance(a['run'], int) for a in artifacts)
+          iterations = str(int(os.environ.get('INPUT_ITERATIONS') or request.get('iterations', 1500)))
+          divisor = str(int(os.environ.get('INPUT_DIVISOR') or request.get('divisor', 1000)))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('artifacts=' + json.dumps(artifacts) + '\n' + 'iterations=' + iterations + '\n' + 'divisor=' + divisor + '\n')
+          PY
+  study:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJSON(needs.plan.outputs.artifacts) }}
+    env:
+      LABEL: ${{ matrix.entry.label }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/ctm-stack
+          ref: ${{ env.CTM_STACK_COMMIT }}
+          path: ctm-stack
+          sparse-checkout: _extensions/ctm-stack/native
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: maths/moodle-qtype_stack
+          ref: 0172e3c36d1cd865cc897f855149437b2a0e5357
+          path: stack-4.15.0
+          sparse-checkout: stack/maxima
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: maths/moodle-qtype_stack
+          ref: 33383047af39c204bf4442802a058f8b918b2b1b
+          path: stack-pin
+          sparse-checkout: stack/maxima
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Fetch the released runtime-v3 (the comparison)
+        run: |
+          set -euo pipefail
+          mkdir -p v3-release v3
+          gh release download runtime-v3 --repo "$GITHUB_REPOSITORY" --dir v3-release --pattern 'maxima-runtime-v3.tar.gz' --pattern 'maxima-runtime-v3.json'
+          tar -xzf v3-release/maxima-runtime-v3.tar.gz -C v3
+          ls v3 | head
+      - name: Fetch the runtime under study
+        if: ${{ matrix.entry.run != 0 }}
+        run: |
+          set -euo pipefail
+          gh run download "${{ matrix.entry.run }}" --repo "$GITHUB_REPOSITORY" --name "${{ matrix.entry.name }}" --dir dl
+          test -f dl/.cache/runtime-build/artifact/manifest.json
+          echo "RT=$PWD/dl/.cache/runtime-build/artifact" >> "$GITHUB_ENV"
+          echo "RESULTS=$PWD/dl" >> "$GITHUB_ENV"
+      - name: The runtime under study is the released runtime-v3
+        if: ${{ matrix.entry.run == 0 }}
+        run: |
+          echo "RT=$PWD/v3" >> "$GITHUB_ENV"
+          echo "RESULTS=$PWD/v3-results" >> "$GITHUB_ENV"
+      - name: Set up the session files
+        run: |
+          set -euo pipefail
+          bash "$STUDY/setup.sh" ctm-stack work
+          echo "WORK=$PWD/work" >> "$GITHUB_ENV"
+          mkdir -p out
+          python3 - <<'PY'
+          import json, os
+          m = json.load(open(os.environ['RT'] + '/manifest.json'))
+          print('runtime', os.environ['LABEL'], 'files', len(m['runtimeAssets']), 'profile', m.get('compilerProfile', {}).get('name'),
+                'maxima', next(p['version'] for p in m['sourcePins']['sources'] if p['name'] == 'maxima'))
+          PY
+      - name: Sizes per file, raw gzip -9 brotli -11
+        if: always()
+        run: |
+          set -euo pipefail
+          node "$STUDY/sizes.mjs" "$RT" out/sizes-$LABEL.json 2>/dev/null
+          node "$STUDY/sizes.mjs" "$PWD/v3" out/sizes-v3.json 2>/dev/null
+          served=
+          if ls "$RESULTS"/test-results/milestone-one/m1-owned/browser-*.json >/dev/null 2>&1; then
+            python3 - <<'PY'
+          import glob, json, os
+          paths = set()
+          for name in glob.glob(os.environ['RESULTS'] + '/test-results/milestone-one/m1-owned/browser-*.json'):
+              paths.update(a['path'] for a in json.load(open(name))['servedAssets'])
+          json.dump(sorted(paths), open('out/served.json', 'w'))
+          print('requested by one STACK question:', len(paths), 'files')
+          PY
+            served=out/served.json
+          fi
+          {
+            echo "### Sizes: v3 against $LABEL (bytes)"
+            python3 "$STUDY/compare-sizes.py" out/sizes-v3.json out/sizes-$LABEL.json $served
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json, os
+          for name in ('v3', os.environ['LABEL']):
+              rows = json.load(open(f'out/sizes-{name}.json'))['rows']
+              print(name, 'total raw', sum(r['raw'] for r in rows), 'gzip9', sum(r['gzip9'] for r in rows), 'br11', sum(r['br11'] for r in rows))
+          PY
+      - name: Release sidecars of this runtime
+        if: ${{ always() && matrix.entry.run != 0 }}
+        run: |
+          set -euo pipefail
+          node runtime/build/release-sidecars.mjs build "$RT" sidecars
+          node runtime/build/release-sidecars.mjs verify "$RT" sidecars
+      - name: What wasm-opt -Oz would add on the wire
+        if: ${{ always() && matrix.entry.run != 0 }}
+        run: |
+          set -euo pipefail
+          mkdir -p bin && (cd bin && npm install --no-audit --no-fund binaryen@123.0.0 >/dev/null)
+          WO="$PWD/bin/node_modules/binaryen/bin/wasm-opt"
+          for f in maxima.wasm libecl.so; do
+            echo "== $f"
+            bash "$STUDY/wasm-probe.sh" "$RT/runtime/$f" "out/wasm-opt-$f" "$WO" | tail -4
+          done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: STACK 4.15.0 stacksecure.lisp on this runtime
+        if: always()
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          { echo "### STACK v4.15.0 on $LABEL"; echo '```'; RT="$RT" STK="$GITHUB_WORKSPACE/stack-4.15.0" STKREV=0172e3c3 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-stacksecure.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Plotting entry points on this runtime
+        if: always()
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          for tree in stack-pin stack-4.15.0; do
+            { echo "### Plot probes on $LABEL with $tree"; echo '```'; RT="$RT" STK="$GITHUB_WORKSPACE/$tree" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-plots.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: GC reproducer under frequent collections
+        if: always()
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          { echo "### GC reproducer on $LABEL"; echo '```'
+            RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-gc.mjs "${{ needs.plan.outputs.divisor }}" "${{ needs.plan.outputs.iterations }}" "$LABEL" "$GITHUB_WORKSPACE/measurements/2026-10-25-maxima-oz-selection/caught-condition.json"
+            echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Replay the captured native programs here and on runtime-v3
+        if: ${{ always() && matrix.entry.run != 0 }}
+        run: |
+          set -euo pipefail
+          report="$RESULTS/test-results/milestone-three/browser.json"
+          test -f "$report" || { echo "no captured programs in this artifact"; exit 0; }
+          cd "$WORK"
+          RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-programs.mjs "$report" "$GITHUB_WORKSPACE/out/programs-$LABEL.json"
+          RT="$GITHUB_WORKSPACE/v3" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-programs.mjs "$report" "$GITHUB_WORKSPACE/out/programs-v3.json"
+          { echo "### Captured programs, v3 against $LABEL"; echo '```'
+            node compare-programs.mjs "$report" "$GITHUB_WORKSPACE/out/programs-v3.json" v3 "$GITHUB_WORKSPACE/out/programs-$LABEL.json" "$LABEL"
+            echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: runtime-v4-study-${{ matrix.entry.label }}
+          path: |
+            out/
+            sidecars/sidecars.json
