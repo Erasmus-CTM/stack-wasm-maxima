@@ -599,7 +599,7 @@ jobs:
           python scripts/milestone-two/prepare-runtime.py --output .cache/runtime-build/owned-baseline-demo \
             --runtime-source .cache/runtime-build/baseline-run/.cache/runtime-build/artifact --verified-baseline-comparator \
             --stack-source .site-sources/stack --ctm-checkers-source .site-sources/ctm-checkers
-          node runtime/build/measure.mjs
+          CTM_DEPLOYED_DRIFT=informational node runtime/build/measure.mjs
           node runtime/build/measure-pages.mjs
       - name: Assert complete acceptance evidence
         run: python runtime/build/check-acceptance.py

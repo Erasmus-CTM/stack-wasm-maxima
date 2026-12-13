@@ -23,12 +23,19 @@ def captured_workload(browser):
     return result
 
 
+def informational_deployed_failure(timing,sample):
+    """The third-party deployed site is a comparator that may stop running; only it, and only when the report says so."""
+    return (timing.get('deployedInformational') is True and sample['candidate']=='deployed' and sample['ok'] is False
+            and isinstance(sample.get('error'),str) and bool(sample['error']))
+
+
 def validate_workload(timing,browser):
     expected=captured_workload(browser)
     assert timing['passed'] is True and timing['nativePrograms']==expected, 'Timing workload differs from accepted browser capture'
     assert len(timing['samples'])==12, 'Incomplete accepted timing samples'
     assert {(s['candidate'],s['repetition'],s['mode']) for s in timing['samples']}=={(candidate,n,mode) for candidate in ['baseline','deployed','owned'] for n in [1,2] for mode in ['cold','warm-profile-reload']}
     for sample in timing['samples']:
+        if informational_deployed_failure(timing,sample):continue
         assert sample['ok'] is True
         calls=sample['nativeCalls']
         assert [{key:call[key] for key in ['operation','question','expression','expected']} for call in calls]==expected, 'Sample substituted native programs'
