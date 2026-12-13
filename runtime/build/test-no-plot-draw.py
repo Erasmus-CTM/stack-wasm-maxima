@@ -36,7 +36,14 @@ class DrawStubs(unittest.TestCase):
                  # the startup file does not last: the library's reset (kill(allbut [functions])) removes it, as it removes every
                  # property a user sets, so the reset runs first here.
                  'kill(allbut [functions])$\n', 'load("descriptive")$\n',
-                 'print("LOADDRAW|", string(errcatch(load("draw"))))$\n', 'print("DESCRIPTIVE|", string(errcatch(mean([1,2,3,4]))))$\n']
+                 'print("LOADDRAW|", string(errcatch(load("draw"))))$\n', 'print("DESCRIPTIVE|", string(errcatch(mean([1,2,3,4]))))$\n',
+                 # Every way the package is named reaches the same stub: file name with its extension, a path, a pathname, the
+                 # symbol, and the common-code file of the package.
+                 'print("LOADFORMS|1", string(errcatch(load("draw.lisp"))))$\n',
+                 'print("LOADFORMS|2", string(errcatch(load("/share/maxima/x/share/draw/draw.lisp"))))$\n',
+                 'print("LOADFORMS|3", string(errcatch(load("grcommon"))))$\n', 'print("LOADFORMS|4", string(errcatch(load(draw))))$\n',
+                 ':lisp (format t "~%LOADPATHNAME|~S~%" (maxima::$load (pathname "/share/draw/draw.lisp")))\n',
+                 ':lisp (format t "~%LOADREST|~S~%" (maxima::$load "draw" nil))\n']
         for name, call in CALLS.items():
             lines.append(f'print("CALL|{name}|", errcatch({call}), "|", errormsg())$\n')
         # Every symbol the port autoloads from "draw" must be a stub, not only the entry points above.
@@ -56,8 +63,27 @@ class DrawStubs(unittest.TestCase):
         self.assertRegex(output, r'DESCRIPTIVE\| \[5/2\]')
         # load("draw") returns without reading the package, so no later call can reach its (absent) plot module.
         self.assertRegex(output, r'LOADDRAW\| \["draw"\]')
+        for number, shown in ((1, '["draw.lisp"]'), (2, '["/share/maxima/x/share/draw/draw.lisp"]'), (3, '["grcommon"]'), (4, '[draw]')):
+            self.assertIn(f'LOADFORMS|{number} {shown}', output)
+        self.assertIn('LOADPATHNAME|#P"/share/draw/draw.lisp"', output)
+        self.assertIn('LOADREST|"draw"', output)
         self.assertNotIn('failed to load', output)
         self.assertRegex(output, r'DRAW-AUTOLOADED\|(1[5-9]|[2-9][0-9])\|UNSTUBBED\|0\b')
+
+    @unittest.skipUnless(os.environ.get('CTM_NATIVE_MAXIMA'), 'set CTM_NATIVE_MAXIMA to a Maxima built from the pinned sources')
+    def test_only_the_draw_package_is_skipped_other_files_still_load(self):
+        # The control of the test above: names that merely resemble the package are not skipped and fail as any missing file does.
+        startup = (ROOT / 'runtime/build/no-plot.mac').read_text().strip() + '\n'
+        lines = [startup, 'print("LOADDRAWING|", string(errcatch(load("drawing"))), string(errcatch(load("xdraw.lisp"))), string(errcatch(load("draw/other"))))$\n',
+                 'print("LOADMEAN|", string(errcatch(load("descriptive"))))$\n', 'quit()$\n']
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'check.mac'
+            path.write_text(''.join(lines))
+            run = subprocess.run([os.environ['CTM_NATIVE_MAXIMA'], '--very-quiet', '--batch=' + str(path)],
+                                 capture_output=True, text=True, timeout=600)
+        output = run.stdout + run.stderr
+        self.assertRegex(output, r'LOADDRAWING\| \[\] \[\] \[\]')
+        self.assertNotIn('LOADMEAN| []', output)
 
 
 if __name__ == '__main__':
