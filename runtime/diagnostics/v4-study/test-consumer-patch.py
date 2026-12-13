@@ -33,9 +33,9 @@ class ConsumerPatch(unittest.TestCase):
             self.assertIn('child.stdout?.resume()', session)
             test = (root / 'tests/native/result-channel.test.mjs').read_text()
             self.assertNotIn('gramschmidt', test)
-            self.assertEqual(test.count('?car(1)'), 2)
+            self.assertEqual(test.count('invert(1)'), 2)
             self.assertEqual(counts['tests/native/result-channel.test.mjs'], 2)
-            self.assertEqual((root / 'tests/native/test_learner_faults.py').read_text(), "bad = '?car(1)'\n")
+            self.assertEqual((root / 'tests/native/test_learner_faults.py').read_text(), "bad = 'invert(1)'\n")
 
     def test_a_changed_consumer_is_an_error(self):
         for session, test in ((SESSION.replace('execArgv', 'argv'), TEST), (SESSION, TEST.replace('gramschmidt', 'other'))):

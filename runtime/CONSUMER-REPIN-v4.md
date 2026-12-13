@@ -73,7 +73,7 @@ and the third was a runtime defect, fixed here. (The `learner-source` suite, who
    edit in item 2 to a scratch checkout; the study workflow runs the suites with it.
 2. **Consumer, `result-channel` and `test_learner_faults.py`.** The test provokes a Lisp condition with `gramschmidt(matrix([1,0],[0,1]),"error")`. On
    Maxima 5.50 that call no longer raises a condition (native replay: `ctm_classified_errcatch` returns `["ok",...]`). A call that
-   still does is `?car(1)` (native replay: `["internal"]`, "In function CAR, the value of the first argument is 1 which is not of
+   still does is `invert(1)` (native replay: `["internal"]`, "In function CAR, the value of the first argument is 1 which is not of
    the expected type LIST"). Change the trigger in `tests/native/result-channel.test.mjs` and in `tests/native/test_learner_faults.py` (two tests of php-parity use
    it); the classification code is unchanged.
 3. **Runtime, fixed.** One of 300 sampled questions (HELM 36.2.3.2 task1, which calls `mean`) went from pass to "Maxima could not
