@@ -35,7 +35,7 @@ while [ "$d" -le "$last" ]; do
     completed=$((completed + 1))
     echo "depth $d: completed"
   elif grep -q 'STACK-OVERFLOW' "$log"; then
-    echo "depth $d: stack limit (C stack, a Lisp condition)"
+    echo "depth $d: stack limit (C stack, a Lisp condition): $(grep -a 'C-STACK overflow' "$log" | head -n 1)"
     break
   else
     echo "depth $d: did not complete"
