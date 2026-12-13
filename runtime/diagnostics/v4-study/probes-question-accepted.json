@@ -1,0 +1,4 @@
+{
+ "block([r,L],L:[rand([1337,1340]),rand([1437,1439]),1470],r:errcatch(decimalplaces(float(mean(L)),2)),string([r,error]))": "The list holds rand(...), a random choice of one of two numbers, so the two runtimes' answers differ by design (1414.67 and 1415.33 are both valid means); the other statistics probes are deterministic.",
+ "block([r],r:errcatch(load(\"descriptive\")),string([r,error]))": "A program may not load a library file: the runtime refuses and the message names the share directory, whose name is the Maxima version (branch_5_49_base_90_g813903d33 on runtime-v3, 5.50.0_88_g81ab11aba on runtime-v4). Both runtimes refuse."
+}

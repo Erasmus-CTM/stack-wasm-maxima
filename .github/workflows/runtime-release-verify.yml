@@ -209,7 +209,7 @@ jobs:
           RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-question.json" > "$GITHUB_WORKSPACE/out/question-v4.txt"
           RT="$GITHUB_WORKSPACE/v3" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-question.json" > "$GITHUB_WORKSPACE/out/question-v3.txt"
           cat "$GITHUB_WORKSPACE/out/question-v4.txt"
-          node "$GITHUB_WORKSPACE/$STUDY/compare-probes.mjs" "$GITHUB_WORKSPACE/out/question-v3.txt" v3 "$GITHUB_WORKSPACE/out/question-v4.txt" v4
+          node "$GITHUB_WORKSPACE/$STUDY/compare-probes.mjs" "$GITHUB_WORKSPACE/out/question-v3.txt" v3 "$GITHUB_WORKSPACE/out/question-v4.txt" v4 "$GITHUB_WORKSPACE/$STUDY/probes-question-accepted.json"
       - name: Numeric, quadpack, slatec, integrate, limit, descriptive and answer-test probes, byte for byte against runtime-v3
         run: |
           set -euo pipefail
