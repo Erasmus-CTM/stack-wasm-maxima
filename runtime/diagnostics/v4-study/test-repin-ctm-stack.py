@@ -49,6 +49,22 @@ class RepinTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, 'no longer names runtime-v3'):
                 repin.repin(root, release, 'runtime-v3', 'runtime-v4')
 
+    def test_nothing_is_written_when_a_later_file_or_the_pin_is_refused(self):
+        for broken in ('file', 'pin'):
+            with tempfile.TemporaryDirectory() as directory:
+                root, release = Path(directory) / 'c', Path(directory) / 'r'
+                release.mkdir()
+                tree(root)
+                (release / 'maxima-runtime-v4.json').write_text('{}')
+                if broken == 'file':
+                    (root / repin.LITERAL_FILES[-1]).write_text('nothing here\n')
+                else:
+                    (root / '_extensions/ctm-stack/native/release.json').write_text(json.dumps({'tag': 'runtime-v2', 'record': 'maxima-runtime-v2.json'}))
+                before = {path: path.read_text() for path in root.rglob('*') if path.is_file()}
+                with self.assertRaises(AssertionError):
+                    repin.repin(root, release, 'runtime-v3', 'runtime-v4')
+                self.assertEqual({path: path.read_text() for path in root.rglob('*') if path.is_file()}, before, broken)
+
     def test_a_missing_record_and_a_wrong_current_pin_are_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             root, release = Path(directory) / 'c', Path(directory) / 'r'
