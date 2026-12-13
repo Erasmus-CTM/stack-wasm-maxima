@@ -15,7 +15,12 @@ tar -C "$art" --sort=name --owner=0 --group=0 --numeric-owner --mtime='2000-01-0
   runtime manifest.json artifact-manifest.json BUILD-NOTICES.md SITE-NOTICES-context.md LICENSES sizes.md
 tar -C "$art" --sort=name --owner=0 --group=0 --numeric-owner --mtime='2000-01-01 00:00Z' -czf "$out/$base-sources.tar.gz" \
   sources recipe build-recipes source-manifest.json logs
-cp "$acceptance" "$out/$base-acceptance.json"
+if [ -f "$acceptance" ]; then
+  cp "$acceptance" "$out/$base-acceptance.json"
+else
+  # A study of a build whose acceptance did not finish: say so in the file instead of leaving it out.
+  printf '{"passed":false,"note":"study candidate; no acceptance record was produced by the build"}\n' > "$out/$base-acceptance.json"
+fi
 ART="$art" OUT="$out" TAG="$tag" python3 - <<'PY'
 import hashlib, json, os
 from pathlib import Path

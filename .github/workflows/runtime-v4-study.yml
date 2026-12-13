@@ -182,8 +182,17 @@ jobs:
         if: ${{ always() && matrix.entry.run != 0 }}
         run: |
           set -euo pipefail
-          mkdir -p bin && (cd bin && npm install --no-audit --no-fund binaryen@123.0.0 >/dev/null)
-          WO="$PWD/bin/node_modules/binaryen/bin/wasm-opt"
+          # The Binaryen the build itself used: the pinned emsdk archive (its sha256 is checked), not a newer release.
+          python3 - <<'PY'
+          import hashlib, json, urllib.request
+          pin = next(a for a in json.load(open('runtime/build/pins.json'))['toolchainArchives'] if a['name'] == 'sdk-linux-x86_64')
+          body = urllib.request.urlopen(pin['url']).read()
+          assert len(body) == pin['bytes'] and hashlib.sha256(body).hexdigest() == pin['sha256'], 'toolchain archive differs from its pin'
+          open('emsdk-binaries.tar.xz', 'wb').write(body)
+          PY
+          mkdir -p emsdk-binaries && tar -xJf emsdk-binaries.tar.xz -C emsdk-binaries
+          WO=$(find "$PWD/emsdk-binaries" -name wasm-opt -type f | head -1)
+          "$WO" --version
           for f in maxima.wasm libecl.so; do
             echo "== $f"
             bash "$STUDY/wasm-probe.sh" "$RT/runtime/$f" "out/wasm-opt-$f" "$WO" | tail -4
@@ -211,21 +220,10 @@ jobs:
           for pair in "$LABEL:$RT" "v3:$GITHUB_WORKSPACE/v3"; do
             name=${pair%%:*}; root=${pair#*:}
             RT="$root" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-symbols.json" > "$GITHUB_WORKSPACE/out/symbols-raw-$name.txt"
-            node -e '
-              const lines = require("fs").readFileSync(process.argv[1], "utf8").split("\n").filter(Boolean);
-              const take = (index) => JSON.parse(lines[index].split("\t").slice(1).join("\t"))[0].split(",");
-              require("fs").writeFileSync(process.argv[2], JSON.stringify({maxima: lines[0].split("\t")[1], variables: take(1), functions: take(2)}));
-            ' "$GITHUB_WORKSPACE/out/symbols-raw-$name.txt" "$GITHUB_WORKSPACE/out/symbols-$name.json"
+            node "$GITHUB_WORKSPACE/$STUDY/symbols-summary.mjs" parse "$GITHUB_WORKSPACE/out/symbols-raw-$name.txt" "$GITHUB_WORKSPACE/out/symbols-$name.json"
           done
           { echo "### Maxima \$-symbols, v3 against $LABEL"; echo '```'
-            node -e '
-              const [a, b] = ["v3", process.env.LABEL].map((n) => JSON.parse(require("fs").readFileSync(process.env.GITHUB_WORKSPACE + "/out/symbols-" + n + ".json", "utf8")));
-              for (const kind of ["variables", "functions"]) {
-                const x = new Set(a[kind]), y = new Set(b[kind]);
-                const gone = a[kind].filter((n) => !y.has(n)), added = b[kind].filter((n) => !x.has(n));
-                console.log(kind + ": v3 " + a[kind].length + ", " + process.env.LABEL + " " + b[kind].length + ", only v3 " + gone.length + ", only " + process.env.LABEL + " " + added.length);
-                console.log("  only v3: " + gone.join(" ")); console.log("  only " + process.env.LABEL + ": " + added.join(" "));
-              }'
+            node "$GITHUB_WORKSPACE/$STUDY/symbols-summary.mjs" compare "$GITHUB_WORKSPACE/out/symbols-v3.json" v3 "$GITHUB_WORKSPACE/out/symbols-$LABEL.json" "$LABEL"
             echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: GC reproducer under frequent collections
         if: always()
