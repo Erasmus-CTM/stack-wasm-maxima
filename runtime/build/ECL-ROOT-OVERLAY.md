@@ -1,5 +1,9 @@
 # Exact ECL target root-scanner overlay
 
+The ECL is the one of M. Gerbershagen's Emscripten port
+(`gitlab.com/mgerbershagen/ecl`, commit `e4bdb2e5b1e444e1773032a53650773848f4d6cd`, version 26.3.27);
+the overlay changes that source.
+
 The target runtime carries an exact overlay for a demonstrated hazard in ECL's
 use of the collector's root-scanning API. The standalone native regression
 establishes that hazard and the repair's limits; it does not identify the caller
@@ -18,10 +22,10 @@ invocation. A dated source comment identifies the CTM modification. ECL's
 original notices and licence apply to the modified source and patch.
 
 `build.sh` first checks all original tracked Maxima/ECL source bytes and builds
-the native ECL32 host using the unchanged upstream recipe. It records and tests
+the native ECL32 host using the port's unchanged recipe. It records and tests
 that executable before the applicator runs. The applicator checks the original
 source again, records a host source checkpoint and inventories the installed
-native host files, then changes exactly `src/c/alloc_2.d`. The upstream target
+native host files, then changes exactly `src/c/alloc_2.d`. The port's target
 recipe removes the native ECL build directory before target configuration and
 compilation. Its native-host target has no source prerequisites; the installed
 native host remains unchanged, verified again after building and packaging.
@@ -39,7 +43,8 @@ Native-only fixture and translation modes still demand original source.
 Reused native fixtures and browser cross compilation explicitly check the
 target overlay while verifying that their native host remains unchanged.
 `wasm/Makefile`, `wasm/build.lisp` and `src/maxima.asd` are preserved exactly.
-The `upstreamRecipe.verifiedFilesUnmodified` claim applies only to those three
+The `upstreamRecipe.verifiedFilesUnmodified` claim (a key name of the source
+report; the recipe it names is the port's) applies only to those three
 Maxima inputs. The separate `sourceIntegrity.allVerifiedFilesUnmodified` value
 is false and lists the exact ECL derivation.
 

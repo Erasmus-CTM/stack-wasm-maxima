@@ -177,7 +177,7 @@ target process's own original hooks; it does not serialize a host function or
 change target assignment properties. Its source hash is retained in the opt-in
 manifest. Generated entry Lisp must be complete and contain no translated-function
 registration in `$props`. Native assignment/reset controls must pass in the same
-build before cross-compilation is attempted. Pinned upstream files remain unchanged.
+build before cross-compilation is attempted. Pinned source files remain unchanged.
 
 Native fixture evidence from run 39990740727 showed the ordinary reset function
 being removed after a verified reset, while `packagefile` survived three resets
@@ -198,7 +198,7 @@ than executed by translation. No bundle or measurement was produced.
 The next candidate retains that no-parser failure and bootstraps only the exact
 198-byte noun-logic declaration block from pinned `assessment.mac` in the
 translation process. The entire source hash, Git bytes, block bytes and offsets
-are checked; upstream files and translator evaluation policy remain unchanged.
+are checked; pinned source files and translator evaluation policy remain unchanged.
 Native source/translated fixtures must verify precedence and explicit grouping.
 Complete generated entry Lisp must retain the original assessment/logic runtime
 loads. The manifest binds both the bridge and parser-bootstrap metadata. These
