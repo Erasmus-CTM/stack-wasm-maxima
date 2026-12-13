@@ -19,9 +19,9 @@ const startup=(await readFile(join(repository,'runtime/build/no-plot.mac'),'utf8
 const catalog=JSON.parse(await readFile(join(repository,'runtime/build/compiler-profiles.json')));
 const compilerProfile={...catalog.profiles,...catalog.experimentalProfiles}[process.env.CTM_ECL_COMPILER_PROFILE||'baseline'];
 const valid={schema:1,compilerProfile,sourcePins,configuration,startupAdapter:{content:startup,sha256:configuration.startupSha256},runtimeAssets:paths.map(path=>({path,bytes:body.length,sha256}))};
-valid.sourceIntegrity={schema:1,allVerifiedFilesUnmodified:true,overlays:[],
+valid.sourceIntegrity={schema:1,allVerifiedFilesUnmodified:false,overlays:[JSON.parse(await readFile(join(repository,'runtime/build/patches/ecl-root-scanner.json')))],
  originalArchives:sourcePins.sources.filter(p=>['maxima','ecl'].includes(p.name)).map(p=>({path:'sources/'+p.name+'.tar',sha256:p.archive.sha256})),
- beforeSha256:'0'.repeat(64),afterSha256:'2'.repeat(64),nativeHostSha256:'3'.repeat(64)};
+ beforeSha256:'0'.repeat(64),hostSourceSha256:'1'.repeat(64),afterSha256:'2'.repeat(64),applicationSha256:'3'.repeat(64)};
 async function check(manifest){await writeFile(join(root,'manifest.json'),JSON.stringify(manifest));return loadOwnedRuntime(root,repository);}
 try {
  assert.equal(await loadOwnedRuntime(undefined,repository),null);
@@ -39,12 +39,13 @@ try {
  const deployedNamed=new Set([...await expectedRuntimePaths(repository,DEPLOYED_SHARE_VERSION)]);
  assert.equal(deployedNamed.size,paths.length);assert.ok([...deployedNamed].some(path=>path.includes(DEPLOYED_SHARE_VERSION)));
  await assert.rejects(()=>check({...valid,runtimeAssets:valid.runtimeAssets.map(r=>({...r,path:r.path.replace(pinnedVersion,DEPLOYED_SHARE_VERSION)}))}),'A build that names the deployed share directory is not the pinned build');
- await assert.rejects(()=>check({...valid,sourceIntegrity:undefined}),'A manifest without source evidence must not be admitted');
- await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,allVerifiedFilesUnmodified:false}}));
- await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,overlays:[{id:'unreviewed'}]}}),'A source overlay must not be admitted');
- await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,nativeHostSha256:'invalid'}}));
- const oldRuntime={...valid,sourcePins:{...sourcePins,sources:sourcePins.sources.map(p=>p.name==='ecl'?{...p,commit:'e4bdb2e5b1e444e1773032a53650773848f4d6cd'}:p)}};
- await assert.rejects(()=>check(oldRuntime),'The runtime-v3 ECL pin must not be admitted');
+ const oldPins={...sourcePins};delete oldPins.buildPatches;
+ const oldConfiguration={...configuration};delete oldConfiguration.targetSourceOverlaySha256;
+ await assert.rejects(()=>check({...valid,sourcePins:oldPins,configuration:oldConfiguration,sourceIntegrity:undefined}),'Unchanged older runtime must not be admitted');
+ await assert.rejects(()=>check({...valid,sourceIntegrity:undefined}),'Relabelled older manifest still lacks overlay evidence');
+ await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,allVerifiedFilesUnmodified:true}}));
+ // A runtime-v3 manifest carries the v3 overlay of the earlier ECL pin; it must not be admitted as runtime-v4.
+ await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,overlays:[{...valid.sourceIntegrity.overlays[0],revision:'e4bdb2e5b1e444e1773032a53650773848f4d6cd',derived:{bytes:38245,sha256:'daec4a8a78be8a67114bb14f6ea13bacff5c78977b8ed652924c3a5df18ec585'}}]}}),'The runtime-v3 overlay must not be admitted');
  await assert.rejects(()=>check({...valid,compilerProfile:undefined}));
  await assert.rejects(()=>check({...valid,compilerProfile:{...compilerProfile,name:"fabricated"}}));
  const profiles=JSON.parse(await readFile(join(repository,'runtime/build/compiler-profiles.json'))).profiles;

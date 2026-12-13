@@ -9,5 +9,6 @@
     "plotting": false
   },
   "startupSha256": "75ad868680d5c62a80ae0ee561e1ab679f10be4df9ca74e25c8ab5fcf5f0f484",
-  "maximaBuildInputsUnmodified": true
+  "maximaBuildInputsUnmodified": true,
+  "targetSourceOverlaySha256": "3703e6043537f7a88c68925945bb4436da394432f262c31491f4390bf8b1b50c"
 }

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "ecl-eager-owned-root-ranges",
+  "source": "ecl",
+  "revision": "b32625bd4044b14eb73ddd32b01dd05359163f25",
+  "path": "src/c/alloc_2.d",
+  "target": "wasm32-unknown-emscripten",
+  "applyAfter": "verified-original-native-ecl",
+  "original": {
+    "gitBlob": "4fa5e22860faea85e951866a40aace0fd3ef25a9",
+    "bytes": 38489,
+    "sha256": "055b0ebc8926609cc246c47ab32aa76ede45c2aef3ca7af82c81cd03977cdc4e"
+  },
+  "derived": {
+    "bytes": 38604,
+    "sha256": "a143db61bc4a60f7e2b2dc06785f1f6ec17e00a510a2864731b37b5708e1e190"
+  },
+  "patch": {
+    "path": "runtime/build/patches/ecl-root-scanner.patch",
+    "bytes": 2214,
+    "sha256": "e065e2514a031964ae248f2006978238a0768cb6e24cf92957944e209f04a9ee"
+  },
+  "licence": "LGPL-2.1-or-later; original ECL file notices and LICENSE retained",
+  "scope": "Nine calls in ecl_mark_env and stacks_scanner only (eight GC_push_all and the locked-cblock GC_push_conditional); range bounds, null guards, locked-cblock mark bit and previous-root-callback chain preserved."
+}

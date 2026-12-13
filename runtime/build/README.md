@@ -1,16 +1,20 @@
 The production profile proposal is `ecl-oz-maxima-oz`: -Oz for ECL and Maxima, with flatten-before-spill collector rooting and local-count cleanup. See [acceptance](PRODUCTION-ACCEPTANCE.md) and the [selection/repair evidence](../../measurements/2026-10-25-maxima-oz-selection/README.md). Source-loaded STACK remains the default; compiled bundles are opt-in. The draft descriptions below are retained historical context.
 
-runtime-v4 builds the port's current Maxima and ECL (see `pins.json`) with no source
-change at all. The runtime-v3 build carried one declared ECL source overlay
-(`GC_push_all_eager` in `src/c/alloc_2.d`); it is removed. The pinned ECL
-itself links every wasm target with `-sBINARYEN_EXTRA_PASSES=flatten,spill-pointers,…`
-(the port's commit `b32625bd4044`, the collector-root repair), so every profile now
-flattens before it spills. `compiler-profiles.json` records that list as
-`pinnedEclGcPasses`, and the compiler evidence requires the pinned ECL's configure and
-the executed Binaryen run to show exactly it. `source_state.py` records that every
-tracked input byte of the Maxima and ECL trees is the original byte, rooted in the
-hash-pinned original archives, and records the native host ECL, which the port's Makefile
-now builds as a generic x86-64 host (runtime-v3's was a 32-bit ECL32 host).
+runtime-v4 builds the port's current Maxima and ECL (see `pins.json`) and keeps
+runtime-v3's one declared ECL source overlay, re-derived for the pinned ECL
+(`patches/ecl-root-scanner.patch`, described in [ECL-ROOT-OVERLAY.md](ECL-ROOT-OVERLAY.md)):
+`GC_push_all_eager` in the nine root-range pushes of `src/c/alloc_2.d`. The overlay
+fixes the collector's "Unexpected mark stack overflow" abort in ECL without threads
+(the pinned ECL's `alloc_2.d` still pushes its roots lazily). That is a different
+defect from the one `flatten` repairs: the pinned ECL itself links every wasm target
+with `-sBINARYEN_EXTRA_PASSES=flatten,spill-pointers,...` (the port's commit
+`b32625bd4044`), and runtime-v3's production profile already applied `flatten`
+through `gcSpillPasses`, so flatten is unchanged. `compiler-profiles.json` records the
+pinned list as `pinnedEclGcPasses`, and the compiler evidence requires the pinned
+ECL's configure and the executed Binaryen run to show exactly it. The native host ECL,
+which the port's Makefile now builds as a generic x86-64 host (runtime-v3's was a
+32-bit ECL32 host), is built from original source before the overlay is applied;
+`source_overlay.py` records it and proves that it stays unchanged.
 
 The compiler experiment is described in [COMPILER-EXPERIMENTS.md](COMPILER-EXPERIMENTS.md).
 Its scoped ECL flags are experimental; the preceding no-gnuplot report below
@@ -28,7 +32,7 @@ available; no old evidence is presented as a result of this configuration.
 Maxima, ECL, Emscripten, SDK archives, both STACK revisions and notices remain
 exactly pinned. `pins.json` has no gnuplot source and no build patch. The
 port's Maxima and ECL sources at their pins and the STACK sources are unchanged by this configuration
-(no source is overlaid; see the top of this file).
+(the one declared ECL overlay of the top of this file is the only exception).
 
 ## Build and artifact
 

@@ -121,5 +121,11 @@
       "bytes": 30425588,
       "sha256": "f4cb75bb036f0d0eddf6b79d9596df1aaab9ddccd6a20bf489be5abe9467e84e"
     }
+  ],
+  "buildPatches": [
+    {
+      "descriptor": "runtime/build/patches/ecl-root-scanner.json",
+      "sha256": "3703e6043537f7a88c68925945bb4436da394432f262c31491f4390bf8b1b50c"
+    }
   ]
 }

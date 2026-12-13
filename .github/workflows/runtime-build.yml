@@ -92,7 +92,7 @@ jobs:
           node runtime/precompiled/test-entry-reads.mjs
           node runtime/precompiled/test-measure-worker.mjs
           python runtime/build/test-source-checkout.py
-          python runtime/build/test-source-state.py
+          python runtime/build/test-source-overlay.py
           python runtime/build/test-share-version.py
           node runtime/build/test-release-sidecars.mjs
       - name: Record read-only upstream drift
@@ -150,7 +150,7 @@ jobs:
         if: ${{ matrix.profile == 'ecl-oz-maxima-oz' }}
       - name: 'STACK acceptance: Replay packaged runtime and both successful FAS compiler proofs'
         run: |
-          python runtime/build/verify-source-integrity.py .cache/runtime-build/artifact
+          python runtime/build/verify-source-overlay.py .cache/runtime-build/artifact
           python runtime/precompiled/stack_compiler_evidence.py \
             --work .cache/precompiled-stack --pin 33383047af39c204bf4442802a058f8b918b2b1b \
             --runtime-artifact .cache/runtime-build/artifact
