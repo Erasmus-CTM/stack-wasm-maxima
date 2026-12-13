@@ -244,7 +244,8 @@ jobs:
           (out / 'manifest.json').write_text(json.dumps(manifest))
           PY
           cd "$WORK"
-          { echo "### Loading line on $LABEL"; echo '```'; RT="$GITHUB_WORKSPACE/rt-marked" STK="$GITHUB_WORKSPACE/stack-pin" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-loading.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "### Loading line on $LABEL, startup adapter of this commit"; echo '```'; RT="$GITHUB_WORKSPACE/rt-marked" STK="$GITHUB_WORKSPACE/stack-pin" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-loading.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "### Loading line on $LABEL, startup adapter of the artifact"; echo '```'; RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-loading.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Statistics functions of the one sample question that stopped running on the v4 candidate
         if: always()
         run: |
