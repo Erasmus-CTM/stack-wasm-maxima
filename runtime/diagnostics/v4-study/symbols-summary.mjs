@@ -10,7 +10,9 @@ export function parseSymbols(text) {
   const answers = lines.map((line, index) => ({line, index})).filter(row => row.line.startsWith('eval_string_lisp('));
   if (answers.length !== 2) throw new Error('Expected two symbol answers, found ' + answers.length);
   const names = row => {
-    const value = JSON.parse(row.line.slice(row.line.indexOf('\t') + 1));
+    let value = JSON.parse(row.line.slice(row.line.indexOf('\t') + 1));
+    // The harness may return the Lisp string itself or a one-element list holding it.
+    if (Array.isArray(value) && value.length === 1) value = value[0];
     if (typeof value !== 'string') throw new Error('A symbol answer is not a string: ' + row.line.slice(0, 200));
     return value.split(',').filter(Boolean);
   };

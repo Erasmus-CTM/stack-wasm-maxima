@@ -10,6 +10,7 @@ for (const noise of [[], ['warning: something the runtime printed'], ['one', 'tw
   assert.deepEqual(parsed.functions, ['$SIN', '$COS']);
   assert.equal(parsed.maxima, '5.50.0_88_g81ab11aba');
 }
+assert.deepEqual(parseSymbols(['eval_string_lisp("v")\t["$A,$B"]', 'eval_string_lisp("f")\t["$F"]'].join('\n')).variables, ['$A', '$B']);
 assert.throws(() => parseSymbols('READY\tx\t1ms\n'), /two symbol answers/);
 assert.throws(() => parseSymbols(['eval_string_lisp("v")\t1', 'eval_string_lisp("f")\t"$X"'].join('\n')), /not a string/);
 const text = compareSymbols({variables: ['$A', '$B'], functions: ['$F']}, 'v3', {variables: ['$B', '$C'], functions: ['$F', '$G']}, 'v4');
