@@ -125,7 +125,7 @@
   "buildPatches": [
     {
       "descriptor": "runtime/build/patches/ecl-root-scanner.json",
-      "sha256": "29e20a698d8f39f2136beafcf3c0b63e52b8b70992189453173b123921df2012"
+      "sha256": "d580ade4a44180085512ac7ade68eead996eba8c560846f32e5943b9bf021cc2"
     }
   ]
 }

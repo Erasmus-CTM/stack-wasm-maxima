@@ -454,7 +454,8 @@ class ReviewedDescriptor(unittest.TestCase):
         up = value['upstream']
         self.assertEqual([c['commit'] for c in up['commits']], ['d834d6a90a6c6437118c55985013159d47c7390a', '5953cb05b5780a93fc3c8242b85f84b5a28e5e68'])
         self.assertEqual(up['issue'], 'https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/860')
-        self.assertEqual(value['derived']['gitBlob'], '513f4b34c6a95b8cb319e7f722048779c764d955')
+        self.assertEqual(up['derivedGitBlob'], '513f4b34c6a95b8cb319e7f722048779c764d955')
+        self.assertEqual(set(value['derived']), {'bytes', 'sha256'}, 'the application proof compares exactly bytes and sha256')
         text = (ROOT / overlay.PATCH).read_text()
         added = [l[1:] for l in text.splitlines() if l.startswith('+') and not l.startswith('+++')]
         removed = [l[1:] for l in text.splitlines() if l.startswith('-') and not l.startswith('---')]
@@ -467,12 +468,8 @@ class ReviewedDescriptor(unittest.TestCase):
         original_path = Path(os.environ.get('CTM_ECL_ORIGINAL_ALLOC_2') or ROOT / '.cache/runtime-build/sources/ecl' / overlay.SOURCE)
         if not original_path.is_file():
             return
-        with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / overlay.SOURCE
-            target.parent.mkdir(parents=True)
-            target.write_bytes(original_path.read_bytes())
-            subprocess.run(['git', 'apply', '--whitespace=error-all', str(ROOT / overlay.PATCH)], check=True, cwd=directory)
-            derived = target.read_bytes()
+        # derive() is what the build runs: it replays the patch on the original and compares bytes and sha256 with the descriptor.
+        derived = overlay.derive(ROOT, original_path.read_bytes())
         self.assertEqual(hashlib.sha1(b'blob %d\0' % len(derived) + derived).hexdigest(), '513f4b34c6a95b8cb319e7f722048779c764d955')
 
 

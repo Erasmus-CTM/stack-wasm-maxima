@@ -12,7 +12,6 @@
     "sha256": "055b0ebc8926609cc246c47ab32aa76ede45c2aef3ca7af82c81cd03977cdc4e"
   },
   "derived": {
-    "gitBlob": "513f4b34c6a95b8cb319e7f722048779c764d955",
     "bytes": 40269,
     "sha256": "dca66f659a39bf2b036513e2ae1394fcca76824d2096a7a9c016952b85f880a1"
   },
@@ -46,7 +45,9 @@
     ],
     "inDevelopSince": "f335fb41 (merge of branch fix-860, 2026-11-20)",
     "whyBackported": "The port's maxima-emscripten-hacks-wip (b32625b) is based on ECL develop f2795231 of 2026-11-12, before that merge.",
-    "dropWhen": "the port rebases onto an ECL develop that contains both commits (then alloc_2.d is already the derived file)"
+    "dropWhen": "the port rebases onto an ECL develop that contains both commits (then alloc_2.d is already the derived file)",
+    "derivedGitBlob": "513f4b34c6a95b8cb319e7f722048779c764d955",
+    "derivedFile": "src/c/alloc_2.d of upstream ECL commit 5953cb05b5780a93fc3c8242b85f84b5a28e5e68"
   },
   "licence": "LGPL-2.1-or-later; original ECL file notices and LICENSE retained",
   "scope": "The two upstream commits applied to src/c/alloc_2.d in order: the locked-cblock push becomes GC_push_all, and the root-range pushes of ecl_mark_env and stacks_scanner use the macro ECL_push_all, which is GC_push_all_eager on a build without threads and GC_push_all otherwise. The derived file is byte-identical to the file at upstream commit 5953cb05 (git blob 513f4b34)."

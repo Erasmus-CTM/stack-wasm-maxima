@@ -26,7 +26,7 @@ releasing `runtime-v4` takes and what each consumer changes. Nothing here has be
    what was measured on an earlier build run does not carry over. Dispatch `runtime-release-verify.yml` with `tag = runtime-v4`.
    It downloads the published assets and fails on any of: a `SHA256SUMS` mismatch; a record that disagrees with the manifest or
    with the runtime files; a sidecar that does not decode to the raw bytes; a manifest that does not name this commit's source
-   pins and the declared ECL overlay; a stacksecure restricted function that does not raise (STACK 4.15.0) or an answer that differs
+   pins and the declared ECL backport (upstream ECL #860 fix); a stacksecure restricted function that does not raise (STACK 4.15.0) or an answer that differs
    from `runtime-v3`; plot entry points, `mean` and the descriptive functions that answer differently from `runtime-v3`; any byte
    of the numeric, quadpack, slatec, integrate, limit, descriptive and answer-test probes (`probes-numeric.json`) that differs from
    `runtime-v3` unless `probes-numeric-accepted.json` names it with a reason; any of the 316 captured programs that
