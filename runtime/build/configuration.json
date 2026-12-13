@@ -8,6 +8,6 @@
   "capabilities": {
     "plotting": false
   },
-  "startupSha256": "d7a2c901b46c7cf64fa43c76d44fdab3b9ee35eb9950db9873441bf08d03a967",
+  "startupSha256": "de566e397f4e774d1a02a33c95445ad42ab5da0d2e9cac5bf9b40b7427b53eb3",
   "maximaBuildInputsUnmodified": true
 }

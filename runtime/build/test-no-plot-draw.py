@@ -30,7 +30,9 @@ class DrawStubs(unittest.TestCase):
     def test_draw_and_plot_functions_give_the_ctm_message(self):
         startup = (ROOT / 'runtime/build/no-plot.mac').read_text().strip() + '\n'
         # The Wasm build reads draw.lisp with the emscripten feature, which makes it load the (absent) plot module first.
-        lines = [startup, ':lisp (pushnew :emscripten *features*)\n']
+        # ECL's own default is a verbose load, which prints a line to the process output for every file a program loads.
+        lines = [':lisp (setf *load-verbose* t)\n', startup, ':lisp (pushnew :emscripten *features*)\n',
+                 'load("opsubst")$\n', ':lisp (format t "~%LOAD-VERBOSE|~S~%" *load-verbose*)\n']
         for name, call in CALLS.items():
             lines.append(f'print("CALL|{name}|", errcatch({call}), "|", errormsg())$\n')
         # Every symbol the port autoloads from "draw" must be a stub, not only the entry points above.
@@ -47,6 +49,9 @@ class DrawStubs(unittest.TestCase):
             self.assertIsNotNone(line, output[-2000:])
             self.assertIn(MESSAGE, line + output, name)
             self.assertNotIn('failed to load', output, name)
+        self.assertIn('LOAD-VERBOSE|NIL', output)
+        loaded = output.split('load("opsubst")', 1)[1].split('LOAD-VERBOSE|', 1)[0]
+        self.assertNotIn(';;; Loading', loaded)
         self.assertRegex(output, r'DRAW-AUTOLOADED\|(1[5-9]|[2-9][0-9])\|UNSTUBBED\|0\b')
 
 
