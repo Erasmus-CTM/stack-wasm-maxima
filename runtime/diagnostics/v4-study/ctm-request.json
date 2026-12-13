@@ -1,1 +1,6 @@
-{"run": 49036091399, "name": "owned-runtime-ecl-oz-maxima-oz-d9f00ec326ef91ad39b52ea6ffd068f87626b64f", "profile": "ecl-oz-maxima-oz", "note": "second try: two commits of this repository so that git log can read the tip"}
+{
+ "run": 49036091399,
+ "name": "owned-runtime-ecl-oz-maxima-oz-d9f00ec326ef91ad39b52ea6ffd068f87626b64f",
+ "profile": "ecl-oz-maxima-oz",
+ "note": "suites with the consumer worker-output and trigger edits (consumer-patch.py)"
+}

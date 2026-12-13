@@ -130,6 +130,7 @@ jobs:
         if: ${{ matrix.runtime == 'v4' }}
         run: |
           python3 swm/runtime/diagnostics/v4-study/repin-ctm-stack.py . .cache/release-v4 runtime-v3 runtime-v4 | tee repin.json
+          python3 swm/runtime/diagnostics/v4-study/consumer-patch.py . | tee consumer-patch.json
           git diff --stat
       - name: Stage the runtime with ctm-stack's stage-native.py
         run: |

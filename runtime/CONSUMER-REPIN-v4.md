@@ -56,15 +56,19 @@ All places below name `runtime-v3` today and change to `runtime-v4`:
 
 ### What the ctm-stack suites showed on the v4 candidate (study run 49046178763, candidate of 632cd71)
 
-Run against the first v4 build, the ctm-stack native suites on `main` failed for four reasons. The first is fixed in the
-runtime; the other three are changes in the consumer.
+Run against the first v4 build, the ctm-stack native suites on `main` failed for four reasons; three are changes in the consumer
+and the fourth was a runtime defect, fixed here.
 
-1. **Runtime, fixed.** The first use of a library (for example `limits`) printed `;;; Loading #P"/maxima-limits.fas"` to the
-   process output, because ECL's default is a verbose load. A Node worker prints its JSON reply on the same stream, so the
-   reply began with that line and `json.loads` failed in every suite that starts a worker (php-parity, producer-integration,
-   families, python-integration, python-budget, render-card, render-python-card, card-browser, default-maxima-staging,
-   equiv-build-check). The startup adapter now sets `*load-verbose*` to nil (`runtime/build/no-plot.mac`,
-   test `runtime/build/test-no-plot-draw.py`). Re-run these suites on the accepted build.
+1. **Consumer, worker output.** The v4 runtime writes one line, `;;; Loading #P"/maxima-limits.fas"`, to its process output while
+   it starts: ECL's default is a verbose load, one function of the limits module is called during start-up, and the global is
+   switched off only afterwards (after start-up `*load-verbose*` is false, and later loads print nothing; the study shows this
+   for integration, solve and limits). No startup file can run earlier, so the runtime cannot suppress the line. A Node
+   worker's console output is piped into the parent's standard output, which ctm-stack uses for its protocol, so the first
+   reply of every worker began with that line and `json.loads` failed (php-parity, producer-integration, families,
+   python-integration, python-budget, render-card, render-python-card, card-browser, default-maxima-staging,
+   equiv-build-check). The edit: create the worker with `stdout: true, stderr: true` and call `child.stdout.resume()` and
+   `child.stderr.resume()` (`native/node-session.mjs`). `runtime/diagnostics/v4-study/consumer-patch.py` applies it and the
+   edit in item 3 to a scratch checkout; the study workflow runs the suites with it.
 2. **Consumer, `learner-source`.** `RUNTIME_SHORT_NAMES` in `question-engine.js` lists the names of at most two characters that
    the runtime defines. The v4 runtime no longer defines `cv` and `km`; the list becomes
    `JF at cf dv ed ev gd go is lg ln mi op pi`. (Names that are not defined are harmless to a learner either way; the test
@@ -73,8 +77,12 @@ runtime; the other three are changes in the consumer.
    Maxima 5.50 that call no longer raises a condition (native replay: `ctm_classified_errcatch` returns `["ok",...]`). A call that
    still does is `?car(1)` (native replay: `["internal"]`, "In function CAR, the value of the first argument is 1 which is not of
    the expected type LIST"). Change the trigger in the test; the classification code is unchanged.
-4. **Sample question, see the study summary.** One of 300 sampled questions (HELM 36.2.3.2 task1, which calls `mean`) went from
-   pass to "Maxima could not evaluate the question program"; the other 299 kept their state.
+4. **Runtime, fixed.** One of 300 sampled questions (HELM 36.2.3.2 task1, which calls `mean`) went from pass to "Maxima could not
+   evaluate the question program". `descriptive.mac` of Maxima 5.50 loads the draw package unless draw already has a version, and
+   the port's `draw.lisp` begins by loading the plot module this runtime does not ship, so STACK's start-up load of the statistics
+   package failed and `mean`, `std`, `median`, `lbfgs` and the inference functions stayed undefined (the symbol comparison of the
+   study lists them). The startup adapter now gives draw the version that `draw.lisp` itself sets; draw and plot functions stay
+   stubs (`runtime/build/test-no-plot-draw.py`).
 
 ### Using the compressed sidecars (bytes only)
 
