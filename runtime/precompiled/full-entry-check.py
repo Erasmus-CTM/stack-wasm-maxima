@@ -91,6 +91,7 @@ STATE_LISP = r'''(in-package :maxima)
 '''
 
 CASES = [
+    {'id': 'validate-list', 'kind': 'validation', 'student': '[2*x,2]', 'teacher': '[a,x+x]'},
     {'id': 'direct-remove', 'kind': 'direct',
      'call': 'stack_noteq_single_remove(parse_string("x#0"))'},
     {'id': 'direct-solver', 'kind': 'direct',
@@ -428,7 +429,7 @@ def main():
                 'Missing exact browser protocol expression or expected result')
         cases = [*CASES, {'id': PROTOCOL_CASE, 'kind': 'protocol',
                          'expression': check['expression'], 'expected': check['expected']}]
-        require(len(cases) == 7 and len({case['id'] for case in cases}) == 7, 'Incomplete fresh-case inventory')
+        require(len(cases) == 8 and len({case['id'] for case in cases}) == 8, 'Incomplete fresh-case inventory')
         report['cases'] = cases
         helper = inputs / 'observe-state.lisp'
         helper.write_text(STATE_LISP)

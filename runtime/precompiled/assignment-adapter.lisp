@@ -37,6 +37,33 @@
                      originals)
         (error "Translation-process noun translators were not restored")))))
 
+(defparameter *ctm-stack-special-forms* '($mminusbp100 $mminusbp101 $mminusbp120 $mminusbp134)
+  "STACK's four binding-power special forms (stacktex.lisp defmspec); the entry calls them while displaying expressions.")
+
+(defun ctm-translation-time-special-form (form)
+  (declare (ignore form))
+  (error "Placeholder special form: only its presence is used while translating"))
+
+(defun ctm-with-stack-special-forms-known (thunk)
+  ;; The translator turns a call to an unknown name into mfunction-call, whose first execution prints a
+  ;; once-only warning into whatever output is being captured (the first displayed list then validates as
+  ;; invalid). A known special form is translated into an ordinary meval of the call, which finds the
+  ;; real definition at run time. Only the presence of the property matters during translation.
+  (let ((originals (mapcar (lambda (symbol) (list symbol (get symbol 'mfexpr*) (and (get symbol 'mfexpr*) t)))
+                           *ctm-stack-special-forms*)))
+    (unwind-protect
+         (progn
+           (dolist (row originals)
+             (unless (second row)
+               (setf (get (first row) 'mfexpr*) 'ctm-translation-time-special-form)))
+           (funcall thunk))
+      (dolist (row originals)
+        (if (third row)
+            (setf (get (first row) 'mfexpr*) (second row))
+            (remprop (first row) 'mfexpr*)))
+      (unless (every (lambda (row) (eq (get (first row) 'mfexpr*) (second row))) originals)
+        (error "Translation-process special forms were not restored")))))
+
 (defun ctm-boolean-mode-variables ()
   "Maxima option variables the translator treats as boolean-valued (mode property $boolean), except the constants."
   (let ((found nil))
@@ -87,8 +114,10 @@
                (setf (get (car row) 'assign) 'ctm-stack-assignment-bridge))
              (let ((result (ctm-with-boolean-mode-hints-removed
                              (lambda ()
-                               (ctm-with-stack-noun-call-translation
-                                (lambda () (translate-file source nil)))))))
+                               (ctm-with-stack-special-forms-known
+                                (lambda ()
+                                  (ctm-with-stack-noun-call-translation
+                                   (lambda () (translate-file source nil)))))))))
                (with-standard-io-syntax
                  (let ((*package* (find-package :maxima)) (*read-eval* nil)
                        (eof (gensym)) (dependencies nil))
