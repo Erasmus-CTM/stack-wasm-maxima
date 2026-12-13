@@ -228,6 +228,12 @@ jobs:
           for tree in stack-pin; do
             { echo "### Plot probes on $LABEL with the repository's current startup adapter and $tree"; echo '```'; RT="$GITHUB_WORKSPACE/rt-new" STK="$GITHUB_WORKSPACE/$tree" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-plots.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           done
+      - name: Statistics functions of the one sample question that stopped running on the v4 candidate
+        if: always()
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          { echo "### mean and descriptive-statistics probes on $LABEL"; echo '```'; RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-question.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Maxima symbols after STACK startup, this runtime against runtime-v3
         if: always()
         run: |

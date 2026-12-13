@@ -27,6 +27,6 @@ second=$!
 status=0
 wait "$first" || status=$?
 wait "$second" || status=$?
-tail -3 "$out/dyn-0.log" "$out/dyn-1.log"
+for log in "$out/dyn-0.log" "$out/dyn-1.log"; do tail -n 3 "$log"; done
 cat "$out"/dyn-*.jsonl | wc -l
 exit "$status"
