@@ -42,6 +42,8 @@ assert.equal(compareProbes(parseProbeOutput(out([['load(d)', 'ERR refused: /a/9'
 assert.throws(() => compareProbes(a, a, {'f(1)': 'any difference'}), /must be/);
 assert.throws(() => compareProbes(a, a, {'f(1)': {reason: 'x'}}), /must be/);
 assert.throws(() => compareProbes(a, a, {'f(1)': {v4: '1'}}), /must be/);
+assert.throws(() => compareProbes(a, a, {'f(1)': {reason: '', v4: '1'}}), /must be/);
+assert.throws(() => compareProbes(a, a, {'f(1)': {reason: 'x', v4: '1', v3: 5}}), /must be/);
 // The command exits 1 on an unexplained difference and 0 on identical output.
 const dir = mkdtempSync(join(tmpdir(), 'probes-'));
 writeFileSync(join(dir, 'l.txt'), out([['f(1)', '1']])); writeFileSync(join(dir, 'r.txt'), out([['f(1)', '2']])); writeFileSync(join(dir, 'same.txt'), out([['f(1)', '1']]));
