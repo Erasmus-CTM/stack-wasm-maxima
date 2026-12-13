@@ -35,6 +35,7 @@ jobs:
       run: ${{ steps.read.outputs.run }}
       name: ${{ steps.read.outputs.name }}
       profile: ${{ steps.read.outputs.profile }}
+      adapter: ${{ steps.read.outputs.adapter }}
     steps:
       - uses: actions/checkout@v7
       - id: read
@@ -49,9 +50,12 @@ jobs:
           run = int(os.environ.get('INPUT_RUN') or request['run'])
           name = os.environ.get('INPUT_NAME') or request['name']
           profile = os.environ.get('INPUT_PROFILE') or request['profile']
-          assert run > 0 and re.fullmatch(r'owned-runtime-[A-Za-z0-9._-]+', name) and re.fullmatch(r'[a-z0-9-]+', profile)
+          # "repository": the startup adapter of this commit (runtime/build/no-plot.mac) replaces the one in the artifact's manifest, for a
+          # study of a startup-file change on a build that already exists. The runtime files are the artifact's.
+          adapter = request.get('adapter', 'artifact')
+          assert run > 0 and re.fullmatch(r'owned-runtime-[A-Za-z0-9._-]+', name) and re.fullmatch(r'[a-z0-9-]+', profile) and adapter in ('artifact', 'repository')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
-              out.write(f'run={run}\nname={name}\nprofile={profile}\n')
+              out.write(f'run={run}\nname={name}\nprofile={profile}\nadapter={adapter}\n')
           PY
   suites:
     needs: plan
@@ -120,10 +124,22 @@ jobs:
         if: ${{ matrix.runtime == 'v4' }}
         env:
           PROFILE: ${{ needs.plan.outputs.profile }}
+          ADAPTER: ${{ needs.plan.outputs.adapter }}
         run: |
           set -euo pipefail
           gh run download "${{ needs.plan.outputs.run }}" --repo "$GITHUB_REPOSITORY" --name "${{ needs.plan.outputs.name }}" --dir dl
           test -f dl/.cache/runtime-build/artifact/manifest.json
+          if [ "$ADAPTER" = repository ]; then
+            python3 - <<'PY'
+          import hashlib, json, pathlib
+          manifest_path = pathlib.Path('dl/.cache/runtime-build/artifact/manifest.json')
+          body = pathlib.Path('swm/runtime/build/no-plot.mac').read_bytes()
+          manifest = json.loads(manifest_path.read_text())
+          manifest['startupAdapter'] = {'content': body.decode().strip() + '\n', 'sha256': hashlib.sha256(body).hexdigest()}
+          manifest_path.write_text(json.dumps(manifest))
+          print('startup adapter of this commit', manifest['startupAdapter']['sha256'])
+          PY
+          fi
           (cd swm && GITHUB_SHA="$(git rev-parse HEAD)" bash runtime/diagnostics/v4-study/make-candidate.sh \
             ../dl/.cache/runtime-build/artifact ../dl/.cache/runtime-build/validation/acceptance.json runtime-v4 ../.cache/release-v4)
       - name: Re-pin the scratch checkout of ctm-stack to the candidate
