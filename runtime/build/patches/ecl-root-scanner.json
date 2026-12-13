@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "id": "ecl-eager-owned-root-ranges",
+  "id": "ecl-860-stacks-scanner-backport",
   "source": "ecl",
   "revision": "b32625bd4044b14eb73ddd32b01dd05359163f25",
   "path": "src/c/alloc_2.d",
@@ -12,14 +12,42 @@
     "sha256": "055b0ebc8926609cc246c47ab32aa76ede45c2aef3ca7af82c81cd03977cdc4e"
   },
   "derived": {
-    "bytes": 38604,
-    "sha256": "a143db61bc4a60f7e2b2dc06785f1f6ec17e00a510a2864731b37b5708e1e190"
+    "gitBlob": "513f4b34c6a95b8cb319e7f722048779c764d955",
+    "bytes": 40269,
+    "sha256": "dca66f659a39bf2b036513e2ae1394fcca76824d2096a7a9c016952b85f880a1"
   },
   "patch": {
     "path": "runtime/build/patches/ecl-root-scanner.patch",
-    "bytes": 2214,
-    "sha256": "e065e2514a031964ae248f2006978238a0768cb6e24cf92957944e209f04a9ee"
+    "bytes": 4003,
+    "sha256": "0a5a68c21da4dfad6272b18fdafc2c020b2ec21290fcdd5bcd6eb6dc6e16090d"
+  },
+  "upstream": {
+    "kind": "backport of two upstream ECL commits, unchanged",
+    "repository": "https://gitlab.com/embeddable-common-lisp/ecl.git",
+    "issue": "https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/860",
+    "libgc": [
+      "https://github.com/bdwgc/bdwgc/issues/997",
+      "https://github.com/bdwgc/bdwgc/pull/1000"
+    ],
+    "commits": [
+      {
+        "commit": "d834d6a90a6c6437118c55985013159d47c7390a",
+        "subject": "stacks-scanner: replace GC_push_conditional with GC_push_all",
+        "author": "Daniel Kochma\u0144ski",
+        "date": "2026-10-28"
+      },
+      {
+        "commit": "5953cb05b5780a93fc3c8242b85f84b5a28e5e68",
+        "subject": "stacks-scanner: use GC_push_all_eager on single-threaded builds",
+        "author": "Daniel Kochma\u0144ski",
+        "date": "2026-10-28",
+        "credit": "reported and fix suggested by Andrey Chesnokov"
+      }
+    ],
+    "inDevelopSince": "f335fb41 (merge of branch fix-860, 2026-11-20)",
+    "whyBackported": "The port's maxima-emscripten-hacks-wip (b32625b) is based on ECL develop f2795231 of 2026-11-12, before that merge.",
+    "dropWhen": "the port rebases onto an ECL develop that contains both commits (then alloc_2.d is already the derived file)"
   },
   "licence": "LGPL-2.1-or-later; original ECL file notices and LICENSE retained",
-  "scope": "Nine calls in ecl_mark_env and stacks_scanner only (eight GC_push_all and the locked-cblock GC_push_conditional); range bounds, null guards, locked-cblock mark bit and previous-root-callback chain preserved."
+  "scope": "The two upstream commits applied to src/c/alloc_2.d in order: the locked-cblock push becomes GC_push_all, and the root-range pushes of ecl_mark_env and stacks_scanner use the macro ECL_push_all, which is GC_push_all_eager on a build without threads and GC_push_all otherwise. The derived file is byte-identical to the file at upstream commit 5953cb05 (git blob 513f4b34)."
 }

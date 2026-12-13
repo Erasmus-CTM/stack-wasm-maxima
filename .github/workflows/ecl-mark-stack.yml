@@ -24,7 +24,8 @@ jobs:
         source: [upstream]
         include:
           # The ECL commit that runtime-v4 pins (the Emscripten port's branch), natively, with and without
-          # the overlay that runtime-v4 builds with (runtime/build/patches/ecl-root-scanner.patch).
+          # the backport of upstream ECL's fix for #860 that runtime-v4 builds with (runtime/build/patches/ecl-root-scanner.patch;
+          # upstream commits d834d6a9 and 5953cb05). "eager" below means this backport.
           - {source: v4-pin, bits: 64, variant: original, configure: --disable-threads, expect: abort}
           - {source: v4-pin, bits: 64, variant: eager, configure: --disable-threads, expect: none}
           - variant: original
@@ -103,7 +104,7 @@ jobs:
           - {fork: v3, variant: original, emsdk: '6.0.11', first: 200, last: 390}
           - {fork: v3, variant: eager, emsdk: '6.0.11', first: 200, last: 390}
           # fork v4: the ECL commit that runtime-v4 pins, which links with flatten,spill-pointers itself, on the
-          # generic 64-bit host that the port's Makefile builds. "eager" applies the overlay of the runtime build.
+          # generic 64-bit host that the port's Makefile builds. "eager" applies the #860 backport of the runtime build.
           - {fork: v4, variant: original, emsdk: '4.0.10', first: 100, last: 1500, step: 100, cstack: ''}
           - {fork: v4, variant: eager, emsdk: '4.0.10', first: 100, last: 1500, step: 100, cstack: ''}
           - {fork: v4, variant: original, emsdk: '4.0.10', first: 100, last: 1500, step: 100, cstack: '190000000'}

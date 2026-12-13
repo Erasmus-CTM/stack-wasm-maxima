@@ -1,12 +1,11 @@
 The production profile proposal is `ecl-oz-maxima-oz`: -Oz for ECL and Maxima, with flatten-before-spill collector rooting and local-count cleanup. See [acceptance](PRODUCTION-ACCEPTANCE.md) and the [selection/repair evidence](../../measurements/2026-10-25-maxima-oz-selection/README.md). Source-loaded STACK remains the default; compiled bundles are opt-in. The draft descriptions below are retained historical context.
 
-runtime-v4 builds the port's current Maxima and ECL (see `pins.json`) and keeps
-runtime-v3's one declared ECL source overlay, re-derived for the pinned ECL
-(`patches/ecl-root-scanner.patch`, described in [ECL-ROOT-OVERLAY.md](ECL-ROOT-OVERLAY.md)):
-`GC_push_all_eager` in the nine root-range pushes of `src/c/alloc_2.d`. The overlay
-fixes the collector's "Unexpected mark stack overflow" abort in ECL without threads
-(the pinned ECL's `alloc_2.d` still pushes its roots lazily). That is a different
-defect from the one `flatten` repairs: the pinned ECL itself links every wasm target
+runtime-v4 builds the port's current Maxima and ECL (see `pins.json`) with one declared ECL source change:
+the upstream fix for ECL issue 860, two upstream commits (`d834d6a9`, `5953cb05`) backported unchanged as
+`patches/ecl-root-scanner.patch` and described in [ECL-ROOT-OVERLAY.md](ECL-ROOT-OVERLAY.md). They make the collector's
+root-range pushes in `src/c/alloc_2.d` eager on a build without threads, which fixes the "Unexpected mark stack overflow"
+abort that the pinned ECL still has (its branch predates upstream's merge of 20 November 2026; drop the patch when the port
+rebases). That is a different defect from the one `flatten` repairs: the pinned ECL itself links every wasm target
 with `-sBINARYEN_EXTRA_PASSES=flatten,spill-pointers,...` (the port's commit
 `b32625bd4044`), and runtime-v3's production profile already applied `flatten`
 through `gcSpillPasses`, so flatten is unchanged. `compiler-profiles.json` records the

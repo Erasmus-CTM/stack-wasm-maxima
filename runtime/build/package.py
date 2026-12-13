@@ -130,7 +130,7 @@ def main():
     shutil.copy2(work / 'sources/ecl' / SOURCE, overlay / SOURCE)
     shutil.copy2(work / 'sources/ecl/LICENSE', overlay / 'LICENSE')
     (overlay / 'README.txt').write_text(
-        'CTM target-only ECL source modification: replace nine root-range pushes in src/c/alloc_2.d with GC_push_all_eager.\n'
+        'Target-only ECL source change: backport of two upstream ECL commits (d834d6a9, 5953cb05; ECL issue 860, by Daniel Kochmanski, credited to Andrey Chesnokov) to src/c/alloc_2.d: root-range pushes use GC_push_all_eager on a build without threads. The ECL of this runtime predates their merge into ECL develop.\n'
         'The native x86-64 host ECL is built before this overlay is applied. Its source and executable identities are retained in logs/.\n'
         'The complete original ECL archive is unchanged in sources/ecl.tar. Apply root-scanner.patch there with git apply to reproduce the provided derived file.\n'
         'Original file copyright notices and the ECL LICENSE apply to this derived source and patch. See descriptor.json for exact original, derived and patch hashes.\n')
@@ -151,7 +151,7 @@ def main():
                "The licence text files under LICENSES are copied unchanged from the pinned third-party-notices PR; upstream original notices and full source archives are retained too.",
                "Component licence summaries are not replacements for the preserved per-file terms. Maxima's COPYING contains GPL v2 and the tree has mixed per-file notices; no blanket or-later grant is asserted here.",
                "ECL's LICENSE lists exceptions for loop.lsp, pprint.lsp, format.lsp, contrib and examples. Their original terms remain in the complete ECL source archive.",
-               "The target ECL contains the declared root-scanner overlay under source-overlays/ecl/. Original ECL archives remain unchanged; this directory preserves the patch, exact derived source, descriptor and ECL licence. The native host ECL and all three Maxima build inputs use original source bytes.",
+               "The target ECL contains the declared backport of the upstream ECL fix for issue 860 (the root-scanner overlay) under source-overlays/ecl/. Original ECL archives remain unchanged; this directory preserves the patch, exact derived source, descriptor and ECL licence. The native host ECL and all three Maxima build inputs use original source bytes.",
                "SITE-NOTICES-context.md is the legacy site's notice for its deployed dependencies; it is retained only as site context and does not describe the provenance of these rebuilt files.",
                "Build inputs, exact archive hashes, SDK binary identities, recipe revision and recipe files are in source-manifest.json and recipe/.", ""]
     (args.output / 'BUILD-NOTICES.md').write_text('\n'.join(notices))

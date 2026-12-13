@@ -39,7 +39,7 @@ def descriptor(repository):
     body = (repository / DESCRIPTOR).read_bytes()
     assert pins['buildPatches'] == [{'descriptor': DESCRIPTOR, 'sha256': digest(body)}]
     value = json.loads(body)
-    assert value['schema'] == 1 and value['id'] == 'ecl-eager-owned-root-ranges'
+    assert value['schema'] == 1 and value['id'] == 'ecl-860-stacks-scanner-backport'
     assert value['source'] == 'ecl' and value['revision'] == REVISION and value['path'] == SOURCE
     assert value['target'] == 'wasm32-unknown-emscripten'
     assert value['applyAfter'] == 'verified-original-native-ecl'

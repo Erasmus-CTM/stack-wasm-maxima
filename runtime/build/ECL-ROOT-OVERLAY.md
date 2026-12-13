@@ -1,38 +1,43 @@
-# Exact ECL target root-scanner overlay
+# The upstream fix for ECL issue 860, backported
 
-The target runtime carries an exact overlay for a demonstrated hazard in ECL's
-use of the collector's root-scanning API. The standalone native regression
-establishes that hazard and the repair's limits; it does not identify the caller
-responsible for a particular browser abort. Runtime acceptance separately
-requires fresh builds, full parity and independent review at the integrated
-revision. No precompiled speedup is established.
+runtime-v4 builds the ECL of the Emscripten port's branch (`maxima-emscripten-hacks-wip`, commit
+`b32625bd4044b14eb73ddd32b01dd05359163f25`, ECL 26.5.5) with **one declared source change, and it is not ours**: two
+commits of upstream ECL, applied unchanged to `src/c/alloc_2.d` as `patches/ecl-root-scanner.patch`.
 
-## Why the overlay is still needed
+| upstream commit | subject |
+|---|---|
+| `d834d6a90a6c6437118c55985013159d47c7390a` (Daniel Kochmanski, 2026-10-28) | stacks-scanner: replace GC_push_conditional with GC_push_all |
+| `5953cb05b5780a93fc3c8242b85f84b5a28e5e68` (Daniel Kochmanski, 2026-10-28) | stacks-scanner: use GC_push_all_eager on single-threaded builds; "Fixes #860", reported and fix suggested by Andrey Chesnokov |
 
-The overlay and `flatten` before `spill-pointers` repair two different defects.
-`flatten` is a Binaryen pass order that keeps live pointers in the spilled shadow
-stack; the pinned ECL (the port's commit `b32625bd4044`) links with it itself, and
-runtime-v3's production profile already applied it through its own pass list
-(`gcSpillPasses`). The overlay concerns the collector's root scanning in ECL builds
-without threads (the wasm32 build has none): `alloc_2.d` of the pinned ECL still
-pushes the ECL-owned root ranges with the lazy `GC_push_all`/`GC_push_conditional`,
-so a deep stack can overflow the collector's mark stack ("Unexpected mark stack
-overflow", an abort). Eager pushes scan those ranges at once and do not queue them.
-The native reproducer in `runtime/diagnostics/ecl-mark-stack/` aborts on the unpatched
-pinned ECL built with `--disable-threads` and does not with `eager-root-scanning.patch`;
-the workflow `ecl-mark-stack.yml` runs the same reproducer in WebAssembly with and
-without the overlay (results are in the pull request that re-pinned the runtime).
+Upstream issue: <https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/860>; collector side:
+<https://github.com/bdwgc/bdwgc/issues/997> and <https://github.com/bdwgc/bdwgc/pull/1000>. Both commits reached ECL `develop`
+with the merge `f335fb41` (branch `fix-860`, 2026-11-20). The port's branch was rebased on `develop` `f2795231` of 2026-11-12,
+before that merge, so it still has the lazy pushes. **This is the upstream fix for ECL #860, backported until the port's branch
+picks up ECL develop after 20 November; drop it (and this file, `patches/`, and the overlay mechanism below) when the port rebases.**
 
-The descriptor `patches/ecl-root-scanner.json` binds ECL commit
-`b32625bd4044b14eb73ddd32b01dd05359163f25` (runtime-v3: `e4bdb2e5b1e444e1773032a53650773848f4d6cd`, re-derived for the file of the new pin), the original Git blob and SHA-256,
-derived SHA-256, exact patch SHA-256 and target. `pins.json` and the runtime
-configuration bind the descriptor itself. The patch replaces the eight
-`GC_push_all` calls (the pinned ECL pushes `ecl_core` as well as `cl_core`) and the
-locked-cblock `GC_push_conditional(..., 1)` call in
-`ecl_mark_env` and `stacks_scanner` with public `GC_push_all_eager`. It retains
-every bound, null guard, locked-cblock mark-bit operation and previous callback
-invocation. A dated source comment identifies the CTM modification. ECL's
-original notices and licence apply to the modified source and patch.
+## What it fixes, and what it does not
+
+On a build without threads (the wasm32 build has none) the collector scans the C stack before it pushes other roots. A deep stack
+can fill the collector's mark stack, and the lazy `GC_push_all` of the ECL-owned root ranges then aborts with "Unexpected mark
+stack overflow". `GC_push_all_eager` scans the range at once and lets the collector grow its mark stack. With the two commits,
+`ecl_mark_env` and `stacks_scanner` push through the macro `ECL_push_all`, which is `GC_push_all_eager` without `ECL_THREADS`
+and `GC_push_all` with it.
+
+This is a different defect from the one that `flatten` before `spill-pointers` repairs (live pointers kept in the spilled shadow
+stack; ECL issue 861, upstream `90073e8a`). The pinned ECL already links every wasm target with `flatten,spill-pointers,...`,
+and runtime-v3's production profile applied `flatten` through its own `gcSpillPasses`; that part is unchanged.
+
+Evidence (`ecl-mark-stack.yml`): the pinned ECL built natively with `--disable-threads` aborts in the compiled deep-recursion
+sweep without the patch and not with it; the results of the run, including the WebAssembly sweep, are in the pull request. The
+patch applies cleanly to the pinned `alloc_2.d` (git blob `4fa5e22860faea85e951866a40aace0fd3ef25a9`) and gives exactly upstream's
+file at `5953cb05` (git blob `513f4b34c6a95b8cb319e7f722048779c764d955`); `test-source-overlay.py` checks the commit list, the
+nine pushes, and, when the original file is at hand, the resulting blob.
+
+The descriptor `patches/ecl-root-scanner.json` binds the ECL commit, the original and derived blob and SHA-256, the patch SHA-256
+and the two upstream commits; `pins.json` and the runtime configuration bind the descriptor itself. ECL's original notices and
+licence apply to the changed file (the file is LGPL-2.1-or-later, as ECL).
+
+## The mechanism that applies it
 
 `build.sh` first checks all original tracked Maxima/ECL source bytes and builds
 the native x86-64 host ECL (runtime-v3: ECL32) using the unchanged upstream recipe. It records and tests

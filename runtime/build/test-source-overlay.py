@@ -82,7 +82,7 @@ class OverlayEvidence(unittest.TestCase):
                             self.derived.decode().splitlines(keepends=True),
                             fromfile='a/' + overlay.SOURCE, tofile='b/' + overlay.SOURCE)).encode()
         write(self.root / overlay.PATCH, patch_bytes)
-        value = {'schema':1, 'id':'ecl-eager-owned-root-ranges', 'source':'ecl', 'revision':self.ecl_revision,
+        value = {'schema':1, 'id':'ecl-860-stacks-scanner-backport', 'source':'ecl', 'revision':self.ecl_revision,
                  'path':overlay.SOURCE, 'target':'wasm32-unknown-emscripten', 'applyAfter':'verified-original-native-ecl',
                  'original': {'gitBlob':overlay.blob(self.original), **overlay.record(self.original)},
                  'derived':overlay.record(self.derived), 'patch':{'path':overlay.PATCH, **overlay.record(patch_bytes)}}
@@ -444,18 +444,36 @@ class ReviewedDescriptor(unittest.TestCase):
         self.assertEqual(value['original']['sha256'], '055b0ebc8926609cc246c47ab32aa76ede45c2aef3ca7af82c81cd03977cdc4e')
         self.assertEqual(value['original']['gitBlob'], '4fa5e22860faea85e951866a40aace0fd3ef25a9')
         self.assertEqual(value['revision'], 'b32625bd4044b14eb73ddd32b01dd05359163f25')
+        self.assertEqual(value['derived']['sha256'], 'dca66f659a39bf2b036513e2ae1394fcca76824d2096a7a9c016952b85f880a1')
+        self.assertEqual(value['patch']['sha256'], hashlib.sha256((ROOT / overlay.PATCH).read_bytes()).hexdigest())
 
-    def test_patch_changes_exactly_the_nine_root_range_pushes_of_the_pinned_file(self):
-        # The pinned ECL's own lazy pushes are what the overlay replaces: GC_push_all and the
-        # locked-cblock GC_push_conditional, nothing else. The file itself comes from the pinned
-        # archive when the source checkout is present (CI), otherwise only the patch text is checked.
+    def test_patch_is_the_two_upstream_commits_for_ecl_860_and_gives_the_upstream_file(self):
+        # The patch is a backport, not a local change: the descriptor names the two upstream ECL commits, and the file the patch
+        # derives from the pinned ECL's alloc_2.d is the one at upstream commit 5953cb05 (git blob 513f4b34).
+        value = overlay.descriptor(ROOT)
+        up = value['upstream']
+        self.assertEqual([c['commit'] for c in up['commits']], ['d834d6a90a6c6437118c55985013159d47c7390a', '5953cb05b5780a93fc3c8242b85f84b5a28e5e68'])
+        self.assertEqual(up['issue'], 'https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/860')
+        self.assertEqual(value['derived']['gitBlob'], '513f4b34c6a95b8cb319e7f722048779c764d955')
         text = (ROOT / overlay.PATCH).read_text()
-        removed = [l[1:] for l in text.splitlines() if l.startswith('-') and not l.startswith('---')]
         added = [l[1:] for l in text.splitlines() if l.startswith('+') and not l.startswith('+++')]
+        removed = [l[1:] for l in text.splitlines() if l.startswith('-') and not l.startswith('---')]
+        self.assertEqual(sum(l.lstrip().startswith('ECL_push_all(') for l in added), 9)
         self.assertEqual(sum('GC_push_all(' in l for l in removed) + sum('GC_push_conditional(' in l for l in removed), 9)
-        self.assertEqual(sum('GC_push_all_eager(' in l for l in added), 9)
-        self.assertEqual([l for l in added if 'GC_push_all_eager(' not in l and 'GC_push' in l], [])
-        self.assertTrue(any('CTM modification' in l for l in added))
+        self.assertTrue(any('GC_push_all_eager' in l for l in added) and any('#ifdef ECL_THREADS' in l for l in added))
+        self.assertFalse(any('CTM' in l for l in added), 'the backport carries no local comment')
+        # Applied to the original bytes it must give the declared derived bytes and the upstream git blob.
+        # The original file: the pinned archive's, when a build checkout or CTM_ECL_ORIGINAL_ALLOC_2 provides it.
+        original_path = Path(os.environ.get('CTM_ECL_ORIGINAL_ALLOC_2') or ROOT / '.cache/runtime-build/sources/ecl' / overlay.SOURCE)
+        if not original_path.is_file():
+            return
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / overlay.SOURCE
+            target.parent.mkdir(parents=True)
+            target.write_bytes(original_path.read_bytes())
+            subprocess.run(['git', 'apply', '--whitespace=error-all', str(ROOT / overlay.PATCH)], check=True, cwd=directory)
+            derived = target.read_bytes()
+        self.assertEqual(hashlib.sha1(b'blob %d\0' % len(derived) + derived).hexdigest(), '513f4b34c6a95b8cb319e7f722048779c764d955')
 
 
 if __name__ == '__main__':
