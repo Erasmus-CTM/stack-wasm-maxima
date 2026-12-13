@@ -6,7 +6,11 @@ releasing `runtime-v4` takes and what each consumer changes. Nothing here has be
 ## 1. Releasing runtime-v4 (this repository)
 
 1. Merge the runtime v4 pull request and the pull request it builds on, so `main` carries the re-pinned `pins.json`,
-   the sidecar packaging and the v4 evidence code.
+   the sidecar packaging and the v4 evidence code. `site.yml` and the milestone-three job stage the released `runtime-v3`
+   and refuse the new source pins until the re-pin in step 5, so before the release run `runtime-candidate-site.yml` once
+   (inputs: the `runtime-build.yml` run and the `owned-runtime-ecl-oz-maxima-oz-<sha>` artifact of the merge commit). It runs the
+   steps of `site.yml` (Quarto site, browser smoke tests, board and MathJax checks, native questions) and of
+   `milestone-three.yml` with `--runtime-source` on that candidate instead of the release.
 2. Run `runtime-release.yml` once on `main` with `tag = runtime-v4`. It builds the production profile
    (`ecl-oz-maxima-oz`), runs the whole acceptance, packages the runtime, compresses every runtime file once, verifies
    what a consumer decodes, and publishes these assets:
@@ -18,11 +22,21 @@ releasing `runtime-v4` takes and what each consumer changes. Nothing here has be
 3. The record `maxima-runtime-v4.json` carries `runtimeFiles` (each runtime file, its raw sha256 and bytes), and
    `compression` (settings, and for each file the `.gz` and `.br` size and sha256). The raw sha256 values are the
    ones the manifest already holds; the compressed files are only another encoding of the same bytes.
-4. Re-pin `runtime/release.json` in this repository to the new tag, record name and `recordSha256`
+4. **Verify the released bytes before any re-pin.** `runtime-release.yml` rebuilds from source, so the release is a new build and
+   what was measured on an earlier build run does not carry over. Dispatch `runtime-release-verify.yml` with `tag = runtime-v4`.
+   It downloads the published assets and fails on any of: a `SHA256SUMS` mismatch; a record that disagrees with the manifest or
+   with the runtime files; a sidecar that does not decode to the raw bytes; a manifest that does not name this commit's source
+   pins and the declared ECL overlay; a stacksecure restricted function that does not raise (STACK 4.15.0) or an answer that differs
+   from `runtime-v3`; plot entry points, `mean` and the descriptive functions that answer differently from `runtime-v3`; any byte
+   of the numeric, quadpack, slatec, integrate, limit, descriptive and answer-test probes (`probes-numeric.json`) that differs from
+   `runtime-v3` unless `probes-numeric-accepted.json` names it with a reason; any of the 316 captured programs that
+   differs; any deviation of the GC reproducer (1500 iterations at `GC_FREE_SPACE_DIVISOR` 10000); and an abort of the deep-recursion
+   mark-stack probe (`mark-stack-probe.mjs`, depths 40 to 400). Only when it is green is the release re-pinned.
+5. Re-pin `runtime/release.json` in this repository to the new tag, record name and `recordSha256`
    (`sha256sum maxima-runtime-v4.json`). Until then `site.yml` and the milestone-three job stage the released
    `runtime-v3` against the new source pins and refuse it ("Owned runtime manifest does not identify the exact expected
    source pins"). That window is expected: do the re-pin in the next pull request, immediately after the release.
-5. Update the version table in `site/licenses.qmd` and `THIRD-PARTY-NOTICES` (Maxima `5.50.0_88_g81ab11aba`, ECL 26.5.5).
+6. Update the version table in `site/licenses.qmd` and `THIRD-PARTY-NOTICES` (Maxima `5.50.0_88_g81ab11aba`, ECL 26.5.5).
 
 ## 2. ctm-stack (consumer of the runtime)
 
@@ -51,6 +65,14 @@ All places below name `runtime-v3` today and change to `runtime-v4`:
   (their comments say stock Maxima 5.46 / runtime-v3). Regenerate both from the v4 runtime
   (`boundp`/`fboundp` symbols of `:maxima` after STACK start-up; this repository's study workflow prints the
   difference between the two runtimes' symbols so a reviewer can see what changed before regenerating).
+  `maxima-globals.json` lists the names a question may not give an array or an ordering (`libraryNames`: functions, macros and arrays
+  the runtime defines) and the variables it binds. The v4 runtime defines or autoloads 23 functions that runtime-v3 did not (the
+  permutation functions `perms`, `permp`, `permute`, `perm_*`, `cyclep`, `apply_cycles`, `random_perm`, and `sinc`, `has_key`,
+  `at_difference`), and binds two variables (`ask_hide_prompt`, `file_search_ignore_dirs`) that it did not.
+  `runtime/diagnostics/v4-study/regenerate-globals.mjs maxima-globals.json old-symbols.json new-symbols.json out.json` adds exactly the
+  names that the new runtime defines or autoloads (a symbol that is `fboundp`, or has an autoload or `mfexpr*` property) and removes
+  those only the old runtime had, in the file's own layout, and prints what it added and removed; the study workflow runs it on the
+  candidate and prints the diff. The comment text of the file, which names runtime-v3, is edited by hand.
 * The share directory inside the runtime is named after the Maxima version: `share/maxima/5.50.0_88_g81ab11aba/`
   (v3: `branch_5_49_base_90_g813903d33`). A consumer must take paths from the manifest, never a literal.
 
@@ -67,9 +89,12 @@ and the third was a runtime defect, fixed here. (The `learner-source` suite, who
    worker's console output is piped into the parent's standard output, which ctm-stack uses for its protocol, so the first
    reply of every worker began with that line and `json.loads` failed (php-parity, producer-integration, families,
    python-integration, python-budget, render-card, render-python-card, card-browser, default-maxima-staging,
-   equiv-build-check). The edit: create the worker with `stdout: true, stderr: true` and call `child.stdout?.resume()` and
-   `child.stderr?.resume()` (`native/node-session.mjs`; the optional call keeps the test double of `measure-deadline.test.mjs`, which has no
-   output streams, working). `runtime/diagnostics/v4-study/consumer-patch.py` applies it and the
+   equiv-build-check). The edit: create the worker with `stdout: true, stderr: true` and pipe both streams to the parent's standard
+   error, `child.stdout?.pipe(process.stderr, {end: false})` and the same for `child.stderr` (`native/node-session.mjs`; the optional
+   call keeps the test double of `measure-deadline.test.mjs`, which has no output streams, working). The streams are forwarded, not
+   discarded with `resume()`, so a fatal message of the worker (an abort, an out-of-memory report) still reaches the parent's
+   log; `runtime/diagnostics/v4-study/test-consumer-patch.py` runs a real worker and checks that such a message arrives there and
+   that the protocol channel stays empty. `runtime/diagnostics/v4-study/consumer-patch.py` applies it and the
    edit in item 2 to a scratch checkout; the study workflow runs the suites with it.
 2. **Consumer, `result-channel` and `test_learner_faults.py`.** The test provokes a Lisp condition with `gramschmidt(matrix([1,0],[0,1]),"error")`. On
    Maxima 5.50 that call no longer raises a condition (native replay: `ctm_classified_errcatch` returns `["ok",...]`). A call that
@@ -82,6 +107,32 @@ and the third was a runtime defect, fixed here. (The `learner-source` suite, who
    package failed and `mean`, `std`, `median`, `lbfgs` and the inference functions stayed undefined (the symbol comparison of the
    study lists them). The startup adapter now makes `load("draw")` return without reading the package (a version put on draw does not last: the
    library's reset, `kill(allbut [functions])`, removes it); draw and plot functions stay stubs (`runtime/build/test-no-plot-draw.py`).
+
+### The one session setting the older STACK pin needs
+
+Maxima 5.50 refuses a declaration that the older STACK pin (`10d3233...`) makes: the noun operators `nounand`, `nounor` and `nouneq` are
+declared both left- and right-associative, and 5.50 lists that pair in `*inconsistent-declarations*` (the error "declare: inconsistent
+declaration"; 5.49 accepted it). For that pin only, `runtime/precompiled/older_stack_compat.py` makes a session remove the two
+associativity pairs from `*inconsistent-declarations*` before STACK loads. This **modifies a Maxima variable at run time**; no Maxima
+byte and no STACK byte changes, the newer pin and every runtime shipped to a consumer are untouched, and the test
+`runtime/precompiled/test-older-stack-compat.py` (run in `runtime-build.yml` against the native Maxima of the build) shows the declaration
+failing without it and loading with it. A consumer that runs the older pin needs the same line.
+
+### What the study compared, and what it did not
+
+The replay of the 316 captured programs compared each program's result on `runtime-v3` and on the candidate byte for byte. The sample
+run (300 sampled questions of the HELM corpus, the same sample on both runtimes) compared the state of each question (passed, failed to
+run, failed its test, not built) and nothing else: `compare-measure.py` compares states, not scores or feedback text. "No grade changed"
+therefore holds for those 316 programs and those 300 states, and for the probes of `probes-numeric.json`; it was not shown for the whole
+corpus, and the 2691-question measurement was not run. `runtime-release-verify.yml` repeats the program replay and the probe comparison on
+the released bytes.
+
+### `default-maxima-staging` and its exit status 99
+
+In the ctm-stack suite run of the study, `default-maxima-staging` ends with status 99 on `runtime-v3` and on the candidate alike. 99 is not
+a test result: `ctm-suites.sh` gives a suite that passed but printed a `SKIPPED` line the status 99 (`SKIPFAIL`). The skipped test is
+`tests/test_stage_native.py:46`, which "needs the runtime-v3 release files in .cache/release"; the study stages the runtime it measures
+directly and does not download that release into ctm-stack's `.cache`. After the re-pin the test has its release files and is not skipped.
 
 ### Using the compressed sidecars (bytes only)
 
@@ -114,6 +165,7 @@ check that STACK 4.15.0's library starts on the v4 runtime and that its restrict
 
 ## 4. Order
 
-1. release runtime-v4 here; 2. re-pin `runtime/release.json` here; 3. ctm-stack re-pin pull request (can run its own
-`native-questions` workflow against the new release before merging); 4. regenerate the Maxima data files; 5. optional:
-sidecar decoding in the consumer; 6. STACK bump.
+0. before the release, `runtime-candidate-site.yml` on the candidate; 1. release runtime-v4 here; 2. **verify the release**
+(`runtime-release-verify.yml`, tag `runtime-v4`, must be green); 3. re-pin `runtime/release.json` here; 4. ctm-stack re-pin pull
+request (can run its own `native-questions` workflow against the new release before merging); 5. regenerate the Maxima data files
+(`regenerate-globals.mjs`); 6. optional: sidecar decoding in the consumer; 7. STACK bump.
