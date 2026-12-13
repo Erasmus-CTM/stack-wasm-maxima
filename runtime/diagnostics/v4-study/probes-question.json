@@ -2,7 +2,7 @@
   "block([r],r:errcatch(mean([1,2,3,4])),string([r,error]))",
   "block([r],r:errcatch(float(mean([1337,1437]))),string([r,error]))",
   "block([r],r:errcatch(decimalplaces(float(mean([1337,1437,1214])),2)),string([r,error]))",
-  "block([r,L],L:[rand([1337,1340]),rand([1437,1439]),1470],r:errcatch(decimalplaces(float(mean(L)),2)),string([r,error]))",
+  "block([r,L],set_random_state(make_random_state(20241)),L:[rand([1337,1340]),rand([1437,1439]),1470],r:errcatch(decimalplaces(float(mean(L)),2)),string([r,error]))",
   "block([r],r:errcatch(std([1,2,3,4])),string([r,error]))",
   "block([r],r:errcatch(median([1,2,3,4])),string([r,error]))",
   "block([r],r:errcatch(load(\"descriptive\")),string([r,error]))",
