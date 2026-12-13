@@ -69,6 +69,10 @@ class WorkloadEvidence(unittest.TestCase):
         empty=fail(report(deployedInformational=True),'deployed');empty['samples'][4]['error']=''
         with self.assertRaises(AssertionError):validate_workload(empty,browser)
         self.assertFalse(informational_deployed_failure({'deployedInformational':True},{'candidate':'deployed','ok':True}))
+        # A deployed sample that ran is still checked like every other one, even when failures are informational.
+        wrong=report(deployedInformational=True)
+        wrong['samples'][4]['nativeCalls'][0]['result']='different'
+        with self.assertRaises(AssertionError):validate_workload(wrong,browser)
 
 
 if __name__=='__main__':unittest.main()
