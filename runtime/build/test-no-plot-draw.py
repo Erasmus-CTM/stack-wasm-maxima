@@ -7,6 +7,7 @@ stop with a file-loading error instead. Set CTM_NATIVE_MAXIMA to a Maxima built 
 the startup file replaces functions by name, whatever loads them).
 """
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -43,7 +44,11 @@ class DrawStubs(unittest.TestCase):
                  'print("LOADFORMS|2", string(errcatch(load("/share/maxima/x/share/draw/draw.lisp"))))$\n',
                  'print("LOADFORMS|3", string(errcatch(load("grcommon"))))$\n', 'print("LOADFORMS|4", string(errcatch(load(draw))))$\n',
                  ':lisp (format t "~%LOADPATHNAME|~S~%" (maxima::$load (pathname "/share/draw/draw.lisp")))\n',
-                 ':lisp (format t "~%LOADREST|~S~%" (maxima::$load "draw" nil))\n']
+                 ':lisp (format t "~%LOADREST|~S~%" (maxima::$load "draw" nil))\n',
+                 # A name that is not the draw package reaches the original loader with every argument it was given: the call with a
+                 # second argument must fail differently from the call without one (a wrapper that drops the rest would not).
+                 'print("LOADOTHER1|", errcatch(load("/ctm-no-such-file.mac")), "|", errormsg())$\n',
+                 'print("LOADOTHER2|", errcatch(load("/ctm-no-such-file.mac", 1)), "|", errormsg())$\n']
         for name, call in CALLS.items():
             lines.append(f'print("CALL|{name}|", errcatch({call}), "|", errormsg())$\n')
         # Every symbol the port autoloads from "draw" must be a stub, not only the entry points above.
@@ -67,6 +72,9 @@ class DrawStubs(unittest.TestCase):
             self.assertIn(f'LOADFORMS|{number} {shown}', output)
         self.assertIn('LOADPATHNAME|#P"/share/draw/draw.lisp"', output)
         self.assertIn('LOADREST|"draw"', output)
+        other = {number: re.search(rf'LOADOTHER{number}\|(.*)', output).group(1).replace('\n', ' ') for number in (1, 2)}
+        self.assertTrue(other[1] and other[2], other)
+        self.assertNotEqual(other[1], other[2], 'extra arguments must reach the original loader of a name that is not the draw package')
         self.assertNotIn('failed to load', output)
         self.assertRegex(output, r'DRAW-AUTOLOADED\|(1[5-9]|[2-9][0-9])\|UNSTUBBED\|0\b')
 
