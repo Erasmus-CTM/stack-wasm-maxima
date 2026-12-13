@@ -15,6 +15,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 MESSAGE = 'CTM plotting unavailable; use JSXGraph.'
+# Every file name under share/draw of the pinned Maxima (the packages and the two Maxima files that load them).
+SHARE_DRAW = ['draw', 'grcommon', 'gnuplot', 'picture', 'vtk', 'wbd', 'drawutils', 'worldmap']
 CALLS = {
     'draw2d': 'draw2d(explicit(x^2,x,-1,1))',
     'draw3d': 'draw3d(explicit(x*y,x,-1,1,y,-1,1))',
@@ -49,6 +51,15 @@ class DrawStubs(unittest.TestCase):
                  # second argument must meet the loader's own arity check (a wrapper that drops the rest would load or fail on the file instead).
                  'print("LOADOTHER1|", errcatch(load("/ctm-no-such-file.mac")), "|", errormsg())$\n',
                  'print("LOADOTHER2|", errcatch(load("/ctm-no-such-file.mac", 1)), "|", errormsg())$\n']
+        # Every file under share/draw is skipped, not only draw and grcommon: picture.lisp would define read_xpm (a file reader) over
+        # its stub and gnuplot.lisp the file-writing draw functions, so after each load the stubs must still answer.
+        for name in SHARE_DRAW:
+            lines.append(f'print("LOADSHARE|{name}|1", string(errcatch(load("{name}"))))$\n')
+            lines.append(f'print("LOADSHARE|{name}|2", string(errcatch(load("/share/maxima/x/share/draw/{name}.lisp"))))$\n')
+        lines.append('print("STUBSTART|read_xpm")$\n')
+        lines.append('print("STUB|read_xpm|", errcatch(read_xpm("/ctm-no-such-file.xpm")), "|", errormsg())$\n')
+        lines.append('print("STUBSTART|draw_file")$\n')
+        lines.append('print("STUB|draw_file|", errcatch(draw2d(file_name="x",explicit(x^2,x,-1,1))), "|", errormsg())$\n')
         for name, call in CALLS.items():
             lines.append(f'print("CALL|{name}|", errcatch({call}), "|", errormsg())$\n')
         # Every symbol the port autoloads from "draw" must be a stub, not only the entry points above.
@@ -74,6 +85,14 @@ class DrawStubs(unittest.TestCase):
         self.assertIn('LOADREST|"draw"', output)
         self.assertIn('expected exactly 1 arguments but got 2', output, 'extra arguments must reach the original loader of a name that is not the draw package')
         self.assertIn('/ctm-no-such-file.mac not found', output, 'a missing file that is not the draw package fails as it does without the adapter')
+        for name in SHARE_DRAW:
+            self.assertIn(f'LOADSHARE|{name}|1 ["{name}"]', output, f'load of {name} must return without reading the file')
+            self.assertIn(f'LOADSHARE|{name}|2 ["/share/maxima/x/share/draw/{name}.lisp"]', output, f'load of the path of {name} must return without reading the file')
+        for name in ('read_xpm', 'draw_file'):
+            # The echoed command and its printed result both contain the markers; the result lines start at the beginning of a line.
+            between = re.search(rf'^STUBSTART\|{name} *$(.*?)^STUB\|{name}\|', output, re.S | re.M)
+            self.assertIsNotNone(between, output[-2000:])
+            self.assertIn(MESSAGE, between.group(1), f'{name} must still be the stub after the share/draw loads')
         self.assertNotIn('failed to load', output)
         self.assertRegex(output, r'DRAW-AUTOLOADED\|(1[5-9]|[2-9][0-9])\|UNSTUBBED\|0\b')
 
