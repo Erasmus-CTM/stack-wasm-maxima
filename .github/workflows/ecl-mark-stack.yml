@@ -104,8 +104,10 @@ jobs:
           - {fork: v3, variant: eager, emsdk: '6.0.11', first: 200, last: 390}
           # fork v4: the ECL commit that runtime-v4 pins, which links with flatten,spill-pointers itself, on the
           # generic 64-bit host that the port's Makefile builds. "eager" applies the overlay of the runtime build.
-          - {fork: v4, variant: original, emsdk: '4.0.10', first: 100, last: 440}
-          - {fork: v4, variant: eager, emsdk: '4.0.10', first: 100, last: 440}
+          - {fork: v4, variant: original, emsdk: '4.0.10', first: 100, last: 1500, step: 100, cstack: ''}
+          - {fork: v4, variant: eager, emsdk: '4.0.10', first: 100, last: 1500, step: 100, cstack: ''}
+          - {fork: v4, variant: original, emsdk: '4.0.10', first: 100, last: 1500, step: 100, cstack: '190000000'}
+          - {fork: v4, variant: eager, emsdk: '4.0.10', first: 100, last: 1500, step: 100, cstack: '190000000'}
     env:
       # The Emscripten fork pinned by the Maxima runtime build; 4.0.10 is
       # the emsdk it pins, 6.0.11 the newer one Marius tested.
@@ -184,14 +186,23 @@ jobs:
           node --version
           echo "stack limit: soft $(ulimit -s), hard $(ulimit -Hs)"
           set +e
-          sh "$BUNDLE/run-wasm.sh" "$RUNNER_TEMP/ecl-wasm" ${{ matrix.first }} ${{ matrix.last }} | tee "$OUT/wasm-sweep.txt"
+          if [ "${{ matrix.fork }}" = v4 ]; then
+            sh runtime/diagnostics/ecl-mark-stack/run-wasm-deep.sh "$RUNNER_TEMP/ecl-wasm" ${{ matrix.first }} ${{ matrix.last }} ${{ matrix.step }} ${{ matrix.cstack }} | tee "$OUT/wasm-sweep.txt"
+          else
+            sh "$BUNDLE/run-wasm.sh" "$RUNNER_TEMP/ecl-wasm" ${{ matrix.first }} ${{ matrix.last }} | tee "$OUT/wasm-sweep.txt"
+          fi
           status=${PIPESTATUS[0]}
           set -e
           [ "$status" -le 1 ] || exit 1
-          if [ "${{ matrix.variant }}" = original ]; then [ "$status" -eq 1 ]; else [ "$status" -eq 0 ]; fi
+          if [ "${{ matrix.variant }}" = original ]; then
+            # fork v3 must abort. For fork v4 the sweep may reach ECL's C stack limit first; whether the original aborts is the result to read, not a gate.
+            if [ "${{ matrix.fork }}" = v4 ]; then echo "original, fork v4: exit status $status (1 = a depth aborted, 0 = none did before the stack limit)"; else [ "$status" -eq 1 ]; fi
+          else
+            [ "$status" -eq 0 ]
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: ecl-mark-stack-wasm-${{ matrix.fork }}-${{ matrix.emsdk }}-${{ matrix.variant }}-${{ github.run_id }}
+          name: ecl-mark-stack-wasm-${{ matrix.fork }}-${{ matrix.emsdk }}-${{ matrix.variant }}-${{ matrix.cstack || 'default' }}-${{ github.run_id }}
           path: test-results/ecl-mark-stack-wasm/
           if-no-files-found: error
