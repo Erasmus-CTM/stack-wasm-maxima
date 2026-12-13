@@ -1,0 +1,324 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The Quarto reviewer site and the milestone-three checks (site.yml and milestone-three.yml) with a CANDIDATE runtime build in place of the
+# released runtime pinned in runtime/release.json: the same steps, `--runtime-source` instead of `--runtime-release`. Those two workflows refuse a
+# source change until the new runtime is released and re-pinned ("Owned runtime manifest does not identify the exact expected source pins"); this one
+# runs them once on the candidate before the release. Nothing is published. The steps are copied from the two workflows; a change there is made here too.
+name: Quarto site and milestone three on a candidate runtime
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: runtime-build.yml run id of the candidate (production profile)
+        type: string
+        required: true
+      name:
+        description: Artifact name of that run (owned-runtime-ecl-oz-maxima-oz-<sha>)
+        type: string
+        required: true
+  push:
+    branches: ['study/**']
+    paths:
+      - runtime/diagnostics/v4-study/candidate-request.json
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      run: ${{ steps.read.outputs.run }}
+      name: ${{ steps.read.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        env:
+          INPUT_RUN: ${{ inputs.run }}
+          INPUT_NAME: ${{ inputs.name }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          run, name = os.environ.get('INPUT_RUN', ''), os.environ.get('INPUT_NAME', '')
+          if not run:
+              request = json.load(open('runtime/diagnostics/v4-study/candidate-request.json'))
+              run, name = str(request['run']), request['name']
+          assert run.isdigit() and name.startswith('owned-runtime-ecl-oz-maxima-oz-') and name.replace('-', '').replace('_', '').isalnum(), (run, name)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f'run={run}\nname={name}\n')
+          PY
+  site-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CTM_ECL_COMPILER_PROFILE: ecl-oz-maxima-oz
+      CANDIDATE_RUN: ${{ needs.plan.outputs.run }}
+      CANDIDATE_NAME: ${{ needs.plan.outputs.name }}
+    needs: plan
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch the candidate runtime (a runtime-build.yml artifact; no release is involved)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" --name "$CANDIDATE_NAME" --dir dl
+          test -f dl/.cache/runtime-build/artifact/manifest.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.8.27
+      - name: Install the pinned authoring dependencies
+        run: python -m pip install sympy==1.13.3 'networkx>=3.4' 'PyYAML>=6'
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/stack-sympy
+          ref: 1b1d50f69fc1e7eb39846b497657d72be325f597
+          path: .site-sources/stack-sympy
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/ctm-checkers
+          ref: c366f175aba6b62caa628bc60f57bb1167fc087b
+          path: .site-sources/ctm-checkers
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/ctm-libs
+          ref: 94687f718fd651fc2857bc5242a64e45c8fd4697
+          path: .site-sources/ctm-libs
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: maths/moodle-qtype_stack
+          ref: 33383047af39c204bf4442802a058f8b918b2b1b
+          path: .site-sources/stack
+          sparse-checkout: |
+            stack/maxima
+            stack/cas
+            stack/maximaparser
+            corsscripts
+            lang/en
+            samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: jsxgraph/jsxgraph-quarto
+          ref: ba2daa52fa6b1c65b37322bca3f02643e31a688e
+          path: .site-sources/jsxgraph-quarto
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/ctm-assessment
+          ref: 68fe838ca76ce7dfc4297f8ed4db1ccf1dc29a8b
+          path: .site-sources/ctm-assessment
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/ctm-libs
+          ref: 2cdd3b47bb4722f65f168a0baf4dbd6a18bff384
+          path: .site-sources/board-ctm-libs
+          persist-credentials: false
+      - name: Install the pinned browser dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Stage pinned dependencies around the tracked QMD
+        run: |
+          python scripts/milestone-two/materialize.py --prepare-existing site \
+            --stack-sympy-source .site-sources/stack-sympy \
+            --ctm-checkers-source .site-sources/ctm-checkers \
+            --ctm-libs-source .site-sources/ctm-libs
+          python scripts/milestone-two/prepare-runtime.py --output site --runtime-source "$PWD/dl/.cache/runtime-build/artifact" \
+            --stack-source .site-sources/stack \
+            --ctm-checkers-source .site-sources/ctm-checkers
+          node scripts/milestone-two/test-frontend-pools.mjs site/_extensions/stack-sympy/stack-sympy.js
+          python scripts/milestone-three/stage-parser.py --stack-source .site-sources/stack --output site/native
+          python scripts/milestone-three/stage-feedback.py --stack-source .site-sources/stack --output site/native
+          node prototype/native/test-feedback.mjs site/native
+          python scripts/milestone-three/compile.py --stack-source .site-sources/stack \
+            --ctm-checkers-source .site-sources/ctm-checkers --output site/native/questions.json \
+            --resources site/maxima/native-questions
+      - name: Prepare native variants in the actual Wasm backend
+        env:
+          CTM_COMPONENT_DEV: '1'
+          STACK_SYMPY_PYTHON: python
+          CTM_CHECKERS_SOURCE: .site-sources/ctm-checkers
+          STACK_SOURCE: .site-sources/stack
+          PYTHONPATH: .site-sources/ctm-checkers/src
+        run: |
+          python scripts/milestone-three/test-build.py
+          python scripts/milestone-three/test-reference.py
+          node prototype/jsxgraph/test-adapter.mjs
+          node scripts/milestone-three/test-package-boards.mjs
+          node prototype/jsxgraph/test-board-isolation.mjs
+          node scripts/milestone-three/build-site.mjs --site site --stack-source .site-sources/stack \
+            --ctm-checkers-source .site-sources/ctm-checkers --jsxgraph-source .site-sources/jsxgraph-quarto
+      - name: Render the committed Quarto page
+        env:
+          CTM_COMPONENT_DEV: '1'
+          STACK_SYMPY_PYTHON: python
+        run: |
+          export CTM_LIBS_EXTENSION="$PWD/site/_extensions/ctm-libs"
+          export CTM_CHECKERS_EXTENSION="$PWD/site/_extensions/ctm-checkers"
+          quarto render site
+          test -s site/_site/licenses.html && test "$(ls site/_site/LICENSES | wc -l)" -eq "$(ls site/LICENSES | wc -l)"
+      - name: Exercise both backends in the rendered comparison page
+        run: node scripts/site/smoke.mjs site/_site test-results/reviewer-site
+      - name: Prove opaque board MathJax font and accessibility closure offline
+        run: |
+          node scripts/milestone-three/test-board-mathjax.mjs --site site/_site --browser chromium
+          node scripts/milestone-three/test-board-mathjax.mjs --site site/_site --browser firefox
+          node scripts/milestone-three/test-board-mathjax.mjs --site site/_site --browser webkit
+          node scripts/milestone-three/test-board-mathjax.mjs --site site/_site --browser chromium --static-host --cors-transport --output test-results/board-mathjax-static-chromium.json
+          node scripts/milestone-three/test-board-mathjax.mjs --site site/_site --browser firefox --static-host --cors-transport --output test-results/board-mathjax-static-firefox.json
+          node scripts/milestone-three/test-board-mathjax.mjs --site site/_site --browser webkit --static-host --cors-transport --output test-results/board-mathjax-static-webkit.json
+      - name: Exercise every graphical variant on desktop and mobile static hosting
+        run: |
+          for browser in chromium firefox webkit; do
+            for width in 1280 390; do
+              node scripts/milestone-three/measure-board-weight.mjs --site site/_site --browser "$browser" \
+                --functional-only --static-host --width "$width" \
+                --output "test-results/milestone-three/board-functional-$browser-$width.json"
+            done
+          done
+      - name: Measure current board transfers across cold and same-profile warm loads
+        run: |
+          node scripts/milestone-three/measure-board-weight.mjs --site site/_site --browser chromium \
+            --static-host --width 1280 \
+            --output test-results/milestone-three/board-transfer-chromium.json
+      - name: Exercise native questions, graphical inputs and Python continuations
+        run: node scripts/milestone-three/browser.mjs site/_site test-results/milestone-three
+      - name: Install the independent native Maxima reference
+        if: ${{ !cancelled() && hashFiles('test-results/milestone-three/browser.json') != '' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends maxima maxima-share
+      - name: Compare captured native programs with the independent native runtime
+        if: ${{ !cancelled() && hashFiles('test-results/milestone-three/browser.json') != '' }}
+        run: |
+          python scripts/milestone-three/native-reference.py --browser-report test-results/milestone-three/browser.json \
+            --stack-source .site-sources/stack --output test-results/milestone-three/native-reference
+      - name: Upload the rendered Quarto site for review
+        if: ${{ !cancelled() && hashFiles('site/_site/maxima/native.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-reviewer-site-${{ github.sha }}
+          path: site/_site/
+          if-no-files-found: error
+      - name: Upload browser evidence
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: candidate-reviewer-evidence-${{ github.sha }}
+          path: test-results/reviewer-site/
+          if-no-files-found: warn
+      - name: Upload native preparation and browser evidence
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: candidate-native-reviewer-evidence-${{ github.sha }}
+          path: |
+            .cache/native-build/
+            site/native/build-manifest.json
+            test-results/board-mathjax*.json
+            test-results/milestone-three/
+          if-no-files-found: warn
+
+  milestone-three-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CTM_ECL_COMPILER_PROFILE: ecl-oz-maxima-oz
+      CANDIDATE_RUN: ${{ needs.plan.outputs.run }}
+      CANDIDATE_NAME: ${{ needs.plan.outputs.name }}
+    needs: plan
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch the candidate runtime (a runtime-build.yml artifact; no release is involved)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$CANDIDATE_RUN" --repo "$GITHUB_REPOSITORY" --name "$CANDIDATE_NAME" --dir dl
+          test -f dl/.cache/runtime-build/artifact/manifest.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/ctm-checkers
+          ref: c366f175aba6b62caa628bc60f57bb1167fc087b
+          path: .m2-sources/ctm-checkers
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: maths/moodle-qtype_stack
+          ref: 33383047af39c204bf4442802a058f8b918b2b1b
+          path: .m2-sources/stack
+          sparse-checkout: |
+            stack/maxima
+            stack/cas
+            stack/maximaparser
+            corsscripts
+            lang/en
+            samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs
+          persist-credentials: false
+      - name: Install build and browser dependencies
+        run: |
+          python -m pip install sympy==1.13.3
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Check transport, adapter and deferred loading
+        env:
+          PYTHONPATH: .m2-sources/ctm-checkers/src
+        run: |
+          node prototype/runtime/test-maxima-session.mjs
+          node prototype/backend/test-worker-loading.mjs
+          node prototype/native/test-python-bridge.mjs
+          node prototype/native/test-engine.mjs
+          node prototype/native/test-backend-worker.mjs
+          node prototype/jsxgraph/test-adapter.mjs
+          node scripts/milestone-three/test-package-boards.mjs
+          node prototype/jsxgraph/test-board-isolation.mjs
+          python prototype/backend/test_native_adapter.py
+          python prototype/native/test_python_bridge.py
+          python scripts/milestone-three/test-reference.py
+      - name: Prepare the exact runtime with a verified preload package
+        run: |
+          python scripts/milestone-two/prepare-runtime.py --output .cache/loader-demo --runtime-source "$PWD/dl/.cache/runtime-build/artifact" \
+            --stack-source .m2-sources/stack --ctm-checkers-source .m2-sources/ctm-checkers
+          python scripts/milestone-three/stage-parser.py --stack-source .m2-sources/stack --output .cache/loader-demo/native
+          python scripts/milestone-three/stage-feedback.py --stack-source .m2-sources/stack --output .cache/loader-demo/native
+          node prototype/native/test-input.mjs .cache/loader-demo/native
+          node prototype/native/test-feedback.mjs .cache/loader-demo/native
+          python scripts/milestone-three/compile.py --stack-source .m2-sources/stack \
+            --ctm-checkers-source .m2-sources/ctm-checkers --output .cache/loader-demo/native/questions.json \
+            --resources .cache/loader-demo/native-questions
+      - name: Exercise actual native question preparation, validation and PRTs
+        run: node scripts/milestone-three/probe-engine.mjs
+      - name: Compare original and bundled loading
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          LOADER_OUTPUT: test-results/loader-local
+        run: node scripts/milestone-three/measure-loader.mjs
+      - name: Compare loading with simulated 80 ms HTTP latency
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          LOADER_OUTPUT: test-results/loader-latency-80ms
+          LOADER_LATENCY_MS: '80'
+        run: node scripts/milestone-three/measure-loader.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: candidate-milestone-three-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: warn
