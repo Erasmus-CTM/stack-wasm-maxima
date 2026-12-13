@@ -29,9 +29,10 @@ releasing `runtime-v4` takes and what each consumer changes. Nothing here has be
    pins and the declared ECL backport (upstream ECL #860 fix); a stacksecure restricted function that does not raise (STACK 4.15.0) or an answer that differs
    from `runtime-v3`; plot entry points, `mean` and the descriptive functions that answer differently from `runtime-v3`; any byte
    of the numeric, quadpack, slatec, integrate, limit, descriptive and answer-test probes (`probes-numeric.json`) that differs from
-   `runtime-v3` unless `probes-numeric-accepted.json` names it with a reason; any of the 316 captured programs that
-   differs; any deviation of the GC reproducer (1500 iterations at `GC_FREE_SPACE_DIVISOR` 10000); and an abort of the deep-recursion
-   mark-stack probe (`mark-stack-probe.mjs`, depths 40 to 400). Only when it is green is the release re-pinned.
+   `runtime-v3` unless `probes-numeric-accepted.json` names it with a reason; any of the 327 programs of the ctm-stack
+   suites that differs; any deviation of the GC reproducer (1500 iterations at `GC_FREE_SPACE_DIVISOR` 10000); and an abort of the
+   deep-recursion smoke probe (`mark-stack-probe.mjs`, depths 40 to 400; it passes with and without the ECL #860 backport, so it is not a
+   check of that backport, which `ecl-mark-stack.yml` covers). Only when it is green is the release re-pinned.
 5. Re-pin `runtime/release.json` in this repository to the new tag, record name and `recordSha256`
    (`sha256sum maxima-runtime-v4.json`). Until then `site.yml` and the milestone-three job stage the released
    `runtime-v3` against the new source pins and refuse it ("Owned runtime manifest does not identify the exact expected
@@ -62,7 +63,7 @@ All places below name `runtime-v3` today and change to `runtime-v4`:
   step names, the Pages measurement path `.../runtime-v3/`.
 * Texts and tests that say "runtime-v3" or "Maxima 5.49": `docs/*.qmd`, `native/README.md`, `CHANGELOG.md`, goldens.
 * Data derived from the stock Maxima of the runtime: `native/maxima-globals.json` and `native/compiler-data.json`
-  (their comments say stock Maxima 5.46 / runtime-v3). Regenerate both from the v4 runtime
+  (their comments say stock Maxima 5.46 / runtime-v3). Regenerate both from the v4 runtime, in the same pull request as the re-pin
   (`boundp`/`fboundp` symbols of `:maxima` after STACK start-up; this repository's study workflow prints the
   difference between the two runtimes' symbols so a reviewer can see what changed before regenerating).
   `maxima-globals.json` lists the names a question may not give an array or an ordering (`libraryNames`: functions, macros and arrays
@@ -166,6 +167,16 @@ check that STACK 4.15.0's library starts on the v4 runtime and that its restrict
 ## 4. Order
 
 0. before the release, `runtime-candidate-site.yml` on the candidate; 1. release runtime-v4 here; 2. **verify the release**
-(`runtime-release-verify.yml`, tag `runtime-v4`, must be green); 3. re-pin `runtime/release.json` here; 4. ctm-stack re-pin pull
-request (can run its own `native-questions` workflow against the new release before merging); 5. regenerate the Maxima data files
-(`regenerate-globals.mjs`); 6. optional: sidecar decoding in the consumer; 7. STACK bump.
+(`runtime-release-verify.yml`, tag `runtime-v4`, must be green); 3. re-pin `runtime/release.json` here, in a pull request whose
+description cites the run id of that green `runtime-release-verify.yml` run (a re-pin without it is not reviewed); 4. one ctm-stack
+pull request that carries both the re-pin and the regenerated Maxima data files (`regenerate-globals.mjs`; the data-files item of section 2 is
+part of this pull request, not a later one), and that can run its own `native-questions` workflow against the new
+release before merging; 5. optional: sidecar decoding in the consumer; 6. STACK bump.
+
+### If verification fails after the tag is published
+
+Do not re-pin anything: `runtime/release.json` and every consumer stay on `runtime-v3`. Withdraw the release, or mark it as a
+pre-release so that no consumer picks it up as the latest one. Fix the cause in this repository, and publish the fix as
+`runtime-v5` with a fresh run of `runtime-release.yml` and a fresh `runtime-release-verify.yml`. A published tag is never moved,
+deleted and re-created, and its assets are never replaced: the tag, its `SHA256SUMS` and the record that consumers pin must keep
+naming the same bytes. The version number is skipped rather than reused.

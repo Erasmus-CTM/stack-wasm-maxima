@@ -10,7 +10,8 @@ whose two cold builds and independent artifact review passed in
 Full compiler-experiment CI and independent review are pending. There is no
 measured optimization benefit and no selected replacement runtime.
 
-runtime-v4 applies no source overlay to any profile: the pinned ECL already links with
+runtime-v4 carries one declared source change in every profile, the backport of the upstream fix for ECL #860
+(`ECL-ROOT-OVERLAY.md`; it concerns the collector's mark stack, not the compiler passes). The pinned ECL already links with
 the pass list `flatten,spill-pointers,simplify-locals-notee-nostructure,vacuum,coalesce-locals,reorder-locals,strip-debug`
 (`pinnedEclGcPasses` in `compiler-profiles.json`), so the comparison profiles
 `baseline`, `ecl-oz` and `ecl-o2` flatten before they spill as well. The compiler evidence

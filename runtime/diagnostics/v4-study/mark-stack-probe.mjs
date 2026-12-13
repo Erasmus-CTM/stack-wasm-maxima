@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The deep-recursion reproducer of runtime/diagnostics/ecl-mark-stack, run in a Maxima session of a packaged runtime: a function
-// that recurses `depth` levels through MAP, each level leaving pointers on the shadow stack, and forces a full collection at the
-// bottom. A runtime that scans its roots lazily meets "Unexpected mark stack overflow" there, and the worker aborts. Each depth
-// is run in a session of its own, because an abort ends the session.
+// A deep-recursion smoke probe for a packaged runtime: a function that recurses `depth` levels through MAP, each level leaving
+// pointers on the shadow stack, and forces a full collection at the bottom. A worker that aborts there (the collector's mark
+// stack, or any other abort) fails it. Each depth is run in a session of its own, because an abort ends the session.
+// It is NOT a regression check for the ECL #860 backport: it passes on the v4 build with and without the backport (study runs),
+// because at these depths the runtime reaches its own stack limit before the collector's mark stack fills. The check that
+// fails without the backport is the native job of .github/workflows/ecl-mark-stack.yml.
 //   passed    the collection completed and the function returned the expected sum
 //   handled   Lisp signalled a stack-depth condition (the runtime's own limit) and the session lived: not a mark-stack abort
 //   aborted   the session died or the runtime reported the mark stack: the defect

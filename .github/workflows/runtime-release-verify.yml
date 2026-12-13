@@ -3,8 +3,8 @@
 #
 # runtime-release.yml rebuilds the runtime from source, so the released bytes are not the bytes of an earlier build run. This workflow
 # takes the published release assets (input `tag`) and, on the extracted bytes, checks the hashes and sidecars, replays the programs and
-# the numeric and module probes against the released runtime-v3, and runs the garbage-collection and mark-stack reproducers and
-# stacksecure. Every check fails the job; there is no report-only step here.
+# the numeric and module probes against the released runtime-v3, and runs the garbage-collection reproducer, a deep-recursion smoke probe (it
+# passes with and without the ECL 860 backport) and stacksecure. Every check fails the job; there is no report-only step here.
 # The same checks run on a candidate build artifact (inputs `run` and `name`) so the workflow itself can be tried before a release exists.
 # Order of a release: runtime-release.yml, then this workflow with the new tag, then the re-pin of runtime/release.json and of the consumers.
 name: Verify a runtime release before re-pinning
@@ -244,7 +244,7 @@ jobs:
           assert row['completed'] == row['iterations'] == 1500 and row['deviations'] == 0 and row['startFailures'] == 0 and not row['stoppedAfterDeviations'], row
           print('no deviation in 1500 iterations at divisor 10000')
           PY
-      - name: Deep recursion with a full collection at the bottom (the mark-stack abort of an ECL without threads)
+      - name: Deep recursion with a full collection at the bottom (smoke probe; not a check of the ECL 860 backport)
         run: |
           set -euo pipefail
           cd "$WORK"
