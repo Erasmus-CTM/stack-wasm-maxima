@@ -51,6 +51,25 @@ def compare(a, b):
     return rows
 
 
+def paired_times(a, b):
+    """(ms in a, ms in b) for each question that ran to the end in both."""
+    return [(row.get('ms'), b[1][key].get('ms')) for key, row in a[1].items() if key in b[1] and row.get('ms') and b[1][key].get('ms')]
+
+
+def timing_summary(both, label_a, label_b):
+    """Total and per-question ratios. The total is dominated by the few slowest questions and the two runtimes run on different
+    machines, so the median and quartiles of the per-question ratios and the total without the five slowest are reported too."""
+    left, right = sum(x for x, _ in both), sum(y for _, y in both)
+    ratios = sorted(y / x for x, y in both)
+    q = lambda p: ratios[min(len(ratios) - 1, int(p * len(ratios)))]
+    slowest = sorted(range(len(both)), key=lambda i: -max(both[i]))[:5]
+    rest = [pair for i, pair in enumerate(both) if i not in slowest]
+    rl, rr = sum(x for x, _ in rest), sum(y for _, y in rest)
+    return (f'measured questions {len(both)}: {label_a} {left} ms, {label_b} {right} ms ({right / left:.2f}x); per-question ratio '
+            f'{label_b}/{label_a} median {q(0.5):.2f}, quartiles {q(0.25):.2f} to {q(0.75):.2f}; without the five slowest questions '
+            f'{rl} ms and {rr} ms ({rr / rl:.2f}x)')
+
+
 if __name__ == '__main__':
     dir_a, label_a, dir_b, label_b = sys.argv[1:5]
     a, b = load(dir_a), load(dir_b)
@@ -66,7 +85,6 @@ if __name__ == '__main__':
         print(f'    {label_a}: {detail(key, *a)}')
         print(f'    {label_b}: {detail(key, *b)}')
     # Time per question where both ran to the end.
-    both = [(dyn_a_row.get('ms'), b[1][key].get('ms')) for key, dyn_a_row in a[1].items() if key in b[1] and dyn_a_row.get('ms') and b[1][key].get('ms')]
+    both = paired_times(a, b)
     if both:
-        left, right = sum(x for x, _ in both), sum(y for _, y in both)
-        print(f'measured questions {len(both)}: {label_a} {left} ms, {label_b} {right} ms ({right / left:.2f}x)')
+        print(timing_summary(both, label_a, label_b))

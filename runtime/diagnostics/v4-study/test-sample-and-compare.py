@@ -73,6 +73,13 @@ class SampleTests(unittest.TestCase):
             self.assertEqual(changed, [(('f', 'q'), 'pass', 'fail-run'), (('f', 'r'), 'no-build', 'pass')])
             self.assertEqual(comparer.detail(('f', 'q'), *b), 'boom')
 
+    def test_timing_summary_reports_ratios_that_one_slow_question_does_not_decide(self):
+        pairs = [(10, 11)] * 20 + [(1000, 3000)]
+        line = comparer.timing_summary(pairs, 'v3', 'v4')
+        self.assertIn('measured questions 21: v3 1200 ms, v4 3220 ms (2.68x)', line)
+        self.assertIn('median 1.10, quartiles 1.10 to 1.10', line)
+        self.assertIn('without the five slowest questions 160 ms and 176 ms (1.10x)', line)
+
 
 if __name__ == '__main__':
     unittest.main()
