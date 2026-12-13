@@ -46,7 +46,7 @@ class DrawStubs(unittest.TestCase):
                  ':lisp (format t "~%LOADPATHNAME|~S~%" (maxima::$load (pathname "/share/draw/draw.lisp")))\n',
                  ':lisp (format t "~%LOADREST|~S~%" (maxima::$load "draw" nil))\n',
                  # A name that is not the draw package reaches the original loader with every argument it was given: the call with a
-                 # second argument must fail differently from the call without one (a wrapper that drops the rest would not).
+                 # second argument must meet the loader's own arity check (a wrapper that drops the rest would load or fail on the file instead).
                  'print("LOADOTHER1|", errcatch(load("/ctm-no-such-file.mac")), "|", errormsg())$\n',
                  'print("LOADOTHER2|", errcatch(load("/ctm-no-such-file.mac", 1)), "|", errormsg())$\n']
         for name, call in CALLS.items():
@@ -72,9 +72,8 @@ class DrawStubs(unittest.TestCase):
             self.assertIn(f'LOADFORMS|{number} {shown}', output)
         self.assertIn('LOADPATHNAME|#P"/share/draw/draw.lisp"', output)
         self.assertIn('LOADREST|"draw"', output)
-        other = {number: re.search(rf'LOADOTHER{number}\|(.*)', output).group(1).replace('\n', ' ') for number in (1, 2)}
-        self.assertTrue(other[1] and other[2], other)
-        self.assertNotEqual(other[1], other[2], 'extra arguments must reach the original loader of a name that is not the draw package')
+        self.assertIn('expected exactly 1 arguments but got 2', output, 'extra arguments must reach the original loader of a name that is not the draw package')
+        self.assertIn('/ctm-no-such-file.mac not found', output, 'a missing file that is not the draw package fails as it does without the adapter')
         self.assertNotIn('failed to load', output)
         self.assertRegex(output, r'DRAW-AUTOLOADED\|(1[5-9]|[2-9][0-9])\|UNSTUBBED\|0\b')
 
