@@ -79,7 +79,7 @@ jobs:
           python scripts/milestone-three/test-reference.py
       - name: Prepare the exact runtime with a verified preload package
         run: |
-          python scripts/milestone-two/prepare-runtime.py --output .cache/loader-demo \
+          python scripts/milestone-two/prepare-runtime.py --output .cache/loader-demo --runtime-release \
             --stack-source .m2-sources/stack --ctm-checkers-source .m2-sources/ctm-checkers
           python scripts/milestone-three/stage-parser.py --stack-source .m2-sources/stack --output .cache/loader-demo/native
           python scripts/milestone-three/stage-feedback.py --stack-source .m2-sources/stack --output .cache/loader-demo/native
