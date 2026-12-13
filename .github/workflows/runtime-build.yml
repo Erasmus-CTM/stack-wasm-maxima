@@ -146,6 +146,8 @@ jobs:
           # The declared ECL patch against the original file of the pinned archive (the unit test above runs without the archive).
           mkdir -p ecl-original && tar -xf .cache/runtime-build/source-archives/ecl.tar -C ecl-original ecl/src/c/alloc_2.d
           CTM_ECL_ORIGINAL_ALLOC_2="$PWD/ecl-original/ecl/src/c/alloc_2.d" python runtime/build/test-source-overlay.py -v 2>&1 | tee ecl-patch-test.log
+          # The test skips when the original file is missing; a skip here would mean the replay on the real file did not run.
+          ! grep -Ei '(skipped|\.\.\. skip)' ecl-patch-test.log
           grep -q 'test_patch_is_the_two_upstream_commits_for_ecl_860_and_gives_the_upstream_file.* ... ok' ecl-patch-test.log
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

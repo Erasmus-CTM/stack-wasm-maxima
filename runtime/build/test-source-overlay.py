@@ -467,7 +467,7 @@ class ReviewedDescriptor(unittest.TestCase):
         # The original file: the pinned archive's, when a build checkout or CTM_ECL_ORIGINAL_ALLOC_2 provides it.
         original_path = Path(os.environ.get('CTM_ECL_ORIGINAL_ALLOC_2') or ROOT / '.cache/runtime-build/sources/ecl' / overlay.SOURCE)
         if not original_path.is_file():
-            return
+            self.skipTest('the pinned ECL archive file is not here (set CTM_ECL_ORIGINAL_ALLOC_2); runtime-build.yml runs it with the file and fails on a skip')
         # derive() is what the build runs: it replays the patch on the original and compares bytes and sha256 with the descriptor.
         derived = overlay.derive(ROOT, original_path.read_bytes())
         self.assertEqual(hashlib.sha1(b'blob %d\0' % len(derived) + derived).hexdigest(), '513f4b34c6a95b8cb319e7f722048779c764d955')
