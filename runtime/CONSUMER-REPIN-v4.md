@@ -54,6 +54,28 @@ All places below name `runtime-v3` today and change to `runtime-v4`:
 * The share directory inside the runtime is named after the Maxima version: `share/maxima/5.50.0_88_g81ab11aba/`
   (v3: `branch_5_49_base_90_g813903d33`). A consumer must take paths from the manifest, never a literal.
 
+### What the ctm-stack suites showed on the v4 candidate (study run 49046178763, candidate of 632cd71)
+
+Run against the first v4 build, the ctm-stack native suites on `main` failed for four reasons. The first is fixed in the
+runtime; the other three are changes in the consumer.
+
+1. **Runtime, fixed.** The first use of a library (for example `limits`) printed `;;; Loading #P"/maxima-limits.fas"` to the
+   process output, because ECL's default is a verbose load. A Node worker prints its JSON reply on the same stream, so the
+   reply began with that line and `json.loads` failed in every suite that starts a worker (php-parity, producer-integration,
+   families, python-integration, python-budget, render-card, render-python-card, card-browser, default-maxima-staging,
+   equiv-build-check). The startup adapter now sets `*load-verbose*` to nil (`runtime/build/no-plot.mac`,
+   test `runtime/build/test-no-plot-draw.py`). Re-run these suites on the accepted build.
+2. **Consumer, `learner-source`.** `RUNTIME_SHORT_NAMES` in `question-engine.js` lists the names of at most two characters that
+   the runtime defines. The v4 runtime no longer defines `cv` and `km`; the list becomes
+   `JF at cf dv ed ev gd go is lg ln mi op pi`. (Names that are not defined are harmless to a learner either way; the test
+   keeps the list equal to the runtime.)
+3. **Consumer, `result-channel`.** The test provokes a Lisp condition with `gramschmidt(matrix([1,0],[0,1]),"error")`. On
+   Maxima 5.50 that call no longer raises a condition (native replay: `ctm_classified_errcatch` returns `["ok",...]`). A call that
+   still does is `?car(1)` (native replay: `["internal"]`, "In function CAR, the value of the first argument is 1 which is not of
+   the expected type LIST"). Change the trigger in the test; the classification code is unchanged.
+4. **Sample question, see the study summary.** One of 300 sampled questions (HELM 36.2.3.2 task1, which calls `mean`) went from
+   pass to "Maxima could not evaluate the question program"; the other 299 kept their state.
+
 ### Using the compressed sidecars (bytes only)
 
 Each runtime file `F` is also published as `F.gz` (gzip -9) and `F.br` (brotli quality 11, window 24) inside
