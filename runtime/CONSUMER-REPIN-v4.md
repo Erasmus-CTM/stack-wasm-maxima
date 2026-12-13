@@ -66,17 +66,19 @@ and the fourth was a runtime defect, fixed here.
    worker's console output is piped into the parent's standard output, which ctm-stack uses for its protocol, so the first
    reply of every worker began with that line and `json.loads` failed (php-parity, producer-integration, families,
    python-integration, python-budget, render-card, render-python-card, card-browser, default-maxima-staging,
-   equiv-build-check). The edit: create the worker with `stdout: true, stderr: true` and call `child.stdout.resume()` and
-   `child.stderr.resume()` (`native/node-session.mjs`). `runtime/diagnostics/v4-study/consumer-patch.py` applies it and the
+   equiv-build-check). The edit: create the worker with `stdout: true, stderr: true` and call `child.stdout?.resume()` and
+   `child.stderr?.resume()` (`native/node-session.mjs`; the optional call keeps the test double of `measure-deadline.test.mjs`, which has no
+   output streams, working). `runtime/diagnostics/v4-study/consumer-patch.py` applies it and the
    edit in item 3 to a scratch checkout; the study workflow runs the suites with it.
 2. **Consumer, `learner-source`.** `RUNTIME_SHORT_NAMES` in `question-engine.js` lists the names of at most two characters that
    the runtime defines. The v4 runtime no longer defines `cv` and `km`; the list becomes
    `JF at cf dv ed ev gd go is lg ln mi op pi`. (Names that are not defined are harmless to a learner either way; the test
    keeps the list equal to the runtime.)
-3. **Consumer, `result-channel`.** The test provokes a Lisp condition with `gramschmidt(matrix([1,0],[0,1]),"error")`. On
+3. **Consumer, `result-channel` and `test_learner_faults.py`.** The test provokes a Lisp condition with `gramschmidt(matrix([1,0],[0,1]),"error")`. On
    Maxima 5.50 that call no longer raises a condition (native replay: `ctm_classified_errcatch` returns `["ok",...]`). A call that
    still does is `?car(1)` (native replay: `["internal"]`, "In function CAR, the value of the first argument is 1 which is not of
-   the expected type LIST"). Change the trigger in the test; the classification code is unchanged.
+   the expected type LIST"). Change the trigger in `tests/native/result-channel.test.mjs` and in `tests/native/test_learner_faults.py` (two tests of php-parity use
+   it); the classification code is unchanged.
 4. **Runtime, fixed.** One of 300 sampled questions (HELM 36.2.3.2 task1, which calls `mean`) went from pass to "Maxima could not
    evaluate the question program". `descriptive.mac` of Maxima 5.50 loads the draw package unless draw already has a version, and
    the port's `draw.lisp` begins by loading the plot module this runtime does not ship, so STACK's start-up load of the statistics

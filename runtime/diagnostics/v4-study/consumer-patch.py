@@ -6,7 +6,8 @@ usage: consumer-patch.py CTM_STACK_CHECKOUT
 
 1. The Node session keeps a worker's console output off the protocol stream. The v4 runtime writes one line
    (`;;; Loading #P"/maxima-limits.fas"`) to its process output while it starts, before any startup file can run.
-2. The result-channel test needs a call that still raises a Lisp condition on Maxima 5.50 (`?car(1)`); the old trigger no longer does.
+   (A test double that has no output streams is allowed for.)
+2. The result-channel test and the learner-fault test need a call that still raises a Lisp condition on Maxima 5.50 (`?car(1)`); the old trigger no longer does.
 Each edit must apply exactly once, so a consumer that changed is reviewed instead of skipped. Nothing is committed.
 """
 import sys
@@ -16,8 +17,9 @@ EDITS = [
     ('_extensions/ctm-stack/native/node-session.mjs',
      "execArgv: process.execArgv.filter(value => !value.startsWith('--input-type'))});",
      "execArgv: process.execArgv.filter(value => !value.startsWith('--input-type')), stdout: true, stderr: true});\n"
-     "    child.stdout.resume(); child.stderr.resume();", 1),
+     "    child.stdout?.resume(); child.stderr?.resume();", 1),
     ('tests/native/result-channel.test.mjs', 'gramschmidt(matrix([1,0],[0,1]),"error")', '?car(1)', None),
+    ('tests/native/test_learner_faults.py', 'gramschmidt(matrix([1,0],[0,1]),"error")', '?car(1)', None),
 ]
 
 
