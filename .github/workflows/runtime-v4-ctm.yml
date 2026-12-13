@@ -7,6 +7,8 @@ name: Runtime v4 ctm-stack study
 on:
   # A push that changes ctm-request.json runs the study of the runtime it names; a dispatch passes the same fields.
   push:
+    # Only a study branch starts a study from its request file: the committed file must not start a run when it reaches main.
+    branches: ['study/**']
     paths:
       - runtime/diagnostics/v4-study/ctm-request.json
   workflow_dispatch:

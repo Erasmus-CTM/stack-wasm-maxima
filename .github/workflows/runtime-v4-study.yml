@@ -8,6 +8,8 @@ on:
   # A push that changes request.json starts the study of the runtimes it names (so a branch can run it before it is on main);
   # a manual dispatch passes the same three fields.
   push:
+    # Only a study branch starts a study from its request file: the committed file must not start a run when it reaches main.
+    branches: ['study/**']
     paths:
       - runtime/diagnostics/v4-study/request.json
   workflow_dispatch:
@@ -269,6 +271,30 @@ jobs:
           done
           { echo "### Maxima \$-symbols, v3 against $LABEL"; echo '```'
             node "$GITHUB_WORKSPACE/$STUDY/symbols-summary.mjs" compare "$GITHUB_WORKSPACE/out/symbols-v3.json" v3 "$GITHUB_WORKSPACE/out/symbols-$LABEL.json" "$LABEL"
+            echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: maxima-globals.json of ctm-stack regenerated from the two symbol dumps (the names it would add and remove)
+        if: ${{ always() && matrix.entry.run != 0 }}
+        run: |
+          set -euo pipefail
+          node "$STUDY/regenerate-globals.mjs" ctm-stack/_extensions/ctm-stack/native/maxima-globals.json out/symbols-v3.json "out/symbols-$LABEL.json" out/maxima-globals.json | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo '```diff'; diff -u ctm-stack/_extensions/ctm-stack/native/maxima-globals.json out/maxima-globals.json | head -120 || true; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Numeric, module and answer-test probes, byte for byte against runtime-v3
+        if: ${{ always() && matrix.entry.run != 0 }}
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-numeric.json" > "$GITHUB_WORKSPACE/out/numeric-$LABEL.txt"
+          RT="$GITHUB_WORKSPACE/v3" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-numeric.json" > "$GITHUB_WORKSPACE/out/numeric-v3.txt"
+          { echo "### Numeric and module probes, v3 against $LABEL"; echo '```'
+            node "$GITHUB_WORKSPACE/$STUDY/compare-probes.mjs" "$GITHUB_WORKSPACE/out/numeric-v3.txt" v3 "$GITHUB_WORKSPACE/out/numeric-$LABEL.txt" "$LABEL" "$GITHUB_WORKSPACE/$STUDY/probes-numeric-accepted.json" || true
+            echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Deep recursion with a full collection at the bottom (the mark-stack abort of an ECL without threads)
+        if: ${{ always() && matrix.entry.run != 0 }}
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          { echo "### Mark-stack probe on $LABEL"; echo '```'
+            RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node mark-stack-probe.mjs 40,80,120,160,200,260,320,400 || true
             echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: GC reproducer under frequent collections
         if: always()
