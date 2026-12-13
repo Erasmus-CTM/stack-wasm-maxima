@@ -80,8 +80,8 @@ and the third was a runtime defect, fixed here. (The `learner-source` suite, who
    evaluate the question program". `descriptive.mac` of Maxima 5.50 loads the draw package unless draw already has a version, and
    the port's `draw.lisp` begins by loading the plot module this runtime does not ship, so STACK's start-up load of the statistics
    package failed and `mean`, `std`, `median`, `lbfgs` and the inference functions stayed undefined (the symbol comparison of the
-   study lists them). The startup adapter now gives draw the version that `draw.lisp` itself sets; draw and plot functions stay
-   stubs (`runtime/build/test-no-plot-draw.py`).
+   study lists them). The startup adapter now makes `load("draw")` return without reading the package (a version put on draw does not last: the
+   library's reset, `kill(allbut [functions])`, removes it); draw and plot functions stay stubs (`runtime/build/test-no-plot-draw.py`).
 
 ### Using the compressed sidecars (bytes only)
 

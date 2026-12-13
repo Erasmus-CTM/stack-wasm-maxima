@@ -32,8 +32,11 @@ class DrawStubs(unittest.TestCase):
         # The Wasm build reads draw.lisp with the emscripten feature, which makes it load the (absent) plot module first.
         lines = [startup, ':lisp (pushnew :emscripten *features*)\n',
                  # descriptive.mac loads the draw package unless draw already has a version; that file starts by loading the absent
-                 # plot module, which would leave mean, std, median and the rest of the package undefined.
-                 'load("descriptive")$\n', 'print("DESCRIPTIVE|", string(errcatch(mean([1,2,3,4]))))$\n']
+                 # plot module, which would leave mean, std, median and the rest of the package undefined. A version put on draw by
+                 # the startup file does not last: the library's reset (kill(allbut [functions])) removes it, as it removes every
+                 # property a user sets, so the reset runs first here.
+                 'kill(allbut [functions])$\n', 'load("descriptive")$\n',
+                 'print("LOADDRAW|", string(errcatch(load("draw"))))$\n', 'print("DESCRIPTIVE|", string(errcatch(mean([1,2,3,4]))))$\n']
         for name, call in CALLS.items():
             lines.append(f'print("CALL|{name}|", errcatch({call}), "|", errormsg())$\n')
         # Every symbol the port autoloads from "draw" must be a stub, not only the entry points above.
@@ -51,6 +54,8 @@ class DrawStubs(unittest.TestCase):
             self.assertIn(MESSAGE, line + output, name)
             self.assertNotIn('failed to load', output, name)
         self.assertRegex(output, r'DESCRIPTIVE\| \[5/2\]')
+        # load("draw") returns without reading the package, so no later call can reach its (absent) plot module.
+        self.assertRegex(output, r'LOADDRAW\| \["draw"\]')
         self.assertNotIn('failed to load', output)
         self.assertRegex(output, r'DRAW-AUTOLOADED\|(1[5-9]|[2-9][0-9])\|UNSTUBBED\|0\b')
 
