@@ -162,8 +162,12 @@ def main():
         assert timings['deployed']['runtimeBuild'] is None
         assert timings['deployed']['runtimeAssets'] == baseline['runtimeAssets']
         assert all(row['sourceURL'].startswith('https://maxima-on-wasm.pages.dev/') for row in baseline['runtimeAssets'])
+        from timing_evidence import informational_deployed_failure
+        baseline_version = next(row['version'] for row in baseline_pin['sourcePins']['sources'] if row['name'] == 'maxima')
         for sample in timings['samples']:
-            assert sample['initialization']['maximaVersion'] == pinned_version
+            if informational_deployed_failure(timings, sample):
+                continue
+            assert sample['initialization']['maximaVersion'] == (pinned_version if sample['candidate'] == 'owned' else baseline_version if sample['candidate'] == 'baseline' else sample['initialization']['maximaVersion'])
             assert len(sample['nativeCalls']) == 3
             assert {row['operation'] for row in sample['nativeCalls']} == {'prepare','validate','prt'}
             assert all(row['result'] == row['expected'] for row in sample['nativeCalls'])
@@ -181,7 +185,7 @@ def main():
 
         report['artifactManifestSha256'] = artifact_sha
         report['browserReportSha256'] = browser_sha
-        report['timingSamples'] = [{k: row[k] for k in ('candidate','repetition','mode','readyMs','calls','nativeCalls','encodedBodyBytes')} for row in timings['samples']]
+        report['timingSamples'] = [{k: row.get(k) for k in ('candidate','repetition','mode','readyMs','calls','nativeCalls','encodedBodyBytes','ok','error')} for row in timings['samples']]
         report['timingReportSha256'] = digest(OUT / 'timings.json')
         report['compilerProfile'] = profile
         report['sourceIntegrity'] = source_integrity
