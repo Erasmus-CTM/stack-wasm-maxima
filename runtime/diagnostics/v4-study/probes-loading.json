@@ -1,0 +1,6 @@
+[
+  "string(?*load-verbose*)",
+  "string(limit(sin(x)/x,x,0))",
+  "string(?*load-verbose*)",
+  "block([r],r:errcatch(mean([1,2,3,4])),string([r,error]))"
+]

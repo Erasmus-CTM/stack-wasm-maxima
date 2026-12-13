@@ -32,7 +32,10 @@ class DrawStubs(unittest.TestCase):
         # The Wasm build reads draw.lisp with the emscripten feature, which makes it load the (absent) plot module first.
         # ECL's own default is a verbose load, which prints a line to the process output for every file a program loads.
         lines = [':lisp (setf *load-verbose* t)\n', startup, ':lisp (pushnew :emscripten *features*)\n',
-                 'load("opsubst")$\n', ':lisp (format t "~%LOAD-VERBOSE|~S~%" *load-verbose*)\n']
+                 'load("opsubst")$\n', ':lisp (format t "~%LOAD-VERBOSE|~S~%" *load-verbose*)\n',
+                 # descriptive.mac loads the draw package unless draw already has a version; that file starts by loading the absent
+                 # plot module, which would leave mean, std, median and the rest of the package undefined.
+                 'load("descriptive")$\n', 'print("DESCRIPTIVE|", string(errcatch(mean([1,2,3,4]))))$\n']
         for name, call in CALLS.items():
             lines.append(f'print("CALL|{name}|", errcatch({call}), "|", errormsg())$\n')
         # Every symbol the port autoloads from "draw" must be a stub, not only the entry points above.
@@ -50,6 +53,8 @@ class DrawStubs(unittest.TestCase):
             self.assertIn(MESSAGE, line + output, name)
             self.assertNotIn('failed to load', output, name)
         self.assertIn('LOAD-VERBOSE|NIL', output)
+        self.assertRegex(output, r'DESCRIPTIVE\| \[5/2\]')
+        self.assertNotIn('failed to load', output)
         loaded = output.split('load("opsubst")', 1)[1].split('LOAD-VERBOSE|', 1)[0]
         self.assertNotIn(';;; Loading', loaded)
         self.assertRegex(output, r'DRAW-AUTOLOADED\|(1[5-9]|[2-9][0-9])\|UNSTUBBED\|0\b')

@@ -228,6 +228,23 @@ jobs:
           for tree in stack-pin; do
             { echo "### Plot probes on $LABEL with the repository's current startup adapter and $tree"; echo '```'; RT="$GITHUB_WORKSPACE/rt-new" STK="$GITHUB_WORKSPACE/$tree" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-plots.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           done
+      - name: Where the loading line comes from (the runtime's own files, markers around the repository's startup adapter)
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib
+          rt = pathlib.Path(os.environ['RT'])
+          out = pathlib.Path('rt-marked'); out.mkdir()
+          (out / 'runtime').symlink_to(rt / 'runtime')
+          manifest = json.loads((rt / 'manifest.json').read_text())
+          adapter = pathlib.Path('runtime/build/no-plot.mac').read_text().strip() + '\n'
+          manifest['startupAdapter']['content'] = (':lisp (format t "~%MARK-BEFORE-ADAPTER verbose=~S~%" *load-verbose*)\n' + adapter
+              + ':lisp (format t "~%MARK-AFTER-ADAPTER verbose=~S~%" *load-verbose*)\n')
+          (out / 'manifest.json').write_text(json.dumps(manifest))
+          PY
+          cd "$WORK"
+          { echo "### Loading line on $LABEL"; echo '```'; RT="$GITHUB_WORKSPACE/rt-marked" STK="$GITHUB_WORKSPACE/stack-pin" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-loading.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Statistics functions of the one sample question that stopped running on the v4 candidate
         if: always()
         run: |
