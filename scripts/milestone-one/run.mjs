@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { loadOwnedRuntime } from '../../runtime/build/runtime-source.mjs';
 import { requireCompiledEntryReads } from './result.mjs';
+import { checkPinned, informationalDrift } from './pinned-drift.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const out = join(root, 'test-results/milestone-one');
@@ -35,6 +36,8 @@ const declaredPaths = new Set();
 const requestedPaths = new Set();
 const hash = data => createHash('sha256').update(data).digest('hex');
 const errors = [];
+const drift = [];
+const informational = informationalDrift();
 async function resource(pathname) {
   const known = expected.get(pathname);
   if (owned && !known) throw new Error("Owned runtime file lacks a manifest hash: " + pathname);
@@ -53,10 +56,11 @@ async function resource(pathname) {
     await writeFile(path, data);
   }
   const digest = hash(data);
-  if (known && known.sha256 !== digest) throw new Error('Pinned runtime hash mismatch: ' + pathname);
+  const pin = checkPinned({ pathname, known, digest, bytes: data.length, owned: Boolean(owned), informational, drift });
   served.set(pathname, { path: pathname, url: owned ? null : new URL(pathname, lock.deployment.maximaBaseURL).href,
     ...(owned ? {runtimeBuild:owned.provenance.kind} : {}),
-    fileBytes: data.length, sha256: digest, pinVerified: Boolean(known) });
+    fileBytes: data.length, sha256: digest, pinVerified: pin.pinVerified,
+    ...(pin.drift ? { pinnedSha256: pin.drift.pinnedSha256 } : {}) });
   return data;
 }
 await Promise.all([...expected.keys()].map(resource));
@@ -139,6 +143,7 @@ try {
     result.servedAssets = [...served.values()].filter(asset => requestedPaths.has(asset.path));
     result.prefetchedAssets = [...served.values()].filter(asset => !requestedPaths.has(asset.path));
     result.serverErrors = [...errors];
+    result.deployedDrift = [...drift];
     await writeFile(join(out, 'browser-' + version.stackRevision.slice(0, 7) + '.json'), JSON.stringify(result, null, 2) + '\n');
     await writeFile(join(out, 'console-' + version.stackRevision.slice(0, 7) + '.log'), consoleLines.join('\n') + '\n');
     await page.screenshot({ path: join(out, 'browser-' + version.stackRevision.slice(0, 7) + '.png'), fullPage: false }).catch(() => {});

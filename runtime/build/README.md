@@ -72,6 +72,16 @@ spill-pointers are unchanged; compiler optimization follows in a separate PR.
 
 ## Measurements and comparator isolation
 
+The "deployed" runtime is the third-party site `maxima-on-wasm.pages.dev`, which
+can be redeployed at any time; its files were hashed once, on 21 October 2026.
+A build never depends on it: `validate-probes.sh` and the timing-comparator
+staging run with `CTM_DEPLOYED_DRIFT=informational`. A file that no longer
+matches the record is served as found, listed in `deployed-status.json` and
+`deployed-drift.json` with both hashes, and reported as a warning. The probe
+comparison with the deployed site is likewise recorded, not required. The owned
+candidates keep every check; a changed owned file is still fatal. Without the
+setting, a mismatch is still an error.
+
 The old fully validated owned build is frozen by exact manifest/artifact hashes
 and original pins in `baseline.json`. Every manifested byte and its acceptance
 record are checked. Only the explicit comparator staging option admits that

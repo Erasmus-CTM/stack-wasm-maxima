@@ -34,6 +34,8 @@ try {
    browser=await chromium.launch({headless:true});report.browser=browser.version();
    const page=await browser.newPage();
    for(const mode of ['cold','warm-profile-reload']){
+   const informational=candidate==='deployed'&&process.env.CTM_DEPLOYED_DRIFT==='informational';
+   if(informational&&report.deployedFailure){report.samples.push({candidate,repetition,mode,ok:false,skipped:true,error:'Skipped: an earlier deployed sample already failed'});continue;}
    const requestStart=app.requests.length;
    if(mode==='cold')await page.goto(app.baseURL+'owned-build-timing.html');else await page.reload();
    const result=await page.evaluate(({programs,trimPlot})=>new Promise(resolveResult=>{
@@ -44,19 +46,24 @@ try {
    }),{programs,trimPlot:candidate==='owned'});
    report.samples.push({candidate,repetition,mode,...result,requests:app.requests.slice(requestStart),encodedBodyBytes:app.requests.slice(requestStart).reduce((n,r)=>n+r.encodedBodyBytes,0)});
    await writeFile(join(output,'timings.json'),JSON.stringify(report,null,2)+'\n');
-   assert.equal(result.ok,true,result.error);assert.equal(result.calls.length,10);
-   assert.ok(result.calls.every(row=>row.value===42&&Number.isFinite(row.elapsedMs)&&row.elapsedMs>=0));
-   assert.equal(result.nativeCalls.length,3);
-   assert.equal(result.smoke.retained,1000);assert.equal(result.smoke.gcCalls.length,100);assert.ok(result.smoke.gcCalls.every(value=>value===true));
-   assert.match(result.smoke.caughtError,/CTM deliberate caught CAS error/);assert.equal(result.smoke.afterError,42);
-   for(const row of result.smoke.plotting){assert.match(row.diagnostic,/CTM plotting unavailable; use JSXGraph/);assert.equal(row.afterError,42);}
-   for(const row of result.nativeCalls){assert.deepEqual(row.result,row.expected);assert.ok(Number.isFinite(row.elapsedMs)&&row.elapsedMs>=0);}
-   assert.ok(Number.isFinite(result.readyMs)&&result.readyMs>0);
-   assert.equal(app.requests.some(row=>row.status>=400),false);
-   if(candidate==='owned')assert.ok(!app.requests.some(row=>/maxima-plot\.fas|libgnuplot\.so/.test(row.pathname)));
+   const checks=()=>{
+     assert.equal(result.ok,true,result.error);assert.equal(result.calls.length,10);
+     assert.ok(result.calls.every(row=>row.value===42&&Number.isFinite(row.elapsedMs)&&row.elapsedMs>=0));
+     assert.equal(result.nativeCalls.length,3);
+     assert.equal(result.smoke.retained,1000);assert.equal(result.smoke.gcCalls.length,100);assert.ok(result.smoke.gcCalls.every(value=>value===true));
+     assert.match(result.smoke.caughtError,/CTM deliberate caught CAS error/);assert.equal(result.smoke.afterError,42);
+     for(const row of result.smoke.plotting){assert.match(row.diagnostic,/CTM plotting unavailable; use JSXGraph/);assert.equal(row.afterError,42);}
+     for(const row of result.nativeCalls){assert.deepEqual(row.result,row.expected);assert.ok(Number.isFinite(row.elapsedMs)&&row.elapsedMs>=0);}
+     assert.ok(Number.isFinite(result.readyMs)&&result.readyMs>0);
+     assert.equal(app.requests.some(row=>row.status>=400),false);
+     if(candidate==='owned')assert.ok(!app.requests.some(row=>/maxima-plot\.fas|libgnuplot\.so/.test(row.pathname)));
+   };
+   if(informational){try{if(result.ok!==true)throw new Error(String(result.error));checks();}catch(error){report.samples[report.samples.length-1]={candidate,repetition,mode,ok:false,error:String(error&&error.message||error),requests:app.requests.slice(requestStart)};report.deployedFailure=String(error&&error.message||error);console.warn('::warning::The third-party deployed runtime did not pass the timing workload ('+report.deployedFailure+'); informational only.');continue;}}
+   else checks();
    }
   }finally{if(browser)await browser.close();await app.close();}
  }
+ report.deployedInformational=process.env.CTM_DEPLOYED_DRIFT==='informational';
  report.passed=true;
 }catch(error){report.failure=String(error);console.error(error);}
 finally{await writeFile(join(output,'timings.json'),JSON.stringify(report,null,2)+'\n');}

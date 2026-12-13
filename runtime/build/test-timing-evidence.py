@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from timing_evidence import captured_workload,digest,verify_workload_files
+from timing_evidence import captured_workload,digest,informational_deployed_failure,validate_workload,verify_workload_files
 
 
 class WorkloadEvidence(unittest.TestCase):
@@ -47,6 +47,32 @@ class WorkloadEvidence(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):verify_workload_files(timing_path,browser_path,accepted,'a'*64)
             accepted=save();del accepted['timingReportSha256']
             with self.assertRaises(KeyError):verify_workload_files(timing_path,browser_path,accepted,'a'*64)
+
+    def test_third_party_deployed_failure_is_informational_only_when_recorded_as_such(self):
+        browser={'passed':True,'manifest':{'questions':[{'id':'native-rational','question':{'name':'Pinned rational'}}]},
+                 'programs':[{'operation':op,'question':'Pinned rational','expression':'captured_'+op+'(real_question)','result':[op,42]} for op in ['prepare','validate','prt']]}
+        browser['programs'] += [{'operation':'other'} for _ in range(313)]
+        programs=captured_workload(browser)
+        def sample(candidate,n,mode):
+            return {'candidate':candidate,'repetition':n,'mode':mode,'ok':True,'nativeCalls':[{**row,'result':row['expected'],'elapsedMs':1} for row in programs]}
+        def report(**extra):
+            samples=[sample(c,n,m) for c in ['baseline','deployed','owned'] for n in [1,2] for m in ['cold','warm-profile-reload']]
+            return {'passed':True,'nativePrograms':programs,'samples':samples,**extra}
+        def fail(timing,candidate):
+            for index,row in enumerate(timing['samples']):
+                if row['candidate']==candidate:timing['samples'][index]={'candidate':candidate,'repetition':row['repetition'],'mode':row['mode'],'ok':False,'error':'Maxima/STACK initialization exceeded 240 s'}
+            return timing
+        validate_workload(fail(report(deployedInformational=True),'deployed'),browser)
+        for strict in (fail(report(),'deployed'),fail(report(deployedInformational=False),'deployed'),
+                       fail(report(deployedInformational=True),'owned'),fail(report(deployedInformational=True),'baseline')):
+            with self.assertRaises(AssertionError):validate_workload(strict,browser)
+        empty=fail(report(deployedInformational=True),'deployed');empty['samples'][4]['error']=''
+        with self.assertRaises(AssertionError):validate_workload(empty,browser)
+        self.assertFalse(informational_deployed_failure({'deployedInformational':True},{'candidate':'deployed','ok':True}))
+        # A deployed sample that ran is still checked like every other one, even when failures are informational.
+        wrong=report(deployedInformational=True)
+        wrong['samples'][4]['nativeCalls'][0]['result']='different'
+        with self.assertRaises(AssertionError):validate_workload(wrong,browser)
 
 
 if __name__=='__main__':unittest.main()
