@@ -88,6 +88,9 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: 1.8.27
+      - name: Make this repository's commit readable in the ctm-stack checkout
+        # ctm-dependencies reads the trailers of github.sha with git log in the checkout it runs in.
+        run: git fetch --quiet --no-tags ./swm "$GITHUB_SHA"
       - uses: ./.github/actions/ctm-dependencies
       - name: Read the owned STACK revision
         id: stack-pin
