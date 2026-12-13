@@ -53,6 +53,24 @@ export async function openNode(root, {onOutput, gcFreeSpaceDivisor} = {}) {
   // A worker is the lifetime/deadline boundary. A vm context is not a sandbox
   // for trusted author code and adds costly crossings at Emscripten imports.
   const context = globalThis;
+  // Study only: STUDY_TRACE_OPENS=<file> appends the path of every file the runtime reads for the first time (one path per line).
+  // The runtime's file system is the Emscripten one: the browser fetches a lazily mounted file when it is first read, not when it is opened.
+  if (process.env.STUDY_TRACE_OPENS) {
+    const seen = new Set();
+    let held;
+    Object.defineProperty(globalThis, 'FS', {configurable: true, get: () => held, set(value) {
+      held = value;
+      if (value && typeof value.read === 'function' && !value.read.traced) {
+        const original = value.read;
+        value.read = function (stream, ...rest) {
+          const name = stream && stream.path;
+          if (typeof name === 'string' && !seen.has(name)) { seen.add(name); fs.appendFile(process.env.STUDY_TRACE_OPENS, name + '\n').catch(() => {}); }
+          return original.call(this, stream, ...rest);
+        };
+        value.read.traced = true;
+      }
+    }});
+  }
   Object.assign(context, {
     // The upstream loader's Node branch needs only readFileSync. Every read is
     // served from the verified inventory, including dynamic module reads.
