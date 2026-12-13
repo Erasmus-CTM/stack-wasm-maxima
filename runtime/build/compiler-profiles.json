@@ -50,5 +50,5 @@
       "controlOnly": true
     }
   },
-  "experimentalNote": "gc-control-plain-spill is a negative control for the GC reproducer matrix and is never a release candidate: the production flags with plain --spill-pointers (no flatten), the setting that lost pointers held on the Wasm value stack. Release admission accepts only the profiles listed under profiles."
+  "experimentalNote": "gc-control-plain-spill is a negative control for the GC reproducer matrix and is never a release candidate: the production flags with plain --spill-pointers (no flatten). Under the GC reproducer at GC_FREE_SPACE_DIVISOR 10000 sessions of this build do not start (12 of 12 attempts, with and without the ECL #860 root-scanner backport), while the same build with flatten starts and shows no deviation; why the plain build fails to start was not characterised. Release admission accepts only the profiles listed under profiles."
 }
