@@ -211,6 +211,23 @@ jobs:
           for tree in stack-pin stack-4.15.0; do
             { echo "### Plot probes on $LABEL with $tree"; echo '```'; RT="$RT" STK="$GITHUB_WORKSPACE/$tree" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-plots.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           done
+      - name: Plotting entry points with this commit's startup adapter (the runtime's own files, the repository's no-plot.mac)
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib
+          rt = pathlib.Path(os.environ['RT'])
+          out = pathlib.Path('rt-new'); out.mkdir()
+          (out / 'runtime').symlink_to(rt / 'runtime')
+          manifest = json.loads((rt / 'manifest.json').read_text())
+          manifest['startupAdapter']['content'] = pathlib.Path('runtime/build/no-plot.mac').read_text().strip() + '\n'
+          (out / 'manifest.json').write_text(json.dumps(manifest))
+          PY
+          cd "$WORK"
+          for tree in stack-pin; do
+            { echo "### Plot probes on $LABEL with the repository's current startup adapter and $tree"; echo '```'; RT="$GITHUB_WORKSPACE/rt-new" STK="$GITHUB_WORKSPACE/$tree" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-plots.json"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - name: Maxima symbols after STACK startup, this runtime against runtime-v3
         if: always()
         run: |
