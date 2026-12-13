@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - runtime/diagnostics/ecl-mark-stack/**
+      - runtime/build/patches/**
       - .github/workflows/ecl-mark-stack.yml
 permissions:
   contents: read
@@ -20,7 +21,12 @@ jobs:
       matrix:
         bits: [64, 32]
         variant: [original, threads, eager]
+        source: [upstream]
         include:
+          # The ECL commit that runtime-v4 pins (the Emscripten port's branch), natively, with and without
+          # the overlay that runtime-v4 builds with (runtime/build/patches/ecl-root-scanner.patch).
+          - {source: v4-pin, bits: 64, variant: original, configure: --disable-threads, expect: abort}
+          - {source: v4-pin, bits: 64, variant: eager, configure: --disable-threads, expect: none}
           - variant: original
             configure: --disable-threads
             expect: abort
@@ -31,9 +37,10 @@ jobs:
             configure: --disable-threads
             expect: none
     env:
-      ECL_REPOSITORY: https://gitlab.com/embeddable-common-lisp/ecl.git
-      # Upstream develop when the reproducer was written.
-      ECL_COMMIT: ff5c6abbe73e3b3e95608e32721ce0be232c1987
+      ECL_REPOSITORY: ${{ matrix.source == 'v4-pin' && 'https://gitlab.com/mgerbershagen/ecl.git' || 'https://gitlab.com/embeddable-common-lisp/ecl.git' }}
+      # Upstream develop when the reproducer was written, or the commit runtime-v4 pins.
+      ECL_COMMIT: ${{ matrix.source == 'v4-pin' && 'b32625bd4044b14eb73ddd32b01dd05359163f25' || 'ff5c6abbe73e3b3e95608e32721ce0be232c1987' }}
+      EAGER_PATCH: ${{ matrix.source == 'v4-pin' && 'runtime/build/patches/ecl-root-scanner.patch' || 'runtime/diagnostics/ecl-mark-stack/upstream-bundle/eager-root-scanning.patch' }}
       OUT: test-results/ecl-mark-stack
     steps:
       - uses: actions/checkout@v7
@@ -52,7 +59,7 @@ jobs:
           test "$(git -C ecl rev-parse HEAD)" = "$ECL_COMMIT"
       - name: Apply eager root scanning
         if: matrix.variant == 'eager'
-        run: git -C ecl apply "$GITHUB_WORKSPACE/$BUNDLE/eager-root-scanning.patch"
+        run: git -C ecl apply --whitespace=error-all "$GITHUB_WORKSPACE/$EAGER_PATCH"
       - name: Build ECL
         run: |
           flags=
@@ -79,29 +86,32 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: ecl-mark-stack-${{ matrix.variant }}-${{ matrix.bits }}-${{ github.run_id }}
+          name: ecl-mark-stack-${{ matrix.source }}-${{ matrix.variant }}-${{ matrix.bits }}-${{ github.run_id }}
           path: test-results/ecl-mark-stack/
           if-no-files-found: error
   wasm:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        variant: [original, eager]
-        emsdk: ['4.0.10', '6.0.11']
         include:
-          # Deepest N below ECL's 32 MB C stack limit for each toolchain;
-          # 6.0.11 uses more stack per frame.
-          - emsdk: '4.0.10'
-            last: 440
-          - emsdk: '6.0.11'
-            last: 390
+          # fork v3: the ECL commit of runtime-v3, built on a 32-bit host as that runtime was. Deepest N below
+          # ECL's 32 MB C stack limit for each toolchain; 6.0.11 uses more stack per frame.
+          - {fork: v3, variant: original, emsdk: '4.0.10', first: 200, last: 440}
+          - {fork: v3, variant: eager, emsdk: '4.0.10', first: 200, last: 440}
+          - {fork: v3, variant: original, emsdk: '6.0.11', first: 200, last: 390}
+          - {fork: v3, variant: eager, emsdk: '6.0.11', first: 200, last: 390}
+          # fork v4: the ECL commit that runtime-v4 pins, which links with flatten,spill-pointers itself, on the
+          # generic 64-bit host that the port's Makefile builds. "eager" applies the overlay of the runtime build.
+          - {fork: v4, variant: original, emsdk: '4.0.10', first: 100, last: 440}
+          - {fork: v4, variant: eager, emsdk: '4.0.10', first: 100, last: 440}
     env:
       # The Emscripten fork pinned by the Maxima runtime build; 4.0.10 is
       # the emsdk it pins, 6.0.11 the newer one Marius tested.
       FORK_REPOSITORY: https://gitlab.com/mgerbershagen/ecl.git
-      FORK_COMMIT: e4bdb2e5b1e444e1773032a53650773848f4d6cd
+      FORK_COMMIT: ${{ matrix.fork == 'v4' && 'b32625bd4044b14eb73ddd32b01dd05359163f25' || 'e4bdb2e5b1e444e1773032a53650773848f4d6cd' }}
+      EAGER_PATCH: ${{ matrix.fork == 'v4' && 'runtime/build/patches/ecl-root-scanner.patch' || 'runtime/diagnostics/ecl-mark-stack/upstream-bundle/eager-root-scanning-fork.patch' }}
       EMSDK_VERSION: ${{ matrix.emsdk }}
       OUT: test-results/ecl-mark-stack-wasm
     steps:
@@ -113,7 +123,9 @@ jobs:
         run: |
           mkdir -p "$OUT"
           (cd "$BUNDLE" && sha256sum *) | tee "$OUT/bundle-sha256.txt"
+          sha256sum "$EAGER_PATCH" | tee -a "$OUT/bundle-sha256.txt"
       - name: Install 32-bit toolchain
+        if: matrix.fork == 'v3'
         run: sudo apt-get update && sudo apt-get install -y gcc-multilib
       - name: Fetch ECL fork and emsdk
         run: |
@@ -124,13 +136,18 @@ jobs:
           git clone -q --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
           "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION" > "$OUT/emsdk.log" 2>&1
           "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION" >> "$OUT/emsdk.log" 2>&1
-      - name: Build 32-bit host ECL
+      - name: Build the host ECL
         run: |
-          # Same configuration as the host target in Maxima's wasm/Makefile.
           cp -r ecl "$RUNNER_TEMP/ecl-host-src"
           cd "$RUNNER_TEMP/ecl-host-src"
-          ./configure ABI=32 CFLAGS="-g -m32 -O2 -DECL_C_COMPATIBLE_VARIADIC_DISPATCH" LDFLAGS="-g -m32 -O2" \
-            --prefix="$RUNNER_TEMP/ecl-host" --disable-threads > "$GITHUB_WORKSPACE/$OUT/host-configure.log" 2>&1
+          if [ "${{ matrix.fork }}" = v3 ]; then
+            # Same configuration as the host target in runtime-v3's Maxima wasm/Makefile.
+            ./configure ABI=32 CFLAGS="-g -m32 -O2 -DECL_C_COMPATIBLE_VARIADIC_DISPATCH" LDFLAGS="-g -m32 -O2" \
+              --prefix="$RUNNER_TEMP/ecl-host" --disable-threads > "$GITHUB_WORKSPACE/$OUT/host-configure.log" 2>&1
+          else
+            # Same as the host target of the pinned port's Makefile: a plain native ./configure.
+            ./configure --prefix="$RUNNER_TEMP/ecl-host" > "$GITHUB_WORKSPACE/$OUT/host-configure.log" 2>&1
+          fi
           make -j4 > "$GITHUB_WORKSPACE/$OUT/host-make.log" 2>&1
           make install > "$GITHUB_WORKSPACE/$OUT/host-install.log" 2>&1
           file "$RUNNER_TEMP/ecl-host/bin/ecl"
@@ -138,7 +155,7 @@ jobs:
         run: |
           git -C ecl apply "$GITHUB_WORKSPACE/$BUNDLE/root-occupancy.patch"
           if [ "${{ matrix.variant }}" = eager ]; then
-            git -C ecl apply "$GITHUB_WORKSPACE/$BUNDLE/eager-root-scanning-fork.patch"
+            git -C ecl apply --whitespace=error-all "$GITHUB_WORKSPACE/$EAGER_PATCH"
           fi
           git -C ecl diff --stat
       - name: Build ECL for Emscripten
@@ -154,6 +171,8 @@ jobs:
           emconfigure ./configure --host=wasm32-unknown-emscripten --build=x86_64-pc-linux-gnu \
             --with-cross-config="$PWD/src/util/wasm32-unknown-emscripten.cross_config" \
             --with-tcp=no --with-cmp=no --with-bytecmp=builtin --with-asdf=no > "$GITHUB_WORKSPACE/$OUT/wasm-configure.log" 2>&1
+          # The passes the link uses: flatten,spill-pointers,... in the pinned ECL, plain spill-pointers before it.
+          grep -o "BINARYEN_EXTRA_PASSES=[^ ]*" "$GITHUB_WORKSPACE/$OUT/wasm-configure.log" | sort -u | tee "$GITHUB_WORKSPACE/$OUT/binaryen-passes.txt" || true
           emmake make -j4 > "$GITHUB_WORKSPACE/$OUT/wasm-make.log" 2>&1
           # Run from outside the checkout: the repository's package.json
           # declares ES modules, which would make Node misread ecl.js.
@@ -165,7 +184,7 @@ jobs:
           node --version
           echo "stack limit: soft $(ulimit -s), hard $(ulimit -Hs)"
           set +e
-          sh "$BUNDLE/run-wasm.sh" "$RUNNER_TEMP/ecl-wasm" 200 ${{ matrix.last }} | tee "$OUT/wasm-sweep.txt"
+          sh "$BUNDLE/run-wasm.sh" "$RUNNER_TEMP/ecl-wasm" ${{ matrix.first }} ${{ matrix.last }} | tee "$OUT/wasm-sweep.txt"
           status=${PIPESTATUS[0]}
           set -e
           [ "$status" -le 1 ] || exit 1
@@ -173,6 +192,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: ecl-mark-stack-wasm-${{ matrix.emsdk }}-${{ matrix.variant }}-${{ github.run_id }}
+          name: ecl-mark-stack-wasm-${{ matrix.fork }}-${{ matrix.emsdk }}-${{ matrix.variant }}-${{ github.run_id }}
           path: test-results/ecl-mark-stack-wasm/
           if-no-files-found: error
