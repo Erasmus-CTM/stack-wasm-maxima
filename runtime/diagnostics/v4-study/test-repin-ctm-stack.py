@@ -17,7 +17,7 @@ def tree(root: Path, skip=None):
         if name == skip:
             continue
         (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_text("x = 'runtime-v3'\nname = 'maxima-runtime-v3.tar.gz'\n")
+        (root / name).write_text("x = 'runtime-v3'\nname = 'maxima-runtime-v3.tar.gz'\noffer = 'Runtime-v3 source archives'\n")
     pin = root / '_extensions/ctm-stack/native/release.json'
     pin.parent.mkdir(parents=True, exist_ok=True)
     pin.write_text(json.dumps({'schema': 1, 'tag': 'runtime-v3', 'record': 'maxima-runtime-v3.json', 'recordSha256': '0' * 64}))
@@ -34,7 +34,8 @@ class RepinTests(unittest.TestCase):
             result = repin.repin(root, release, 'runtime-v3', 'runtime-v4')
             self.assertEqual(set(result['replaced']), set(repin.LITERAL_FILES))
             for name in repin.LITERAL_FILES:
-                self.assertEqual((root / name).read_text(), "x = 'runtime-v4'\nname = 'maxima-runtime-v4.tar.gz'\n")
+                self.assertEqual((root / name).read_text(),
+                                 "x = 'runtime-v4'\nname = 'maxima-runtime-v4.tar.gz'\noffer = 'Runtime-v4 source archives'\n")
             pin = json.loads((root / '_extensions/ctm-stack/native/release.json').read_text())
             self.assertEqual(pin, {'schema': 1, 'tag': 'runtime-v4', 'record': 'maxima-runtime-v4.json',
                                    'recordSha256': hashlib.sha256(body).hexdigest()})

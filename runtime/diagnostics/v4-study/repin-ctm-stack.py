@@ -37,7 +37,9 @@ def repin(checkout: Path, release: Path, old: str, new: str) -> dict:
         text = (checkout / name).read_text(encoding='utf-8')
         found = text.count(old)
         assert found, name + ' no longer names ' + old + ': the consumer changed, review it'
-        texts[name] = text.replace(old, new)
+        # Sentence-initial "Runtime-v3" (the source offer in stage-native.py) is the same tag.
+        found += text.count(old.capitalize())
+        texts[name] = text.replace(old, new).replace(old.capitalize(), new.capitalize())
         counts[name] = found
     pin_path = checkout / '_extensions/ctm-stack/native/release.json'
     pin = json.loads(pin_path.read_text(encoding='utf-8'))

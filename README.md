@@ -1,6 +1,6 @@
 # STACK Wasm Maxima
 
-Maxima in WebAssembly with CTM Assessment's Quarto frontend and STACK grading libraries. The runtime-v3 release selected `ecl-oz-maxima-oz` with the complete collector spill pass sequence; runtime-v4 (in preparation) keeps that profile on the port's current sources. See the [selection evidence](measurements/2026-10-25-maxima-oz-selection/README.md), [collector repair](measurements/2026-10-25-maxima-oz-selection/gc-root-cause/README.md) and [production acceptance gates](runtime/build/PRODUCTION-ACCEPTANCE.md). The site release pin is updated separately after AC publishes the accepted runtime.
+Maxima in WebAssembly with CTM Assessment's Quarto frontend and STACK grading libraries. The runtime-v3 release selected `ecl-oz-maxima-oz` with the complete collector spill pass sequence; runtime-v4, the runtime the site serves (`runtime/release.json`), keeps that profile on the port's current sources. See the [selection evidence](measurements/2026-10-25-maxima-oz-selection/README.md), [collector repair](measurements/2026-10-25-maxima-oz-selection/gc-root-cause/README.md) and [production acceptance gates](runtime/build/PRODUCTION-ACCEPTANCE.md). The site release pin is updated in a separate pull request after AC publishes the accepted runtime and the release verification is green.
 
 ## Where Maxima and ECL come from
 

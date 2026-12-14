@@ -2,7 +2,7 @@
   "schema": 1,
   "note": "The released owned runtime the reviewer site serves (prepare-runtime.py --runtime-release). Change only to a newer release of runtime-release.yml; the record hash is the release's maxima-<tag>.json.",
   "repository": "Erasmus-CTM/stack-wasm-maxima",
-  "tag": "runtime-v3",
-  "record": "maxima-runtime-v3.json",
-  "recordSha256": "c508649d6b6bea2f4df8de9632525ebaa0e4b1504a9782ddf6b10b14d165692c"
+  "tag": "runtime-v4",
+  "record": "maxima-runtime-v4.json",
+  "recordSha256": "e01cbe0cf66a327164539b35cc0ff9a99721a0a4c7cc5035f4ae3fd0b920450f"
 }
