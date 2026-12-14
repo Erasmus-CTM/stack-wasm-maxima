@@ -18,7 +18,7 @@
     }
   ],
   "trackedPage": "site/maxima/examples.qmd",
-  "trackedPageSha256": "6dbff769d66f39560f154b76d51d65b07f629cf39b84b877dbcbaf688774d28f",
+  "trackedPageSha256": "0be43d5ea7ca1c164fcd5fd51a4efdaabcf595b45cdb0d1f3cb7666aad6e5547",
   "backends": [
     "sympy",
     "maxima"
@@ -139,8 +139,8 @@
   "parentPresentation": [
     {
       "path": "maxima/examples.html",
-      "sourceSha256": "4ab5a6bfc139311cf8dadba10fa4aa7ac13d27837d8b9c9629f8cb119c35c2ec",
-      "materializedSha256": "9b3eccc48d673199806dab210d8550a4f5547d77f6a9af80876b30e6f9c27b24",
+      "sourceSha256": "b94b2c6ade79a1ba1f646c9df08cf1a5df2a58bf83296d0fa78aa67b1056d3e7",
+      "materializedSha256": "fbb60bce8dbb35ee142781fbb6d285ab8b5111d1a8aac0879c5f70b58b4a16aa",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": [
         "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
@@ -148,8 +148,8 @@
     },
     {
       "path": "maxima/native.html",
-      "sourceSha256": "14d0bd6d103515e7c6d6c0b7ba29a594ae33fd6f947a79a355aec89e8e3f0321",
-      "materializedSha256": "f701adf54ed4b9efa97960582347a08aa527fb13dabe98f91679cdbb9fc674ce",
+      "sourceSha256": "f95dfde338e2c79d0c4b73e9948cb175cfc0db1bda1fec1f62d9d07479b5844a",
+      "materializedSha256": "41cbde321dea2edcab9adf74b113078661be4463694c682cf50934d1e65177e4",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     },
@@ -169,8 +169,8 @@
     },
     {
       "path": "licenses.html",
-      "sourceSha256": "24cf633893b756f48fbb2bdf30a2a2f88a660f454ef86d5f31871b2e3825bb5f",
-      "materializedSha256": "ac852d799f0ec3e6a2e1f62858bf689a3079fc84ca2228e40eebb9fb2975cad2",
+      "sourceSha256": "dd7784a43ee5af3a78219f1a31ac89e24099540721dddbb2be1aac52e2c16357",
+      "materializedSha256": "75da5bbf78ccdf1d3669d43da6a5ab5a816841645348a77c9512eee4059e4e16",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     }
@@ -178,8 +178,8 @@
   "renderedPagePatches": [
     {
       "path": "maxima/examples.html",
-      "sourceSha256": "9b3eccc48d673199806dab210d8550a4f5547d77f6a9af80876b30e6f9c27b24",
-      "materializedSha256": "93f155f00f069ed8183d9bcea4a6d8a530884e126070cd575433c08e864fe727",
+      "sourceSha256": "fbb60bce8dbb35ee142781fbb6d285ab8b5111d1a8aac0879c5f70b58b4a16aa",
+      "materializedSha256": "73ddb6fc061edaca97a65e2b6573a6ec75e4f146ed06e32cddad9d56427f5f28",
       "obsoleteEs6PolyfillRemoved": 1,
       "sourcePanelCount": 36,
       "authoredBlocks": [
@@ -623,7 +623,7 @@
   "postRender": {
     "script": "scripts/site/post-render.py",
     "scriptSha256": "07b5d1217f4516641cccdeac64c6aa4169abaf0999805f83dcd3b9105e0f2578",
-    "trackedPageSha256": "6dbff769d66f39560f154b76d51d65b07f629cf39b84b877dbcbaf688774d28f",
+    "trackedPageSha256": "0be43d5ea7ca1c164fcd5fd51a4efdaabcf595b45cdb0d1f3cb7666aad6e5547",
     "renderedCards": 36,
     "renderedPairs": 18,
     "renderedSourcePanels": 36,
