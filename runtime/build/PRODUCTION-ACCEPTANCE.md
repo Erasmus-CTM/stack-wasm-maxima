@@ -30,6 +30,6 @@ The release record remains schema 1. Runtime/source archive member layouts and
 the 79-asset runtime closure are unchanged. The acceptance JSON adds
 `stackAcceptance` for this profile. `runtime/release.json` continues to select
 the site's release independently; AC publishes each runtime release after merging, then
-the site pin changes in a separate PR (runtime-v3 is the current pin).
+the site pin changes in a separate PR (runtime-v3 was the pin when this was written; `runtime/release.json` names the current one).
 
 Collector safety additionally requires the profile-selected flatten/spill/local-cleanup pass sequence on every ECL, Maxima and STACK target (for a profile without its own list, the pinned ECL's own pass list, which flattens before it spills). The runtime builds modify no Maxima or ECL source. Both controller modes replay all 316 programs and 400 repetitions of the original validation under frequent collection. Stress reports bind the exact runtime manifest, captured browser report, STACK manifest and source revision. Native boundary checks bind the classifier and generated engine and distinguish expected domain invalidity from internal Lisp faults.
