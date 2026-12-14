@@ -39,7 +39,7 @@
     }
   ],
   "errors": [
-    "AssertionError [ERR_ASSERTION]: baseline worker failure\n\ntrue !== false\n\n    at file:///C:/Users/andreyac/Documents/Codex/2026-10-22/files-pasted-by-the-user-codex/work/stack-wasm-maxima/prototype/runtime-callentry/run.mjs:74:10"
+    "AssertionError [ERR_ASSERTION]: baseline worker failure\n\ntrue !== false\n\n    at prototype/runtime-callentry/run.mjs:74:10"
   ],
   "servedScripts": [
     {
