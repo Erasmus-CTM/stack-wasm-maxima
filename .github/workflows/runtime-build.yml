@@ -73,6 +73,7 @@ jobs:
         run: |
           node scripts/milestone-one/test-fatal-reporting.mjs
           node scripts/milestone-one/test-pinned-drift.mjs
+          node scripts/milestone-one/test-plot-stubs.mjs
           python runtime/build/test-deployed-comparison.py
           python scripts/milestone-two/test-deployed-drift.py
           node runtime/build/test-runtime-source.mjs
@@ -92,6 +93,20 @@ jobs:
           node runtime/precompiled/test-measure-worker.mjs
           python runtime/build/test-source-checkout.py
           python runtime/build/test-source-overlay.py
+          python runtime/build/test-share-version.py
+          node runtime/build/test-release-sidecars.mjs
+          node scripts/milestone-three/test-failure-details.mjs
+          python runtime/diagnostics/v4-study/test-accepted-programs.py
+          python runtime/diagnostics/v4-study/test-consumer-patch.py
+          python runtime/diagnostics/v4-study/test-make-opt-runtime.py
+          python runtime/diagnostics/v4-study/test-repin-ctm-stack.py
+          python runtime/diagnostics/v4-study/test-sample-and-compare.py
+          node runtime/diagnostics/v4-study/test-symbols-summary.mjs
+          node runtime/diagnostics/v4-study/test-regenerate-globals.mjs
+          node runtime/diagnostics/v4-study/test-compare-probes.mjs
+          node runtime/diagnostics/v4-study/test-mark-stack-probe.mjs
+          python runtime/diagnostics/v4-study/test-workflow-triggers.py
+          python runtime/diagnostics/v4-study/test-trace-sizes.py
       - name: Record read-only upstream drift
         run: python runtime/build/check-upstream.py
       - name: Fetch exact source commits and verify their archive hashes
@@ -99,17 +114,41 @@ jobs:
           set -o pipefail
           mkdir -p .cache/runtime-build/logs
           python runtime/build/prepare-sources.py 2>&1 | tee .cache/runtime-build/logs/source-prepare.log
-      - name: Install native and 32-bit build prerequisites
+      - name: Install native build prerequisites
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential gcc-multilib g++-multilib \
-            libc6-dev-i386 autoconf automake libtool libltdl-dev texinfo bison flex gettext gawk pkg-config strace
+          sudo apt-get install -y --no-install-recommends build-essential \
+            autoconf automake libtool libltdl-dev texinfo bison flex gettext gawk pkg-config strace
           python runtime/precompiled/test-stack-compiler-evidence.py
       - name: Build without external gnuplot or restored compiler caches
         id: build
         run: bash runtime/build/build.sh
+      - name: Show the compiler trace excerpts the evidence code met
+        if: ${{ failure() && steps.build.outcome == 'failure' }}
+        run: python runtime/build/trace-excerpt.py
       - name: Package runtime, hashes, source archives, size table and licences
         run: python runtime/build/package.py --notices .cache/runtime-build/notices
+      - name: Tests that need the native Maxima of this build (they must run, none may be skipped)
+        env:
+          MAXIMA_PREFIX: ${{ github.workspace }}/.cache/runtime-build/sources/maxima/wasm/maxima-ecl-combined
+        run: |
+          set -o pipefail
+          export CTM_NATIVE_MAXIMA="$MAXIMA_PREFIX/bin/maxima"
+          test -x "$CTM_NATIVE_MAXIMA"
+          "$CTM_NATIVE_MAXIMA" --very-quiet --batch-string='print(build_info()@version)$' | tee native-version.log
+          {
+            python runtime/build/test-no-plot-draw.py -v
+            python runtime/precompiled/test-older-stack-compat.py -v
+          } 2>&1 | tee native-tests.log
+          # An unset CTM_NATIVE_MAXIMA makes these tests skip silently; here that would hide a failure to run.
+          ! grep -Ei '(skipped|\.\.\. skip)' native-tests.log
+          grep -c '\.\.\. ok' native-tests.log
+          # The declared ECL patch against the original file of the pinned archive (the unit test above runs without the archive).
+          mkdir -p ecl-original && tar -xf .cache/runtime-build/source-archives/ecl.tar -C ecl-original ecl/src/c/alloc_2.d
+          CTM_ECL_ORIGINAL_ALLOC_2="$PWD/ecl-original/ecl/src/c/alloc_2.d" python runtime/build/test-source-overlay.py -v 2>&1 | tee ecl-patch-test.log
+          # The test skips when the original file is missing; a skip here would mean the replay on the real file did not run.
+          ! grep -Ei '(skipped|\.\.\. skip)' ecl-patch-test.log
+          grep -q 'test_patch_is_the_two_upstream_commits_for_ecl_860_and_gives_the_upstream_file.* ... ok' ecl-patch-test.log
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: maths/moodle-qtype_stack
@@ -344,7 +383,7 @@ jobs:
         run: |
           python scripts/milestone-three/native-reference.py --browser-report test-results/milestone-three/browser.json \
             --stack-source .site-sources/stack --output test-results/milestone-three/same-source-reference \
-            --maxima "$MAXIMA_PREFIX/bin/maxima"
+            --maxima "$MAXIMA_PREFIX/bin/maxima" --bytecodes-compiler
         if: ${{ matrix.profile == 'ecl-oz-maxima-oz' }}
       - name: 'STACK acceptance: Keep domain errors invalid and fail internal validation faults in both native Maxima builds'
         run: |
@@ -353,7 +392,7 @@ jobs:
             --output test-results/milestone-three/validation-boundary-independent.json
           prefix="$GITHUB_WORKSPACE/.cache/runtime-build/sources/maxima/wasm/maxima-ecl-combined"
           MAXIMA_PREFIX="$prefix" python scripts/milestone-three/test-validation-boundary.py --stack-source .site-sources/stack \
-            --maxima "$prefix/bin/maxima" --output test-results/milestone-three/validation-boundary-same-source.json
+            --maxima "$prefix/bin/maxima" --bytecodes-compiler --output test-results/milestone-three/validation-boundary-same-source.json
         if: ${{ matrix.profile == 'ecl-oz-maxima-oz' }}
       - name: 'STACK acceptance: Require complete compiled controller evidence and replay bindings'
         run: |
@@ -544,7 +583,7 @@ jobs:
         run: |
           python scripts/milestone-three/native-reference.py --browser-report test-results/milestone-three/browser.json \
             --stack-source .site-sources/stack --output test-results/milestone-three/same-source-reference \
-            --maxima "$MAXIMA_PREFIX/bin/maxima"
+            --maxima "$MAXIMA_PREFIX/bin/maxima" --bytecodes-compiler
       - uses: actions/checkout@v7
         with:
           repository: Erasmus-CTM/ctm-checkers

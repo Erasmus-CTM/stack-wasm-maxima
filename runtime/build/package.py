@@ -14,11 +14,14 @@ from source_state import verify as verify_source_state
 from compiler_profile import compiler_profile
 from compiler_evidence import derive
 from toolchain_pins import effective_pins
+from share_version import pinned_maxima_version, retarget_share
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = 'https://maxima-on-wasm.pages.dev/'
 
-def records():
+def records(version=None):
+    """The deployed closure with its share directory named after the owned Maxima version."""
+    version = version or pinned_maxima_version(ROOT)
     inventory = json.loads((ROOT / 'measurements/2026-10-21-runtime-assets.json').read_text())
     linked = json.loads((ROOT / 'measurements/2026-10-21-runtime-dependencies.json').read_text())
     extra = json.loads((ROOT / 'measurements/2026-10-22-demo-runtime-dependencies.json').read_text())
@@ -28,7 +31,7 @@ def records():
     result = {}
     for record in inventory['assets'] + linked['assets'] + extra['assets'] + observed['servedAssets']:
         if record['url'] in wanted:
-            path = record['url'].removeprefix(BASE)
+            path = retarget_share(record['url'].removeprefix(BASE), version)
             assert record['url'].startswith(BASE) and not Path(path).is_absolute() and '..' not in Path(path).parts
             if path in result:
                 assert record['sha256'] == result[path]['sha256']
@@ -106,6 +109,8 @@ def main():
                       'differenceBytes': len(body) - deployed['fileBytes']})
     licence_dir = args.output / 'LICENSES'
     shutil.copytree(args.notices / pins['notices']['path'], licence_dir, dirs_exist_ok=True, ignore=shutil.ignore_patterns('gnuplot.txt'))
+    # The pinned notices describe the ECL of the site that serves today; the licence text of this build is its own ECL's.
+    shutil.copy2(work / 'sources/ecl/LICENSE', licence_dir / 'ECL-LICENSE.txt')
     shutil.copy2(args.notices / 'THIRD-PARTY-NOTICES.md', args.output / 'SITE-NOTICES-context.md')
     # Preserve the source repositories' own notice files too; do not rewrite them.
     for name, paths in {'maxima':['COPYING'], 'ecl':['COPYING','LICENSE','src/gmp/COPYING','src/gmp/COPYING.LIB','src/libffi/LICENSE','src/bdwgc/README.md','src/bdwgc/README.QUICK']}.items():
@@ -125,8 +130,8 @@ def main():
     shutil.copy2(work / 'sources/ecl' / SOURCE, overlay / SOURCE)
     shutil.copy2(work / 'sources/ecl/LICENSE', overlay / 'LICENSE')
     (overlay / 'README.txt').write_text(
-        'CTM target-only ECL source modification: replace eight root-range pushes in src/c/alloc_2.d with GC_push_all_eager.\n'
-        'The native ECL32 host is built before this overlay is applied. Its source and executable identities are retained in logs/.\n'
+        'Target-only ECL source change: backport of two upstream ECL commits (d834d6a9, 5953cb05; ECL issue 860, by Daniel Kochmanski, credited to Andrey Chesnokov) to src/c/alloc_2.d: root-range pushes use GC_push_all_eager on a build without threads. The ECL of this runtime predates their merge into ECL develop.\n'
+        'The native x86-64 host ECL is built before this overlay is applied. Its source and executable identities are retained in logs/.\n'
         'The complete original ECL archive is unchanged in sources/ecl.tar. Apply root-scanner.patch there with git apply to reproduce the provided derived file.\n'
         'Original file copyright notices and the ECL LICENSE apply to this derived source and patch. See descriptor.json for exact original, derived and patch hashes.\n')
     recipe = {'repository':'https://github.com/Erasmus-CTM/stack-wasm-maxima',
@@ -146,7 +151,7 @@ def main():
                "The licence text files under LICENSES are copied unchanged from the pinned third-party-notices PR; upstream original notices and full source archives are retained too.",
                "Component licence summaries are not replacements for the preserved per-file terms. Maxima's COPYING contains GPL v2 and the tree has mixed per-file notices; no blanket or-later grant is asserted here.",
                "ECL's LICENSE lists exceptions for loop.lsp, pprint.lsp, format.lsp, contrib and examples. Their original terms remain in the complete ECL source archive.",
-               "The target ECL contains the declared root-scanner overlay under source-overlays/ecl/. Original ECL archives remain unchanged; this directory preserves the patch, exact derived source, descriptor and ECL licence. Native ECL32 and all three Maxima build inputs use original source bytes.",
+               "The target ECL contains the declared backport of the upstream ECL fix for issue 860 (the root-scanner overlay) under source-overlays/ecl/. Original ECL archives remain unchanged; this directory preserves the patch, exact derived source, descriptor and ECL licence. The native host ECL and all three Maxima build inputs use original source bytes.",
                "SITE-NOTICES-context.md is the legacy site's notice for its deployed dependencies; it is retained only as site context and does not describe the provenance of these rebuilt files.",
                "Build inputs, exact archive hashes, SDK binary identities, recipe revision and recipe files are in source-manifest.json and recipe/.", ""]
     (args.output / 'BUILD-NOTICES.md').write_text('\n'.join(notices))

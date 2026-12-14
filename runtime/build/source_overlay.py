@@ -12,7 +12,7 @@ from pathlib import Path
 DESCRIPTOR = 'runtime/build/patches/ecl-root-scanner.json'
 PATCH = 'runtime/build/patches/ecl-root-scanner.patch'
 SOURCE = 'src/c/alloc_2.d'
-REVISION = 'e4bdb2e5b1e444e1773032a53650773848f4d6cd'
+REVISION = 'b32625bd4044b14eb73ddd32b01dd05359163f25'
 HOST = 'sources/maxima/wasm/ecl-host/bin/ecl'
 CRITICAL = {'wasm/Makefile', 'wasm/build.lisp', 'src/maxima.asd'}
 SUFFIXES = {'.lisp', '.lsp', '.mac', '.asd', '.c', '.h', '.d'}
@@ -39,10 +39,10 @@ def descriptor(repository):
     body = (repository / DESCRIPTOR).read_bytes()
     assert pins['buildPatches'] == [{'descriptor': DESCRIPTOR, 'sha256': digest(body)}]
     value = json.loads(body)
-    assert value['schema'] == 1 and value['id'] == 'ecl-eager-owned-root-ranges'
+    assert value['schema'] == 1 and value['id'] == 'ecl-860-stacks-scanner-backport'
     assert value['source'] == 'ecl' and value['revision'] == REVISION and value['path'] == SOURCE
     assert value['target'] == 'wasm32-unknown-emscripten'
-    assert value['applyAfter'] == 'verified-original-native-ecl32'
+    assert value['applyAfter'] == 'verified-original-native-ecl'
     assert next(p for p in pins['sources'] if p['name'] == 'ecl')['commit'] == REVISION
     assert value['patch'] == {'path': PATCH, **record((repository / PATCH).read_bytes())}
     assert read(repository / 'runtime/build/configuration.json')['targetSourceOverlaySha256'] == digest(body)
@@ -151,8 +151,8 @@ def validate_transition(before, after, value=None):
 
 def host_identity(work):
     body = (work / HOST).read_bytes()
-    # ELFCLASS32, little-endian, EM_386. The build also executes the fixnum check.
-    assert body[:6] == b'\x7fELF\x01\x01' and body[18:20] == b'\x03\x00'
+    # ELFCLASS64, little-endian, EM_X86_64. The build also executes the fixnum check.
+    assert body[:6] == b'\x7fELF\x02\x01' and body[18:20] == b'\x3e\x00', 'The native host ECL must be an x86-64 ELF executable'
     logged = (work / 'logs/host-ecl.sha256').read_text().splitlines()
     assert len(logged) == 1 and logged[0].split()[0] == digest(body)
     install = (work / HOST).parent.parent
@@ -164,7 +164,7 @@ def host_identity(work):
         elif path.is_file():
             files.append({'path': path.relative_to(install).as_posix(), 'kind': 'file',
                           **record(path.read_bytes())})
-    return {'path': HOST, **record(body), 'format': 'ELF32-i386', 'installationFiles': files}
+    return {'path': HOST, **record(body), 'format': 'ELF64-x86-64', 'installationFiles': files}
 
 
 def apply(repository, work):
@@ -226,6 +226,7 @@ def integrity(repository, root, packaged=False):
     if packaged:
         assert (root / 'source-overlays/ecl/LICENSE').read_bytes() == licence
         assert (root / 'LICENSES/upstream/ecl/LICENSE').read_bytes() == licence
+        assert (root / 'LICENSES/ECL-LICENSE.txt').read_bytes() == licence, 'The shipped ECL licence text is not the pinned ECL\'s own'
     else:
         assert (root / 'sources/ecl/LICENSE').read_bytes() == licence
     derived = derive(repository, original)
@@ -239,7 +240,7 @@ def integrity(repository, root, packaged=False):
     assert proof['original'] == value['original'] and proof['derived'] == value['derived']
     assert proof['beforeSha256'] == digest((root / 'logs/source-state-before.json').read_bytes())
     assert proof['hostSourceSha256'] == digest((root / 'logs/source-state-host.json').read_bytes())
-    assert proof['nativeHost']['path'] == HOST and proof['nativeHost']['format'] == 'ELF32-i386'
+    assert proof['nativeHost']['path'] == HOST and proof['nativeHost']['format'] == 'ELF64-x86-64'
     assert proof['nativeHost']['sha256'] == (root / 'logs/host-ecl.sha256').read_text().split()[0]
     if not packaged:
         assert proof['nativeHost'] == host_identity(root)

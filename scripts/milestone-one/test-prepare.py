@@ -21,6 +21,9 @@ class RepeatedPreparation(unittest.TestCase):
             root = Path(directory)
             copied = root / 'scripts/milestone-one/prepare.py'
             copied.parent.mkdir(parents=True); copied.write_text(script)
+            compat = root / 'runtime/precompiled/older_stack_compat.py'
+            compat.parent.mkdir(parents=True)
+            compat.write_text((Path(__file__).resolve().parents[2] / 'runtime/precompiled/older_stack_compat.py').read_text())
             fixtures = root / '.ctm-checkers-source/tests/stack/native_compliance/fixtures.json'
             fixtures.parent.mkdir(parents=True)
             cases = []
@@ -61,6 +64,8 @@ class RepeatedPreparation(unittest.TestCase):
             self.assertEqual(len(set(homes)), 4)
             self.assertTrue(all(not home.exists() for home in homes))
             for version in json.loads(outputs[0])['versions']:
+                # Only the older pin's session carries the associativity setting (older_stack_compat.py).
+                self.assertEqual('maxima::*inconsistent-declarations*' in version['batch'], version['stackRevision'] == PINS[0])
                 self.assertIn('/ctm/moodle-qtype_stack-master', version['batch'])
                 self.assertNotIn(str(root), version['batch'])
             for pin in PINS:

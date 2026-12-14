@@ -12,6 +12,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import os
 import math
 from pathlib import Path
 import re
@@ -233,12 +234,73 @@ def compare_results(expected, actual):
             "passed": not unaccepted}
 
 
-def make_batch(source: Path, home: Path, programs: list[dict]) -> str:
+BYTECODES_INIT = Path(__file__).resolve().parents[2] / "runtime/build/native-init/maxima-init.lisp"
+
+
+def native_environment(bytecodes_compiler=False, userdir=None, base=None):
+    """Process environment for a native Maxima replay.
+
+    With bytecodes_compiler the start-up file runtime/build/native-init/maxima-init.lisp, copied into userdir, selects
+    ECL's bytecodes compiler, the one the Wasm runtime has. Only the same-source ECL build can take it; the independent
+    SBCL Maxima has no such compiler. Maxima also keeps its compiled share files in its user directory, so the
+    directory is a scratch one of the caller, never the repository.
+    """
+    env = dict(os.environ if base is None else base)
+    if bytecodes_compiler:
+        if userdir is None:
+            raise ValueError("The bytecodes compiler start-up file needs a scratch user directory")
+        Path(userdir).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(BYTECODES_INIT, Path(userdir) / "maxima-init.lisp")
+        env["MAXIMA_USERDIR"] = str(userdir)
+    return env
+
+
+def describe_unaccepted(observations, limit=4, width=300):
+    """Short lines naming the first programs whose results differ, for the job log.
+
+    A failed replay otherwise prints only counts; the full report stays in the retained evidence.
+    """
+    lines = []
+    for row in observations:
+        if row["passed"]:
+            continue
+        first = row["unacceptedDifferences"][0] if row["unacceptedDifferences"] else {}
+        shown = json.dumps(first, ensure_ascii=False, sort_keys=True)
+        lines.append(f"program {row['index']} {row.get('operation')} {row.get('question')!r}: {len(row['unacceptedDifferences'])} field(s); first {shown[:width]}")
+        if len(lines) >= limit:
+            break
+    return lines
+
+
+def describe_values(observations, limit=2, width=1500):
+    """The two results of the first differing programs, so that a log shows what each side answered (the full report stays in the evidence)."""
+    lines = []
+    for row in observations:
+        if row["passed"]:
+            continue
+        for side in ("wasm", "native"):
+            lines.append(f"program {row['index']} {side} result: " + json.dumps(row.get(side), ensure_ascii=False, sort_keys=True)[:width])
+        for difference in row["unacceptedDifferences"][:8]:
+            lines.append(f"program {row['index']} difference: " + json.dumps(difference, ensure_ascii=False, sort_keys=True)[:width])
+        if len(lines) >= limit * 10:
+            break
+    return lines
+
+
+def log_excerpt(output, limit=30, width=300):
+    """The first lines Maxima itself printed outside the result markers (its own error messages)."""
+    lines = [line[:width] for line in output.splitlines()
+             if line.strip() and not line.lstrip().startswith(("CTMNATIVE-REFERENCE|", "CTMNATIVE-VERSION|", "CTMNATIVE-END|"))]
+    return lines[:limit]
+
+
+def make_batch(source: Path, home: Path, programs: list[dict], preface: str = "") -> str:
+    """preface: complete batch lines (for example a :lisp line) placed before everything else."""
     (home / "moodle-qtype_stack-master").symlink_to(source, target_is_directory=True)
     for directory in ("tmp", "plots", "obj"):
         (home / directory).mkdir()
     loader = home / "moodle-qtype_stack-master/stack/maxima/stacklocallinux.mac"
-    lines = ["display2d:false$", f"maxima_userdir:{literal(str(home))}$",
+    lines = ([preface.rstrip("\n")] if preface else []) + ["display2d:false$", f"maxima_userdir:{literal(str(home))}$",
              f"load({literal(str(loader))})$", "display2d:false$", "linel:1000000$",
              # The same validation error classifier the Wasm startup defines.
              f"load({literal(str(CLASSIFIER))})$",
@@ -268,6 +330,8 @@ def main() -> int:
     parser.add_argument("--stack-source", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("test-results/milestone-three/native-reference"))
     parser.add_argument("--maxima", default="maxima")
+    parser.add_argument("--bytecodes-compiler", action="store_true",
+                        help="Use ECL's bytecodes compiler, as the Wasm runtime does (same-source ECL build only)")
     parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--require-operations", nargs="+", default=["prepare", "validate", "prt"])
     args = parser.parse_args()
@@ -308,6 +372,7 @@ def main() -> int:
         executable = shutil.which(args.maxima)
         if not executable:
             raise ValueError(f"Native Maxima executable unavailable: {args.maxima}")
+        report["nativeCompiler"] = "ecl-bytecodes" if args.bytecodes_compiler else "default"
         report["nativeExecutableVersion"] = subprocess.check_output([executable, "--version"], text=True, timeout=30).strip()
         report["stackFiles"] = checked_stack_files(source)
         report["operations"] = dict(operations)
@@ -322,9 +387,11 @@ def main() -> int:
             report["batchSha256"] = sha256(batch.encode("utf-8"))
             started = time.monotonic()
             process = subprocess.run([executable, "--very-quiet", f"--batch={batch_path}"],
-                                     capture_output=True, text=True, timeout=args.timeout, check=False)
+                                     capture_output=True, text=True, timeout=args.timeout, check=False,
+                                     env=native_environment(args.bytecodes_compiler, home / "maxima-userdir"))
             report["elapsedSeconds"] = time.monotonic() - started
             output = process.stdout + process.stderr
+            report["nativeLogExcerpt"] = log_excerpt(output)
             (args.output / "native.log").write_text(output, encoding="utf-8")
             (args.output / "reference.mac").write_text(batch, encoding="utf-8")
             report["exitCode"] = process.returncode
@@ -377,6 +444,13 @@ def main() -> int:
         report["failure"] = str(error)
     (args.output / "native-reference.json").write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({key: report.get(key) for key in ("passed", "operations", "summary", "failure")}), flush=True)
+    if not report["passed"]:
+        for line in describe_unaccepted(report.get("observations", [])):
+            print(line, flush=True)
+        for line in describe_values(report.get("observations", [])):
+            print(line, flush=True)
+        for line in report.get("nativeLogExcerpt", []):
+            print("native log: " + line, flush=True)
     return 0 if report["passed"] else 1
 
 

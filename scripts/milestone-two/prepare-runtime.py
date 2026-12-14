@@ -190,6 +190,21 @@ def main() -> None:
         records[asset["url"]] = asset
     if set(records) != wanted:
         raise ValueError("Missing hashes for selected runtime assets")
+    # The inventories name the deployed build's share directory. An owned build
+    # names it after its own pinned Maxima version, except the frozen comparator.
+    sys.path.insert(0, str(ROOT / 'runtime/build'))
+    from share_version import pinned_maxima_version, retarget_share
+    share_version = None
+    if args.runtime_source and not args.verified_baseline_comparator:
+        share_version = pinned_maxima_version(ROOT)
+    deployed_url = {}
+    def retarget(url: str) -> str:
+        moved = BASE + retarget_share(url[len(BASE):], share_version)
+        deployed_url[moved] = url
+        return moved
+    wanted = {retarget(url) for url in wanted}
+    records = {retarget(url): asset for url, asset in records.items()}
+    demo_urls = {retarget(asset["url"]) for asset in demo_linked["assets"]}
     owned = owned_runtime_source(args.runtime_source, wanted, args.verified_baseline_comparator, args.compiler_profile)
     if owned and release:
         owned["provenance"]["release"] = release
@@ -239,7 +254,7 @@ def main() -> None:
         result = {"path": relative, "sourceURL": None if owned else url,
                   "fileBytes": len(body), "sha256": digest}
         if owned:
-            result["deployedComparisonURL"] = url
+            result["deployedComparisonURL"] = deployed_url[url]
         return result
 
     drift: list = []
@@ -248,7 +263,7 @@ def main() -> None:
     # Emscripten's lazy files otherwise issue synchronous HEAD/range requests
     # one at a time. Keep the original files and bytes, but mount the observed
     # startup modules and packaged share files from one ordinary async fetch.
-    startup_modules = {a["url"][len(BASE):] for a in observed["servedAssets"]
+    startup_modules = {retarget(a["url"])[len(BASE):] for a in observed["servedAssets"]
                        if a["url"].endswith(".fas")}
     preload_paths = sorted(a["path"] for a in assets
                            if a["path"].startswith("share/") or a["path"] in startup_modules)
@@ -266,7 +281,7 @@ def main() -> None:
     import re
     declared = {BASE + match[3] for match in re.finditer(
         r"FS\.createLazyFile\('([^']*)',\s*'([^']*)',\s*'([^']*)'", index.decode("utf-8"))}
-    if not {asset["url"] for asset in demo_linked["assets"]} <= declared:
+    if not demo_urls <= declared:
         if owned or not informational_drift():
             raise ValueError("Demo dependencies must be declared by the pinned runtime")
         print("::warning title=Deployed runtime drift::The share index no longer declares every recorded demo dependency; informational only.")

@@ -15,7 +15,8 @@ import subprocess
 import sys
 import time
 
-ECL_PIN = 'e4bdb2e5b1e444e1773032a53650773848f4d6cd'
+ECL_PIN = 'b32625bd4044b14eb73ddd32b01dd05359163f25'
+# The tree is byte for byte the same at the runtime-v3 pin e4bdb2e5b1e444e1773032a53650773848f4d6cd.
 # All 321 bundled BDWGC files match the independently recovered, hash-verified
 # source-state-before.json from source run40051138504/artifact12545214476.
 # Canonical sorted path/bytes/SHA256 records bind the complete collector input.

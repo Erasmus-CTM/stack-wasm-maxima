@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Synthetic provenance failure tests; these do not establish collector correctness."""
 import copy
+import gzip
+import hashlib
 import contextlib
 import importlib.util
 import io
@@ -80,8 +82,8 @@ class OverlayEvidence(unittest.TestCase):
                             self.derived.decode().splitlines(keepends=True),
                             fromfile='a/' + overlay.SOURCE, tofile='b/' + overlay.SOURCE)).encode()
         write(self.root / overlay.PATCH, patch_bytes)
-        value = {'schema':1, 'id':'ecl-eager-owned-root-ranges', 'source':'ecl', 'revision':self.ecl_revision,
-                 'path':overlay.SOURCE, 'target':'wasm32-unknown-emscripten', 'applyAfter':'verified-original-native-ecl32',
+        value = {'schema':1, 'id':'ecl-860-stacks-scanner-backport', 'source':'ecl', 'revision':self.ecl_revision,
+                 'path':overlay.SOURCE, 'target':'wasm32-unknown-emscripten', 'applyAfter':'verified-original-native-ecl',
                  'original': {'gitBlob':overlay.blob(self.original), **overlay.record(self.original)},
                  'derived':overlay.record(self.derived), 'patch':{'path':overlay.PATCH, **overlay.record(patch_bytes)}}
         save(self.root / overlay.DESCRIPTOR, value)
@@ -96,7 +98,7 @@ class OverlayEvidence(unittest.TestCase):
         self.revision = commit(self.root)
         self.before = verify(self.root, self.work, 'before')
         # Minimal ELF header, explicitly a synthetic provenance fixture.
-        self.host = b'\x7fELF\x01\x01' + b'\0' * 12 + b'\x03\x00' + b'synthetic-native-host'
+        self.host = b'\x7fELF\x02\x01' + b'\0' * 12 + b'\x3e\x00' + b'synthetic-native-host'
         write(self.work / overlay.HOST, self.host)
         write((self.work / overlay.HOST).parent.parent / 'lib/libecl.so', b'synthetic native ECL library')
         write(self.work / 'logs/host-ecl.sha256', (overlay.digest(self.host) + '  ' + str(self.work / overlay.HOST) + '\n').encode())
@@ -118,6 +120,7 @@ class OverlayEvidence(unittest.TestCase):
         licence = (self.work / 'sources/ecl/LICENSE').read_bytes()
         write(folder / 'LICENSE', licence)
         write(artifact / 'LICENSES/upstream/ecl/LICENSE', licence)
+        write(artifact / 'LICENSES/ECL-LICENSE.txt', licence)
         critical = [r for s in after['sources'] if s['name']=='maxima' for r in s['files'] if r['path'] in overlay.CRITICAL]
         recipe = {'revision':self.revision,'files':recipe_records(self.root)}
         for row in recipe['files']:
@@ -229,8 +232,25 @@ class OverlayEvidence(unittest.TestCase):
         with self.assertRaises(AssertionError): verify()
         environment['GITHUB_SHA'] = self.revision
         verify()
+        # The sidecar step runs the repository's own scripts against the fixture artifact.
+        sidecar_step = step('Compress every runtime file once and verify what a consumer decodes').replace('runtime/build/', str(ROOT / 'runtime/build') + '/')
+        subprocess.run(['bash', '-e', '-c', sidecar_step], cwd=self.root, env={**os.environ, **environment}, check=True, stdout=subprocess.PIPE)
         subprocess.run(['bash', '-e', '-c', step('Package the runtime and the source offer')],
                        cwd=self.root, env={**os.environ, **environment}, check=True, stdout=subprocess.PIPE)
+        record = json.loads((self.root / 'release/maxima-runtime-v1.json').read_text())
+        sidecar_archive = 'maxima-runtime-v1-compressed.tar'
+        self.assertIn(sidecar_archive, record['files'])
+        manifest = json.loads((artifact / 'manifest.json').read_text())
+        self.assertEqual([row['path'] for row in record['runtimeFiles']], sorted(row['path'] for row in manifest['runtimeAssets']))
+        with tarfile.open(self.root / 'release' / sidecar_archive) as archive:
+            names = {row.name for row in archive.getmembers() if row.isfile()}
+            self.assertEqual(names, {row[kind]['path'] for row in record['runtimeFiles'] for kind in ('gzip', 'br')})
+            for row in record['runtimeFiles']:
+                raw = (artifact / 'runtime' / row['path']).read_bytes()
+                self.assertEqual(row['raw'], {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()})
+                self.assertEqual(gzip.decompress(archive.extractfile(row['gzip']['path']).read()), raw)
+                self.assertEqual(hashlib.sha256(archive.extractfile(row['br']['path']).read()).hexdigest(), row['br']['sha256'])
+        self.assertEqual(record['compression']['gzip'], {'level': 9, 'mtime': 0})
         union = set()
         for name in ('maxima-runtime-v1.tar.gz', 'maxima-runtime-v1-sources.tar.gz'):
             with tarfile.open(self.root / 'release' / name) as archive:
@@ -287,7 +307,7 @@ class OverlayEvidence(unittest.TestCase):
         host.unlink()
         with self.assertRaises(FileNotFoundError):
             overlay.apply(self.root, self.work)
-        for body in [self.host + b'changed', b'not-ELF32']:
+        for body in [self.host + b'changed', b'not-ELF64', b'\x7fELF\x01\x01' + b'\0' * 12 + b'\x03\x00' + b'a 32-bit i386 host']:
             host.write_bytes(body)
             with self.assertRaises(AssertionError):
                 overlay.apply(self.root, self.work)
@@ -395,7 +415,7 @@ class OverlayEvidence(unittest.TestCase):
                     path.write_bytes(original)
         for relative, field, value in [('manifest.json','sourceIntegrity',{}),
                                        ('logs/target-source-overlay.json','recipeRevision','b'*40),
-                                       ('logs/target-source-overlay.json','nativeHost',{'path':overlay.HOST,'format':'ELF32-i386','sha256':'0'*64})]:
+                                       ('logs/target-source-overlay.json','nativeHost',{'path':overlay.HOST,'format':'ELF64-x86-64','sha256':'0'*64})]:
             with self.subTest(path=relative, field=field):
                 path = artifact / relative
                 original = path.read_bytes()
@@ -405,11 +425,52 @@ class OverlayEvidence(unittest.TestCase):
                 path.write_bytes(original)
 
 
+    def test_the_shipped_ecl_licence_text_must_be_the_pinned_ecls_own(self):
+        artifact = self.package_fixture()
+        path = artifact / 'LICENSES/ECL-LICENSE.txt'
+        for body in [path.read_bytes().replace(b'Fixture', b'Older fixture'), b'  Copyright (c) 2019-2024 Daniel Kochma\xc5\x84ski\n']:
+            with self.subTest(body=body[:40]):
+                original = path.read_bytes()
+                path.write_bytes(body if body != original else body + b' ')
+                with self.assertRaises(AssertionError):
+                    overlay.verify_packaged(artifact, self.root)
+                path.write_bytes(original)
+        overlay.verify_packaged(artifact, self.root)
+
+
 class ReviewedDescriptor(unittest.TestCase):
     def test_exact_descriptor_and_patch_are_bound_to_current_configuration(self):
         value = overlay.descriptor(ROOT)
-        self.assertEqual(value['original']['sha256'], 'd7492e257e5dc9a143bb86461686b6f3e030b1d741c93c31ab645a9f74d2f5d7')
-        self.assertEqual(value['revision'], 'e4bdb2e5b1e444e1773032a53650773848f4d6cd')
+        self.assertEqual(value['original']['sha256'], '055b0ebc8926609cc246c47ab32aa76ede45c2aef3ca7af82c81cd03977cdc4e')
+        self.assertEqual(value['original']['gitBlob'], '4fa5e22860faea85e951866a40aace0fd3ef25a9')
+        self.assertEqual(value['revision'], 'b32625bd4044b14eb73ddd32b01dd05359163f25')
+        self.assertEqual(value['derived']['sha256'], 'dca66f659a39bf2b036513e2ae1394fcca76824d2096a7a9c016952b85f880a1')
+        self.assertEqual(value['patch']['sha256'], hashlib.sha256((ROOT / overlay.PATCH).read_bytes()).hexdigest())
+
+    def test_patch_is_the_two_upstream_commits_for_ecl_860_and_gives_the_upstream_file(self):
+        # The patch is a backport, not a local change: the descriptor names the two upstream ECL commits, and the file the patch
+        # derives from the pinned ECL's alloc_2.d is the one at upstream commit 5953cb05 (git blob 513f4b34).
+        value = overlay.descriptor(ROOT)
+        up = value['upstream']
+        self.assertEqual([c['commit'] for c in up['commits']], ['d834d6a90a6c6437118c55985013159d47c7390a', '5953cb05b5780a93fc3c8242b85f84b5a28e5e68'])
+        self.assertEqual(up['issue'], 'https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/860')
+        self.assertEqual(up['derivedGitBlob'], '513f4b34c6a95b8cb319e7f722048779c764d955')
+        self.assertEqual(set(value['derived']), {'bytes', 'sha256'}, 'the application proof compares exactly bytes and sha256')
+        text = (ROOT / overlay.PATCH).read_text()
+        added = [l[1:] for l in text.splitlines() if l.startswith('+') and not l.startswith('+++')]
+        removed = [l[1:] for l in text.splitlines() if l.startswith('-') and not l.startswith('---')]
+        self.assertEqual(sum(l.lstrip().startswith('ECL_push_all(') for l in added), 9)
+        self.assertEqual(sum('GC_push_all(' in l for l in removed) + sum('GC_push_conditional(' in l for l in removed), 9)
+        self.assertTrue(any('GC_push_all_eager' in l for l in added) and any('#ifdef ECL_THREADS' in l for l in added))
+        self.assertFalse(any('CTM' in l for l in added), 'the backport carries no local comment')
+        # Applied to the original bytes it must give the declared derived bytes and the upstream git blob.
+        # The original file: the pinned archive's, when a build checkout or CTM_ECL_ORIGINAL_ALLOC_2 provides it.
+        original_path = Path(os.environ.get('CTM_ECL_ORIGINAL_ALLOC_2') or ROOT / '.cache/runtime-build/sources/ecl' / overlay.SOURCE)
+        if not original_path.is_file():
+            self.skipTest('the pinned ECL archive file is not here (set CTM_ECL_ORIGINAL_ALLOC_2); runtime-build.yml runs it with the file and fails on a skip')
+        # derive() is what the build runs: it replays the patch on the original and compares bytes and sha256 with the descriptor.
+        derived = overlay.derive(ROOT, original_path.read_bytes())
+        self.assertEqual(hashlib.sha1(b'blob %d\0' % len(derived) + derived).hexdigest(), '513f4b34c6a95b8cb319e7f722048779c764d955')
 
 
 if __name__ == '__main__':

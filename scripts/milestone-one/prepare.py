@@ -17,6 +17,8 @@ PIN = "9e042dc5e57a1636be64ca5d08910c9af5ff1371"
 if subprocess.check_output(["git", "-C", str(CTM), "rev-parse", "HEAD"], text=True).strip() != PIN:
     raise RuntimeError("Wrong ctm-checkers source revision")
 sys.path.insert(0, str(CTM / "tools/stack_native"))
+sys.path.insert(0, str(ROOT / "runtime/precompiled"))
+import older_stack_compat
 runner = importlib.import_module("native_compliance.maxima_runner")
 fixture_path = CTM / "tests/stack/native_compliance/fixtures.json"
 fixture = json.loads(fixture_path.read_text())
@@ -73,7 +75,8 @@ for sha in ("10d323311b7f39fb7b092dd10ce75f7d8632f525", "33383047af39c204bf44428
         raise RuntimeError("Missing STACK library version")
     # printf writes protocol records to the character stream; print may use
     # the browser-specific displayOutput hook instead of stdout.
-    batch = "m1_print(ex):=printf(true,\"~%~a~%\",ex)$\n:lisp (trace maxima::$load)\n" + batch.replace("print(", "m1_print(")
+    # The older pin declares two associativities together, which Maxima 5.50 rejects (runtime/precompiled/older_stack_compat.py).
+    batch = "m1_print(ex):=printf(true,\"~%~a~%\",ex)$\n:lisp (trace maxima::$load)\n" + older_stack_compat.batch_line(sha) + batch.replace("print(", "m1_print(")
     sources = []
     for path in sorted((source / "stack/maxima").rglob("*")):
         if path.is_file() and path.suffix in (".mac", ".lisp"):

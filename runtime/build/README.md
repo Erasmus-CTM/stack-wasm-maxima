@@ -1,11 +1,19 @@
 The production profile proposal is `ecl-oz-maxima-oz`: -Oz for ECL and Maxima, with flatten-before-spill collector rooting and local-count cleanup. See [acceptance](PRODUCTION-ACCEPTANCE.md) and the [selection/repair evidence](../../measurements/2026-10-25-maxima-oz-selection/README.md). Source-loaded STACK remains the default; compiled bundles are opt-in. The draft descriptions below are retained historical context.
 
-The current draft also carries the exact target-only ECL root-scanner overlay
-described in [ECL-ROOT-OVERLAY.md](ECL-ROOT-OVERLAY.md). It changes one ECL source
-file after the original native ECL32 host is installed. Original archives and
-the three Maxima build inputs remain unchanged; sourceIntegrity declares the
-derived target source explicitly. This draft has no fresh full-build parity
-acceptance and does not establish the original crash's caller or any speedup.
+runtime-v4 builds the port's current Maxima and ECL (see `pins.json`) with one declared ECL source change:
+the upstream fix for ECL issue 860, two upstream commits (`d834d6a9`, `5953cb05`) backported unchanged as
+`patches/ecl-root-scanner.patch` and described in [ECL-ROOT-OVERLAY.md](ECL-ROOT-OVERLAY.md). They make the collector's
+root-range pushes in `src/c/alloc_2.d` eager on a build without threads, which fixes the "Unexpected mark stack overflow"
+abort that the pinned ECL still has (its branch predates upstream's merge of 20 November 2026; drop the patch when the port
+rebases). That is a different defect from the one `flatten` repairs: the pinned ECL itself links every wasm target
+with `-sBINARYEN_EXTRA_PASSES=flatten,spill-pointers,...` (the port's commit
+`b32625bd4044`), and runtime-v3's production profile already applied `flatten`
+through `gcSpillPasses`, so flatten is unchanged. `compiler-profiles.json` records the
+pinned list as `pinnedEclGcPasses`, and the compiler evidence requires the pinned
+ECL's configure and the executed Binaryen run to show exactly it. The native host ECL,
+which the port's Makefile now builds as a generic x86-64 host (runtime-v3's was a
+32-bit ECL32 host), is built from original source before the overlay is applied;
+`source_overlay.py` records it and proves that it stays unchanged.
 
 The compiler experiment is described in [COMPILER-EXPERIMENTS.md](COMPILER-EXPERIMENTS.md).
 Its scoped ECL flags are experimental; the preceding no-gnuplot report below
@@ -23,12 +31,12 @@ available; no old evidence is presented as a result of this configuration.
 Maxima, ECL, Emscripten, SDK archives, both STACK revisions and notices remain
 exactly pinned. `pins.json` has no gnuplot source and no build patch. The
 port's Maxima and ECL sources at their pins and the STACK sources are unchanged by this configuration
-(the declared ECL overlay is described at the top of this file).
+(the one declared ECL overlay of the top of this file is the only exception).
 
 ## Build and artifact
 
 The port's unchanged Makefile (`wasm/Makefile` of the pinned Maxima port, Marius
-Gerbershagen's Emscripten port at `gitlab.com/mgerbershagen/maxima`) builds native ECL32, native Maxima, cross ECL,
+Gerbershagen's Emscripten port at `gitlab.com/mgerbershagen/maxima`) builds a native x86-64 ECL host, native Maxima, cross ECL,
 main Wasm, share/index and loader files. Its optional-module targets impose an
 artificial plot prerequisite. Their actual ASDF systems depend only on
 `maxima/core`, so `build.sh` invokes the pinned port's

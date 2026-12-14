@@ -1,0 +1,8 @@
+[
+  "string(?\\*load\\-verbose\\*)",
+  "string(integrate(x^2,x))",
+  "string(?\\*load\\-verbose\\*)",
+  "string(solve(x^2-1,x))",
+  "string(limit(sin(x)/x,x,0))",
+  "block([r],r:errcatch(mean([1,2,3,4])),string([r,error]))"
+]

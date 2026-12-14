@@ -1,0 +1,1802 @@
+[
+ {
+  "group": "ctm-checkers/corpus",
+  "rel": "ctm-checkers/examples/stack/corpus/AlgMap-10-1.xml",
+  "question": "AlgMap-10.1",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/corpus",
+  "rel": "ctm-checkers/examples/stack/corpus/AlgMap-12-1.xml",
+  "question": "AlgMap-12.1",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/corpus",
+  "rel": "ctm-checkers/examples/stack/corpus/AlgMap-2-5.xml",
+  "question": "AlgMap-2.5",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/corpus",
+  "rel": "ctm-checkers/examples/stack/corpus/AlgMap-6-7.xml",
+  "question": "AlgMap-6.7",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/corpus",
+  "rel": "ctm-checkers/examples/stack/corpus/AlgMap-7-1.xml",
+  "question": "AlgMap-7.1",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/corpus",
+  "rel": "ctm-checkers/examples/stack/corpus/AlgMap-7-10.xml",
+  "question": "AlgMap-7.10",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/corrected",
+  "rel": "ctm-checkers/examples/stack/corrected/AlgMap-2-5.xml",
+  "question": "AlgMap-2.5 (corrected teaching copy)",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/corrected",
+  "rel": "ctm-checkers/examples/stack/corrected/AlgMap-6-4.xml",
+  "question": "AlgMap-6.4 (corrected teaching copy)",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/probes",
+  "rel": "ctm-checkers/examples/stack/probes/quiet.xml",
+  "question": "quiet-facform",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/probes",
+  "rel": "ctm-checkers/examples/stack/probes/twoparts.xml",
+  "question": "two-parts",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/supplement",
+  "rel": "ctm-checkers/examples/stack/supplement/checkanswertype.xml",
+  "question": "checkanswertype-kinds",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/supplement",
+  "rel": "ctm-checkers/examples/stack/supplement/score-modes.xml",
+  "question": "score-modes",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/supplement",
+  "rel": "ctm-checkers/examples/stack/supplement/teacher-answer-clash.xml",
+  "question": "teacher-answer-clash",
+  "before": "not-passing"
+ },
+ {
+  "group": "ctm-checkers/top",
+  "rel": "ctm-checkers/examples/stack/course-b-rank-pivots.xml",
+  "question": "Rank and pivot columns of B",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/top",
+  "rel": "ctm-checkers/examples/stack/finite-collections.xml",
+  "question": "Finite scalar collections",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/top",
+  "rel": "ctm-checkers/examples/stack/symmetric-positive-definite-prt.xml",
+  "question": "Hermitian symmetry and positive definiteness separately",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/upstream",
+  "rel": "ctm-checkers/examples/stack/upstream/algmap-6-1.xml",
+  "question": "AlgMap-6.1",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-checkers/upstream",
+  "rel": "ctm-checkers/examples/stack/upstream/bodmas.xml",
+  "question": "1.1.4.T2 BODMAS",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-stack/native-questions",
+  "rel": "native-questions/fixed-matrix.xml",
+  "question": "A fixed matrix",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-stack/native-questions/jsxgraph",
+  "rel": "native-questions/jsxgraph/3_Two-way_binding_what_does_that_mean.xml",
+  "question": "3. \"Two-way binding\", what does that mean?",
+  "before": "pass"
+ },
+ {
+  "group": "ctm-stack/native-questions/jsxgraph",
+  "rel": "native-questions/jsxgraph/HELM_27.3.2.10_volume_of_prism_task.xml",
+  "question": "Solid prism (from HELM: 27.3.2.10 volume of prism task)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/03-Addition-and-subtraction-of-fractions/AlgMap-3-4.xml",
+  "question": "AlgMap-3.4",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/04-Multiplication-and-division-of-fractions/AlgMap-4-13.xml",
+  "question": "AlgMap-4.13",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/04-Multiplication-and-division-of-fractions/AlgMap-4-2.xml",
+  "question": "AlgMap-4.2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/04-Multiplication-and-division-of-fractions/AlgMap-4-3.xml",
+  "question": "AlgMap-4.3",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/06-Simplifying-algebraic-expressions/AlgMap-6-4.xml",
+  "question": "AlgMap-6.4",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/07-Removing-brackets/AlgMap-7-8.xml",
+  "question": "AlgMap-7.8",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/08-Algebraic-fractions/AlgMap-8-1.xml",
+  "question": "AlgMap-8.1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/08-Algebraic-fractions/AlgMap-8-9.xml",
+  "question": "AlgMap-8.9",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/10-Expressions-single-term-common-factors/AlgMap-10-5.xml",
+  "question": "AlgMap-10.5",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/11-Rearranging-algebraic-formulae/AlgMap-11-10.xml",
+  "question": "AlgMap-11.10",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/11-Rearranging-algebraic-formulae/AlgMap-11-2.xml",
+  "question": "AlgMap-11.2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/13-Factorising-algebraic-expressions/AlgMap-13-1-.xml",
+  "question": "AlgMap-13.1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/13-Factorising-algebraic-expressions/AlgMap-13-21.xml",
+  "question": "AlgMap-13.21",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/14-Algebraic-fractions-involving-factorising/AlgMap-14-5.xml",
+  "question": "AlgMap-14.5",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/15-Quadratic-equations/AlgMap-15-3.xml",
+  "question": "AlgMap-15.3",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Algebra-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Algebra-Refresher/Partial-Fractions/Diagnostic_ALG-SPF_1.xml",
+  "question": "Diagnostic_ALG-SPF_1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_01/CR-Diff-01-basic-1-e.xml",
+  "question": "CR-Diff-01-basic-1.e",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_01/CR-Diff-01-basic-1-h.xml",
+  "question": "CR-Diff-01-basic-1.h",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_01/CR-Diff-01-basic-2-g.xml",
+  "question": "CR-Diff-01-basic-2.g",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_02/CR-Diff-02-linearity-2-c.xml",
+  "question": "CR-Diff-02-linearity-2.c",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_02/CR-Diff-02-linearity-3-a.xml",
+  "question": "CR-Diff-02-linearity-3.a",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_03/CR-Diff-03-higher-1-c.xml",
+  "question": "CR-Diff-03-higher-1.c",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_03/CR-Diff-03-higher-1-j.xml",
+  "question": "CR-Diff-03-higher-1.j",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_04/CR-Diff-04-product-2-b.xml",
+  "question": "CR-Diff-04-product-2.b",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_05/CR-Diff-05-quotient-2-d.xml",
+  "question": "CR-Diff-05-quotient-2.d",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_05/CR-Diff-05-quotient-3-d.xml",
+  "question": "CR-Diff-05-quotient-3.d",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Diff_09/CR-Diff-09-misc-5-b.xml",
+  "question": "CR-Diff-09-misc-5.b",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_10/CR-Int-10-basic-1-d.xml",
+  "question": "CR-Int-10-basic-1.d",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_11/CR-Int-11-linearity-2-f.xml",
+  "question": "CR-Int-11-linearity-2.f",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_11/CR-Int-11-linearity-3-f.xml",
+  "question": "CR-Int-11-linearity-3.f",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_12/CR-Int-12-definite-1-g.xml",
+  "question": "CR-Int-12-definite-1.g",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_13/CR-Int-13-parts-4-a.xml",
+  "question": "CR-Int-13-parts-4.a",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_14/CR-Int-14-substitution-1-i.xml",
+  "question": "CR-Int-14-substitution-1.i",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_14/CR-Int-14-substitution-2-a.xml",
+  "question": "CR-Int-14-substitution-2.a",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_14/CR-Int-14-substitution-6-a.xml",
+  "question": "CR-Int-14-substitution-6.a",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_15/CR-Int-15-partialfrac-3-b.xml",
+  "question": "CR-Int-15-partialfrac-3.b",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_17/CR-Int-17-misc-03.xml",
+  "question": "CR-Int-17-misc-03",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Calculus-Refresher",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Calculus-Refresher/CR_Int_17/CR-Int-17-misc-04.xml",
+  "question": "CR-Int-17-misc-04",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Doc-Examples",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Doc-Examples/Authoring-Docs/Presenting_strings.xml",
+  "question": "Presenting \"strings\"",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Doc-Examples",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/Free-text-input/Free-text_with_extractors.xml",
+  "question": "Eigenvalues and vectors of 3*3 matrices (free-text)",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Doc-Examples",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs/JSXGraph-examples/Algebra/FAC_3.2.1_Find_k_line_tangent_to_parabola_from_graph.xml",
+  "question": "Parabola (from FAC 3.2.1 Find k - line tangent to parabola, from graph)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Doc-Examples",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs/JSXGraph-examples/Calculus/FAC_4.1.1_Forming_integrals_to_represent_areas.xml",
+  "question": "Area under graph (from FAC: 4.1.1 Forming integrals to represent areas)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Doc-Examples",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs/JSXGraph-examples/Calculus/FAC_4.3.2_Upper_and_lower_bounds_for_1x_on_e_pi.xml",
+  "question": "Area under 1/x (from FAC: 4.3.2 Upper and lower bounds for 1/x on [e,pi])",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Doc-Examples",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs/JSXGraph-examples/Calculus/HELM_27.2.1.2_Functions_as_Limits_of_Integration_Task.xml",
+  "question": "Double integral over a non-rectangular area (from HELM: 27.2.1.2 Functions as Limits of Integration Task)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Doc-Examples",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs/JSXGraph-examples/Meclib/QA_05_fb_bar.xml",
+  "question": "QA 05 fb_bar unit test",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Doc-Examples",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs/JSXGraph-examples/Meclib/questions-MO-STACK_22_FBD.xml",
+  "question": "STACK 22 FBD",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Doc-Examples",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs/JSXGraph-examples/Meclib/quiz-FBD-Workshop_2024.xml",
+  "question": "FBD Workshop SP 0",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Features",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Features/input-type-sample-questions/Free-text_input.xml",
+  "question": "Free-text",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Features",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Features/input-type-sample-questions/Numerical_input_min_sf.xml",
+  "question": "Numerical input (min sf)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Features",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Features/input-type-sample-questions/Radio.xml",
+  "question": "Radio",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Features",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Features/input-type-sample-questions/Radio_compact.xml",
+  "question": "Radio (compact)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course/top/30-33-Questions-not-in-quizzes/30-3-LU-Decomposition/HELM-30-3-E1a-LU-Decomposition-2x2.xml",
+  "question": "HELM 30.3 E1a LU-Decomposition 2x2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course/top/30-33-Questions-not-in-quizzes/31-2-Numerical-Integration/HELM-31-2-E2-Composite-trapezium-rule,-intervals.xml",
+  "question": "HELM 31.2 E2 Composite trapezium rule, intervals",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course/top/30-33-Questions-not-in-quizzes/31-4-Nonlinear-Equations/HELM-31-4-E2-Newton-Raphson.xml",
+  "question": "HELM 31.4 E2 Newton-Raphson",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course/top/30-33-Questions-not-in-quizzes/32-5-Hyperbolic-PDEs/HELM-32-5-E2-Wave-equation,-Two-first-timesteps.xml",
+  "question": "HELM 32.5 E2 Wave equation, Two first timesteps",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course/top/30-33-Questions-not-in-quizzes/33-1-Two-point-Boundary-Value-Problems/HELM-33-1-E2-BVP-System-of-Equations.xml",
+  "question": "HELM 33.1 E2 BVP System of Equations",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_10_3-the-exponential-form-of-a-complex-number/top/Default-for-10-3/10-3-2-4-Finding-the-exponential-form.xml",
+  "question": "10.3.2.4 Finding the exponential form",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_11_1-introducing-differentiation/top/Default-for-11-1/11-1-3-differentiate-intro.xml",
+  "question": "11.1.3 differentiate intro",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_11_3-higher-derivatives/top/Default-for-11-3/11-3-2e-exercise-y-y-.xml",
+  "question": "11.3.2e exercise y'' & y'''",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_11_3-higher-derivatives/top/Default-for-11-3/not-in-quiz-11-3-2j-exercise-evaluating-y-y-.xml",
+  "question": "not in quiz 11.3.2j exercise evaluating y'' & y'''",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_11_5-the-chain-rule/top/Default-for-11-5/11-5-2a-task-diff-f(g).xml",
+  "question": "11.5.2a task diff f(g)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_11_5-the-chain-rule/top/Default-for-11-5/11-5-2b-task-diff-f(g).xml",
+  "question": "11.5.2b task diff f(g)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_12_1-tangents-and-normals/top/Default-for-12-1/12-1-3-2-The-tangent-line-to-a-curve-exponential.xml",
+  "question": "12.1.3.2 The tangent line to a curve: exponential",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_13_2-definite-integrals/top/Default-for-13-2/13-2-2-4-Find-definite-integrals.xml",
+  "question": "13.2.2.4 Find definite integrals",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_13_5-substitution-and-partial-fractions/top/Default-for-13-5/13-5-3-5-Integrals-and-logarithms.xml",
+  "question": "13.5.3.5 Integrals and logarithms",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_13_6-integration-of-trigonometric-functions/top/Default-for-13-6/13-6-1-4-T-Integrate-after-trigonometric-indentity.xml",
+  "question": "13.6.1.4 T Integrate after trigonometric indentity",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_13_6-integration-of-trigonometric-functions/top/Default-for-13-6/13-6-3-4-T-Wallis-s-formula.xml",
+  "question": "13.6.3.4 T Wallis's formula",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_14_1-integration-as-the-limit-of-a-sum/top/Default-for-14-1/Interactive-JSX---Rectangles-Single-PRT.xml",
+  "question": "Interactive JSX - Rectangles Single PRT",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_14_2-the-mean-value-and-the-root-mean-square-value/top/Default-for-14-2/14-2-1-2-Mean-value-of-a-function.xml",
+  "question": "14.2.1.2 Mean value of a function",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_15_2-calculating-centres-of-mass/top/Default-for-15-2/15-2-1-4-Calculating-centre-of-mass-rod-with-2-masses.xml",
+  "question": "15.2.1.4 Calculating centre of mass rod with 2 masses",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_15_2-calculating-centres-of-mass/top/Default-for-15-2/15-2-2-5-y-coord-of-COM-of-lamina-by-horizontal-strips.xml",
+  "question": "15.2.2.5 y coord of COM of lamina by horizontal strips",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_17-1-conic-sections/top/Default-for-17-1/17-1-1-2-Deriving-the-cartesian-equation.xml",
+  "question": "17.1.1.2 Deriving the cartesian equation",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_17-2-polar-coordinates/top/Default-for-17-2/17-2-1-2-Polar-to-Cartesian-coordinates.xml",
+  "question": "17.2.1.2 Polar to Cartesian coordinates",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_17-3-parametric-curves/top/Default-for-17-3/17-3-3-5-Tangent-to-Parametric-Curve-Exercise.xml",
+  "question": "17.3.3.5 Tangent to Parametric Curve Exercise",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_19_1-modelling-with-differential-equations/top/Default-for-19-1/L10-1-Q04-Order-DE.xml",
+  "question": "L10.1 Q04 Order DE",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_19_2-first-order-differential-equations/top/Default-for-19-2/19-2-4-2-Solve-an-exact-equation.xml",
+  "question": "19.2.4.2 Solve an exact equation",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_19_3-second-order-differential-equations/top/Default-for-19-3/19-3-2-8-Complementary-Func-Ex1.xml",
+  "question": "19.3.2.8 Complementary Func Ex1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_19_4-applications-of-differential-equations/top/Default-for-19-4/19-4-2-5-Task---Find-solution-for-x.xml",
+  "question": "19.4.2.5 Task - Find solution for x",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_1-mathematical-notation-and-symbols/top/Default-for-1-1/1-1-4-4-Modulus-and-Factorials.xml",
+  "question": "1.1.4.4 Modulus and Factorials",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_2-indices/top/Default-for-1-2/1-2-2-5-Simplify-indices.xml",
+  "question": "1.2.2.5  Simplify indices",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_3-simplification-and-factorisation/top/Default-for-1-3/1-3-3-3-Removing-2-sets-of-brackets.xml",
+  "question": "1.3.3.3 Removing 2 sets of brackets",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_3-simplification-and-factorisation/top/Default-for-1-3/1-3-5-2-Factorising-quadratics-with-a-x^2.xml",
+  "question": "1.3.5.2 Factorising quadratics with a*x^2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_4-arithmetic-of-algebraic-fractions/top/Default-for-1-4/1-4-1-13-Simplifying-simple-algebraic-fractions.xml",
+  "question": "1.4.1.13 Simplifying simple algebraic fractions",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_4-arithmetic-of-algebraic-fractions/top/Default-for-1-4/1-4-2-5-Fraction-multiplication.xml",
+  "question": "1.4.2.5 Fraction multiplication",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_4-arithmetic-of-algebraic-fractions/top/Default-for-1-4/1-4-2-7-Write-as-one-fraction.xml",
+  "question": "1.4.2.7 Write as one fraction",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_4-arithmetic-of-algebraic-fractions/top/Default-for-1-4/1-4-2-8-Divide-fractions-1.xml",
+  "question": "1.4.2.8 Divide fractions 1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_4-arithmetic-of-algebraic-fractions/top/Default-for-1-4/1-4-3-2-Add-fractions-1.xml",
+  "question": "1.4.3.2 Add fractions 1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_5-formulae-and-transposition/top/Default-for-1-5/1-5-2-11-Substitution-with-Units.xml",
+  "question": "1.5.2.11 Substitution with Units",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_5-formulae-and-transposition/top/Default-for-1-5/1-5-2-4-Substitution.xml",
+  "question": "1.5.2.4 Substitution",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_1_5-formulae-and-transposition/top/Default-for-1-5/1-5-2-5-Substitution.xml",
+  "question": "1.5.2.5 Substitution",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_20_1-casual-functions/top/Default-for-20-1/20-1-3-2-Area-Under-the-Curve-of-Casual-Function.xml",
+  "question": "20.1.3.2 Area Under the Curve of Casual Function",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_20_1-casual-functions/top/Default-for-20-1/20-1-3-3-Area-Under-Casual-Function-(again).xml",
+  "question": "20.1.3.3 Area Under Casual Function (again)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_20_2-the-transform-and-its-inverse/top/Default-for-20-2/20-2-3-5-The-first-shift-theorem.xml",
+  "question": "20.2.3.5 The first shift theorem",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_20_4-solving-differential-equations/top/Default-for-20-4/20-4-2-2-Coupled-Diff-Eqs-Exercise.xml",
+  "question": "20.4.2.2 Coupled Diff Eqs Exercise",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_20_6-transfer-functions/top/Default-for-20-6/20-6-1-2-Transfer-Function-Exercise.xml",
+  "question": "20.6.1.2 Transfer Function Exercise",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_22_1-basic-concepts-of-eigenvalues-and-eigenvectors/top/Default-for-22-1/22-1-2-7-Eigenvalues-and-eigenvectors-of-a-3x3-matrix.xml",
+  "question": "22.1.2.7 Eigenvalues and eigenvectors of a 3x3 matrix",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_22_2-applications-of-eigenvalues-and-eigenvectors/top/Default-for-22-2/22-2-4-5-2nd-order-diff-exercises.xml",
+  "question": "22.2.4.5 2nd order diff exercises",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_22_3-repeated-eigenvalues-and-symmetric-matrices/top/Default-for-22-3/22-3-1-3-Diagonalisable-3x3-task.xml",
+  "question": "22.3.1.3 Diagonalisable 3x3 task",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_22_3-repeated-eigenvalues-and-symmetric-matrices/top/Default-for-22-3/22-3-2-13-3x3-Symmetric-Eigentask.xml",
+  "question": "22.3.2.13 3x3 Symmetric Eigentask",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_22_3-repeated-eigenvalues-and-symmetric-matrices/top/Default-for-22-3/22-3-2-2-Pick-symmetric-matrices.xml",
+  "question": "22.3.2.2 Pick symmetric matrices",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_22_3-repeated-eigenvalues-and-symmetric-matrices/top/Default-for-22-3/22-3-2-6-Symmetric-2x2-eigentask.xml",
+  "question": "22.3.2.6 Symmetric 2x2 eigentask",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_23_2-representing-periodic-functions/top/Default-for-23-2/23-2-2-3-int-sin-nt-cos-nt.xml",
+  "question": "23.2.2.3 int sin nt & cos nt",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_23_2-representing-periodic-functions/top/Default-for-23-2/23-2-6-3-fs-ex4-(new-question-version).xml",
+  "question": "23.2.6.3 fs ex4 (new question version)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_23_5-half-range-series/top/Default-for-23-5/23-5-1-2.xml",
+  "question": "23.5.1.2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_25_1-partial-differential-equations/top/Default-for-25-1/25-1-1-4-Auxiliary-equation-Exercise-1.xml",
+  "question": "25.1.1.4 Auxiliary equation Exercise 1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_27_1-introduction-to-surface-integrals/top/Default-for-27-1/27-1-4-5-Integrations-Over-Rectangular-Areas-Exercise.xml",
+  "question": "27.1.4.5 Integrations Over Rectangular Areas Exercise",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_27_1-introduction-to-surface-integrals/top/Default-for-27-1/27-1-4-8-Integration-Over-Rectangular-Areas-Exercise.xml",
+  "question": "27.1.4.8 Integration Over Rectangular Areas Exercise",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_27_1-introduction-to-surface-integrals/top/Default-for-27-1/27-1-5-2-Special-Cases-of-Double-Integrals-Task.xml",
+  "question": "27.1.5.2 Special Cases of Double Integrals Task",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_27_2-multiple-integrals-over-non-rectangular-regions/top/Default-for-27-2/27-2-1-2-Functions-as-Limits-of-Integration-Task.xml",
+  "question": "27.2.1.2 Functions as Limits of Integration Task",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_27_3-volume-integrals/top/Default-for-27-3/27-3-2-10-volume-of-prism-task.xml",
+  "question": "27.3.2.10 volume of prism task",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_27_3-volume-integrals/top/Default-for-27-3/27-3-4-10-cube-density.xml",
+  "question": "27.3.4.10 cube density",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_27_4-changing-coordinates/top/Default-for-27-4/27-4-4-5-Jacobian-of-Transformation.xml",
+  "question": "27.4.4.5 Jacobian of Transformation",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_28_2-differential-vector-calculus/top/Default-for-28-2/28-2-1-7-Angle-between-curves-by-normal-vector.xml",
+  "question": "28.2.1.7 Angle between curves by normal vector",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_28_2-differential-vector-calculus/top/Default-for-28-2/28-2-3-16-Velocity-and-curl-of-a-river.xml",
+  "question": "28.2.3.16 Velocity and curl of a river",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_28_2-differential-vector-calculus/top/Default-for-28-2/28-2-6-21-task-on-various-vector-field-calculations.xml",
+  "question": "28.2.6.21 task on various vector field calculations",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_29_2-surface-and-volume-integrals/top/Default-for-29-2/29-2-1-3-triangle-surface-integral.xml",
+  "question": "29.2.1.3 triangle surface integral",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_29_3-integral-vector-theorems/top/Default-for-29-3/29-3-1-3-Stokes-Theorem-Exercise.xml",
+  "question": "29.3.1.3 Stokes' Theorem Exercise",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_29_3-integral-vector-theorems/top/Default-for-29-3/29-3-1-5-Stokes-Theorem-Triangle-Exercise.xml",
+  "question": "29.3.1.5 Stokes' Theorem Triangle Exercise",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_29_3-integral-vector-theorems/top/Default-for-29-3/29-3-2-5-Broken-Gauss-Theorem-in-cylindrical-polar-coordinates.xml",
+  "question": "29.3.2.5 Broken Gauss' Theorem in cylindrical polar coordinates",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_1-basic-concepts-of-functions/top/Default-for-2-1/2-1-2-4-Evaluate-value-of-function-2.xml",
+  "question": "2.1.2.4 Evaluate value of function 2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_1-basic-concepts-of-functions/top/Default-for-2-1/2-1-3-5-Composite-function-4.xml",
+  "question": "2.1.3.5 Composite function 4",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_4-characterising-functions/top/Default-for-2-4/2-4-4-4-Frequency-from-period.xml",
+  "question": "2.4.4.4 Frequency from period",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_5-the-straight-line/top/Default-for-2-5/2-5-1-3-The-linear-function-task-2,-vertical-intercept-.xml",
+  "question": "2.5.1.3 The linear function: task 2, vertical intercept.",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_5-the-straight-line/top/Default-for-2-5/2-5-2-2-Line-through-two-points-task.xml",
+  "question": "2.5.2.2 Line through two points task",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_5-the-straight-line/top/Default-for-2-5/2-5-2-3-Gradient-(two-cases)-(NOT-IN-QUIZ).xml",
+  "question": "2.5.2.3 Gradient (two cases) (NOT IN QUIZ)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_6-the-circle/top/Default-for-2-6/2-6-1-7-Write-eq-of-cirlce.xml",
+  "question": "2.6.1.7 Write eq of cirlce",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_6-the-circle/top/Default-for-2-6/2-6-3-7-State-circle-eq.xml",
+  "question": "2.6.3.7 State circle eq",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_7-some-common-functions/top/Default-for-2-7/2-7-1-6-Polynomial-state-degree-(NOT-IN-QUIZ).xml",
+  "question": "2.7.1.6 Polynomial state degree (NOT IN QUIZ)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_7-some-common-functions/top/Default-for-2-7/2-7-2-4-Study-the-graph-of-a-rational-function-2.xml",
+  "question": "2.7.2.4 Study the graph of a rational function 2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_2_7-some-common-functions/top/Default-for-2-7/2-7-2-6-The-poles-of-rational-functions.xml",
+  "question": "2.7.2.6 The poles of rational functions",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_35_3-addition-and-multiplication-laws-of-probability/top/Default-for-35-3/35-3-3-7-Exercise-6.xml",
+  "question": "35.3.3.7 Exercise 6",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_36_1-describing-data-/top/Default-for-36-1/36-1-4-5-Frequency-table,-histogram.xml",
+  "question": "36.1.4.5 Frequency table, histogram",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_36_2-exploring-data/top/Default-for-36-2/36-2-2-2-(for-Edinburgh)-Outliers-task.xml",
+  "question": "36.2.2.2 (for Edinburgh) Outliers: task",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_36_2-exploring-data/top/Default-for-36-2/36-2-3-2-Exercises-task1.xml",
+  "question": "36.2.3.2 Exercises: task1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_36_2-exploring-data/top/Default-for-36-2/36-2-3-3-Exercises-Task-2.xml",
+  "question": "36.2.3.3 Exercises Task 2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_37_1-discrete-probability-distributions/top/Default-for-37-1/37-1-4-2-three-coin-toss.xml",
+  "question": "37.1.4.2 three-coin toss",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_37_1-discrete-probability-distributions/top/Default-for-37-1/37-1-5-5-clock-cycle.xml",
+  "question": "37.1.5.5 clock cycle",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_37_2-the-binomial-distribution/top/Default-for-37-2/(not-in-quiz)-37-2-3-12-A-service-engineer-can-be-called.xml",
+  "question": "(not in quiz) 37.2.3.12 A service engineer can be called",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_37_2-the-binomial-distribution/top/Default-for-37-2/(not-in-quiz)-37-2-3-13-Five-machines-in-a-factory.xml",
+  "question": "(not in quiz) 37.2.3.13  Five machines in a factory",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_37_3-the-poisson-distribution/top/Default-for-37-3/(not-in-quiz)-37-3-3-8-The-Poisson-Process-Absent-staff.xml",
+  "question": "(not in quiz) 37.3.3.8 The Poisson Process: Absent staff",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_38_1-continuous-probability-distributions/top/Default-for-38-1/38-1-1-6-Cumulative-Distribution-Function.xml",
+  "question": "38.1.1.6 Cumulative Distribution Function",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_38_1-continuous-probability-distributions/top/Default-for-38-1/38-1-2-3-Darts.xml",
+  "question": "38.1.2.3 Darts",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_38_2-the-uniform-distribution/top/Default-for-38-2/38-2-1-2-Find-the-mean,-standard-deviation-and-cumulative-distribution-function.xml",
+  "question": "38.2.1.2 Find the mean, standard deviation and cumulative distribution function",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_38_3-the-exponential-distribution/top/Default-for-38-3/38-3-2-2-Properties-of-the-density-function-(not-in-quiz).xml",
+  "question": "38.3.2.2 Properties of the density function (not in quiz)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_38_3-the-exponential-distribution/top/Default-for-38-3/38-3-3-1-Plots-of-the-probability-distribution-function.xml",
+  "question": "38.3.3.1 Plots of the probability distribution function",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_3_1-solving-linear-equations/top/Default-for-3-1/3-1-2-13-Solve-general-linear.xml",
+  "question": "3.1.2.13 Solve general linear",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_3_2-solving-quadratic-equations/top/Default-for-3-2/3-2-2-2-Solve-the-quadratic-equation-(integer-roots).xml",
+  "question": "3.2.2.2 Solve the quadratic equation (integer roots)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_3_2-solving-quadratic-equations/top/Default-for-3-2/3-2-4-2-Possible-modification-Using-the-Quadratic-Formula.xml",
+  "question": "3.2.4.2 Possible modification Using the Quadratic Formula",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_3_4-solving-simultaneus-linear-equations/top/Default-for-3-4/3-4-1-6-Write-and-solve-simultaneous.xml",
+  "question": "3.4.1.6 Write and solve simultaneous",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_3_4-solving-simultaneus-linear-equations/top/Default-for-3-4/3-4-1-9-Use-a-graph-to-solve-simultaneous.xml",
+  "question": "3.4.1.9 Use a graph to solve simultaneous",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_3_5-solving-inequalities/top/Default-for-3-5/3-5-3-2_Task_Negative-part-of-a-quadratic-function.xml",
+  "question": "3.5.3.2_Task_Negative part of a quadratic function",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_43_1-regression/top/Default-for-43-1/43-1-2-7-predict-cost.xml",
+  "question": "43.1.2.7 predict cost",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_43_1-regression/top/Default-for-43-1/43-1-4-4-fake-the-data.xml",
+  "question": "43.1.4.4 fake the data",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_43_2-correlation/top/Default-for-43-2/43-2-1-1-Pearson-r.xml",
+  "question": "43.2.1.1 Pearson r",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_43_2-correlation/top/Default-for-43-2/43-2-1-3-Spearman-R.xml",
+  "question": "43.2.1.3 Spearman R",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_4_1-right---angled-triangles/top/Default-for-4-1/4-1-3-7-Find-distance.xml",
+  "question": "4.1.3.7 Find distance",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_4_3-trigonometric-identities/top/Default-for-4-3-Trigonometric-Identities/4-3-5-3-product-of-sines-as-sum-of-sines-(NOT-IN-QUIZ).xml",
+  "question": "4.3.5.3 product of sines as sum of sines (NOT IN QUIZ)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_4_5-applications-of-trigonometry-to-waves/top/Default-for-4-5/4-5-4-1-Exercise-1-Amp-and-Phase.xml",
+  "question": "4.5.4.1 Exercise 1 Amp and Phase",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_4_5-applications-of-trigonometry-to-waves/top/Default-for-4-5/4-5-4-5-Exercise-5-Temp.xml",
+  "question": "4.5.4.5 Exercise 5 Temp",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_4_5-applications-of-trigonometry-to-waves/top/Default-for-4-5/4-5-4-6-Exercise-6-(NOT-IN-QUIZ,-as).xml",
+  "question": "4.5.4.6 Exercise 6 (NOT IN QUIZ, as)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_6_2-the-hyperbolic-functions/top/Default-for-6-2/6-2-2-2-cosh^2-sinh^2.xml",
+  "question": "6.2.2.2 cosh^2-sinh^2",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_6_3-logarithms/top/Default-for-6-3/6-3-4-2-Computing-logs-arbitrary-base.xml",
+  "question": "6.3.4.2 Computing logs arbitrary base",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_6_3-logarithms/top/Default-for-6-3/6-3-5-6-Simplify-exercise-2(d).xml",
+  "question": "6.3.5.6 Simplify exercise 2(d)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_6_4-the-logarithmic-function/top/Default-for-6-4/6-4-3-2-Chemical-Reaction-1.xml",
+  "question": "6.4.3.2 Chemical Reaction 1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_7_1-introduction-to-matrices/top/Default-for-7-1/7-1-2-5-Symmetric-Matrices.xml",
+  "question": "7.1.2.5 Symmetric Matrices",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_7_2-matrix-multiplication/top/Default-for-7-2/7-2-3-3-Task2-Multiplying-by-zero.xml",
+  "question": "7.2.3.3 Task2: Multiplying by zero",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_7_2-matrix-multiplication/top/Default-for-7-2/7-2-7-1-Exercise-1-(long)-NOT-IN-QUIZ.xml",
+  "question": "7.2.7.1 Exercise 1 (long) NOT IN QUIZ",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_7_3-determinants/top/Default-for-7-3/7-3-3-2-Evaluate-a-4x4-determinant.xml",
+  "question": "7.3.3.2 Evaluate a 4x4 determinant",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_7_4-the-inverse-of-a-matrix/top/Default-for-7-4/7-4-2-3-Which-2-x-2-matrix-has-an-inverse-.xml",
+  "question": "7.4.2.3 Which 2 x 2 matrix has an inverse?",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_7_4-the-inverse-of-a-matrix/top/Default-for-7-4/7-4-3-2-Inverse-of-3-x-3-matrix-─-Gauss-elimination-method.xml",
+  "question": "7.4.3.2 Inverse of 3 x 3 matrix ─ Gauss elimination method",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_8_2-solution-by-inverse-matrix-method/top/Default-for-8-2/8-2-2-2-Exercise-2x2-linear-system-infinitely-many-solutions.xml",
+  "question": "8.2.2.2 Exercise 2x2 linear system infinitely many solutions",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_8_2-solution-by-inverse-matrix-method/top/Default-for-8-2/8-2-2-3-Exercise-2x2-linear-system-no-solutions.xml",
+  "question": "8.2.2.3 Exercise 2x2 linear system no solutions",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_9_1-basic-concepts-of-vectors/top/Default-for-9-1/9-1-5-2-Multiplying-vectors-by-scalars-and-simplfying.xml",
+  "question": "9.1.5.2 Multiplying vectors by scalars and simplfying",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_9_2-cartesian-components-of-vectors/top/Default-for-9-2/9-2-2-3-Points,-position-vectors-and-vectors-between-points-(3D).xml",
+  "question": "9.2.2.3 Points, position vectors and vectors between points (3D)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_9_3-the-scalar-product/top/Default-for-9-3/9-3-2-3-The-scalar-product.xml",
+  "question": "9.3.2.3  The scalar product",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/HELM",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/HELM/Course_quiz_9_5-lines-and-planes/top/Default-for-9-5/9-5-4-1-Vectors-in-a-plane,-Exercise-[alt].xml",
+  "question": "9.5.4.1 Vectors in a plane, Exercise [alt]",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-01---Quadratic-functions-and-their-graphs/1-0-6-(Discriminant-Positive).xml",
+  "question": "1.0.6 (Discriminant: Positive)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-01---Quadratic-functions-and-their-graphs/1-1-8-(Factorising-coefficient-1-negative-roots).xml",
+  "question": "1.1.8 (Factorising coefficient 1 negative roots)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-01---Quadratic-functions-and-their-graphs/1-2-15-(Solve-by-quadratic-formula-y).xml",
+  "question": "1.2.15 (Solve by quadratic formula y)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-01---Quadratic-functions-and-their-graphs/1-3-20-(Line-tangent-to-parabola).xml",
+  "question": "1.3.20 (Line tangent to parabola)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-01---Quadratic-functions-and-their-graphs/1-3-7-(Find-x-intercepts-concave-upwards).xml",
+  "question": "1.3.7 (Find x-intercepts concave upwards)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-01---Quadratic-functions-and-their-graphs/PT-1-8-(Find-x-intercepts-concave-upwards).xml",
+  "question": "PT.1.8 (Find x-intercepts concave upwards)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-02---Polynomials,-functions,-graphs-and-their-inverses/2-0-2-(Identifying-coefficients-positive).xml",
+  "question": "2.0.2 (Identifying coefficients positive)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-02---Polynomials,-functions,-graphs-and-their-inverses/2-0-3-(Identifying-coefficients-negative).xml",
+  "question": "2.0.3 (Identifying coefficients negative)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-02---Polynomials,-functions,-graphs-and-their-inverses/2-0-7-(Addition-of-Polynomials).xml",
+  "question": "2.0.7 (Addition of Polynomials)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-02---Polynomials,-functions,-graphs-and-their-inverses/2-1-11-(Division-cubic-over-linear-1).xml",
+  "question": "2.1.11 (Division cubic over linear 1)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-02---Polynomials,-functions,-graphs-and-their-inverses/2-2-11-(Find-quartic-from-graph-(scaffolded)).xml",
+  "question": "2.2.11 (Find quartic from graph (scaffolded))",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-02---Polynomials,-functions,-graphs-and-their-inverses/2-2-12-(Find-quartic-from-graph).xml",
+  "question": "2.2.12 (Find quartic from graph)",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-02---Polynomials,-functions,-graphs-and-their-inverses/2-3-22-(Spot-the-translated-graph).xml",
+  "question": "2.3.22 (Spot the translated graph)",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-02---Polynomials,-functions,-graphs-and-their-inverses/PT-2-8-(Which-is-graph-of-factored-cubic-).xml",
+  "question": "PT.2.8 (Which is graph of factored cubic?)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-03---Reasoning-and-writing-mathematical-arguments/3-3-4-(Contrapositive---even-quadratic).xml",
+  "question": "3.3.4 (Contrapositive - even quadratic)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-04---Exponential-and-logarithmic-functions/4-0-7-(Surds-as-powers).xml",
+  "question": "4.0.7 (Surds as powers)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-04---Exponential-and-logarithmic-functions/4-0-9-(Write-single-index).xml",
+  "question": "4.0.9 (Write single index)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-04---Exponential-and-logarithmic-functions/4-1-11-(Which-are-polynomials-).xml",
+  "question": "4.1.11 (Which are polynomials?)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-04---Exponential-and-logarithmic-functions/4-1-4-(Exponentials-algebraically-2).xml",
+  "question": "4.1.4 (Exponentials algebraically 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-04---Exponential-and-logarithmic-functions/4-2-18-(Change-of-base-to-e).xml",
+  "question": "4.2.18 (Change of base to e)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-04---Exponential-and-logarithmic-functions/4-3-19-(Growth---population).xml",
+  "question": "4.3.19 (Growth - population)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-04---Exponential-and-logarithmic-functions/PT-4-2-(Surds-as-powers).xml",
+  "question": "PT.4.2 (Surds as powers)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-04---Exponential-and-logarithmic-functions/PT-4-7-(Quadratic-exponentials).xml",
+  "question": "PT.4.7 (Quadratic exponentials)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-05---Trigonometric-functions/5-0-17-(Solve-tan-trig-equation).xml",
+  "question": "5.0.17 (Solve tan trig equation)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-05---Trigonometric-functions/5-2-23-(Double-angle-cos^4---sin^4).xml",
+  "question": "5.2.23 (Double angle cos^4 - sin^4)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-05---Trigonometric-functions/5-3-13-(Identify-tan-from-graph).xml",
+  "question": "5.3.13 (Identify tan from graph)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-05---Trigonometric-functions/5-4-5-(Find-equation-of-sin-wave).xml",
+  "question": "5.4.5. (Find equation of sin wave)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-05---Trigonometric-functions/5-4-8-(Find-distance-bearing).xml",
+  "question": "5.4.8 (Find distance bearing)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-05---Trigonometric-functions/5-4-9-(Find-distance-bearing-2).xml",
+  "question": "5.4.9 (Find distance bearing 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-05---Trigonometric-functions/PT-5-1-(Sine-using-calculator).xml",
+  "question": "PT.5.1 (Sine using calculator)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-05---Trigonometric-functions/PT-5-6-(cos-of-double-angle).xml",
+  "question": "PT.5.6 (cos of double angle)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/6-0-15-(Convert-expanded-to-centre-radius-form-rational).xml",
+  "question": "6.0.15 (Convert expanded to centre radius form rational)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/6-1-14-(Find-intersection-points-of-circle-and-line).xml",
+  "question": "6.1.14 (Find intersection points of circle and line)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/6-1-2-(Find-centre-and-radius-of-circle).xml",
+  "question": "6.1.2 (Find centre and radius of circle)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/6-1-21-(Is-expanded-equation-a-circle).xml",
+  "question": "6.1.21 (Is expanded equation a circle)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/6-2-18-(Area-from-circumference).xml",
+  "question": "6.2.18 (Area from circumference)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/6-2-21-(Complete-circle-information).xml",
+  "question": "6.2.21 (Complete circle information)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/6-2-7-(Arc-length-from-circumference).xml",
+  "question": "6.2.7 (Arc length from circumference)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/6-4-9-(Find-force-on-runner).xml",
+  "question": "6.4.9 (Find force on runner)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/PT-6-10-(Parametrize-circle).xml",
+  "question": "PT.6.10 (Parametrize circle)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-06---The-Circle/PT-6-7-(Spot-the-parametric-curve).xml",
+  "question": "PT.6.7 (Spot the parametric curve)",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-07---Simultaneous-Equations/7-0-9-(Two-linear-sim-eqns-with-fractions).xml",
+  "question": "7.0.9 (Two linear sim. eqns with fractions)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-07---Simultaneous-Equations/7-2-12-(Linear-programming-cabinets-2).xml",
+  "question": "7.2.12 (Linear programming cabinets 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-07---Simultaneous-Equations/7-3-10-(Scalar-multiplication-2).xml",
+  "question": "7.3.10 (Scalar multiplication 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-07---Simultaneous-Equations/7-3-22-(Inverse-of-2-by-2-matrix-2).xml",
+  "question": "7.3.22 (Inverse of 2 by 2 matrix 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-07---Simultaneous-Equations/PT-7-2-(Write-sim-eqns-with-matrices).xml",
+  "question": "PT.7.2 (Write sim. eqns. with matrices)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-07---Simultaneous-Equations/PT-7-9-(Multiplying-square-matrices-3-by-3).xml",
+  "question": "PT.7.9 (Multiplying square matrices 3 by 3)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-08---Arithmetic-and-geometric-sequences/8-0-11-(Compound-interest-sequence).xml",
+  "question": "8.0.11 (Compound interest sequence)",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-08---Arithmetic-and-geometric-sequences/8-0-24-(Rationalise-hence-find-limit).xml",
+  "question": "8.0.24 (Rationalise hence find limit)",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-08---Arithmetic-and-geometric-sequences/8-1-7-(Write-arithmetic-sequence).xml",
+  "question": "8.1.7 (Write arithmetic sequence)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-08---Arithmetic-and-geometric-sequences/8-2-10-(Find-upper-lim-and-expr,-twice).xml",
+  "question": "8.2.10 (Find upper lim and expr, twice)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-08---Arithmetic-and-geometric-sequences/8-4-5-(Limit-of-geometric-series-2).xml",
+  "question": "8.4.5 (Limit of geometric series 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-08---Arithmetic-and-geometric-sequences/PT-8-11-(Give-examples-with-properties).xml",
+  "question": "PT.8.11 (Give examples with properties)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-09---The-Binomial-theorem/9-0-9-(Find-entry-in-Pascal-2).xml",
+  "question": "9.0.9 (Find entry in Pascal 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-09---The-Binomial-theorem/9-2-8-(Expand-brackets-coefficient-of-y).xml",
+  "question": "9.2.8 (Expand brackets coefficient of y)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-09---The-Binomial-theorem/9-3-10-(Partial-fractions-2-linear-factors-(b-complete-final-two-steps)).xml",
+  "question": "9.3.10 (Partial fractions 2 linear factors (b: complete final two steps))",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-09---The-Binomial-theorem/9-3-15-(Partial-fractions-1lin-1quad).xml",
+  "question": "9.3.15 (Partial fractions 1lin 1quad)",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-09---The-Binomial-theorem/9-3-9-(Partial-fractions-2-linear-factors-(a-complete-the-final-step)).xml",
+  "question": "9.3.9 (Partial fractions 2 linear factors (a: complete the final step))",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-09---The-Binomial-theorem/9-4-11-(Find-Binomial-probability-borrowing-money).xml",
+  "question": "9.4.11 (Find Binomial probability borrowing money)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-09---The-Binomial-theorem/9-4-8-(Find-Binomial-probability-3).xml",
+  "question": "9.4.8 (Find Binomial probability 3)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/10-0-18-(Finding-gradient-of-tangent-at-a-point-one-power).xml",
+  "question": "10.0.18 (Finding gradient of tangent at a point one power)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/10-0-20-(Finding-gradient-of-tangent-at-a-point-power---const).xml",
+  "question": "10.0.20 (Finding gradient of tangent at a point power - const)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/10-0-21-(Finding-gradient-of-tangent-at-a-point-polyn).xml",
+  "question": "10.0.21 (Finding gradient of tangent at a point polyn)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/10-2-13-(Tangent-lines-2).xml",
+  "question": "10.2.13 (Tangent lines 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/10-2-6-(ODE-2).xml",
+  "question": "10.2.6 (ODE 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/10-2-8-(Second-deriv-of-quartic).xml",
+  "question": "10.2.8 (Second deriv of quartic)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/10-3-14-(Definite-integral-power-2).xml",
+  "question": "10.3.14 (Definite integral power 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/10-3-28-(Given-integral-facts,-evaluate-others-(using-limits)).xml",
+  "question": "10.3.28 (Given integral facts, evaluate others (using limits))",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/10-3-32-(Definite-integral-wrt-y-(quadratic)-CR-Int-12-definite-3).xml",
+  "question": "10.3.32 (Definite integral wrt y (quadratic) CR-Int-12-definite-3)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Introductory-Mathematics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Introductory-Mathematics/Week-10---Calculus-Concepts/PT-10-2-(Finding-limits-quad-over-quad-2).xml",
+  "question": "PT.10.2 (Finding limits quad over quad 2)",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Syntax_practice",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Syntax_practice/Syntax-Equation.xml",
+  "question": "Syntax-Equation",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Syntax_practice",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Syntax_practice/Syntax-Rational-Expression.xml",
+  "question": "Syntax-Rational-Expression",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Syntax_practice",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Syntax_practice/Syntax-floating-point.xml",
+  "question": "Syntax-floating-point",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Syntax_practice",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Syntax_practice/Syntax-trigonometry.xml",
+  "question": "Syntax-trigonometry",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Templates",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Templates/MCQ-example-multiselqnalpha.xml",
+  "question": "MCQ_example_multiselqnalpha",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/Calculus/Derivatives/Diff_Chain_2.xml",
+  "question": "Diff_Chain_2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/Calculus/Derivatives/Diff_Product_1.xml",
+  "question": "Diff_Product_1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/Calculus/First-Order-ODE/1st-Order-ODE-1-sep.xml",
+  "question": "1st-Order-ODE-1-sep",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/Calculus/Integration/Int_Reciprocal_1.xml",
+  "question": "Int_Reciprocal_1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/Complex-Numbers/Complex_cube_roots.xml",
+  "question": "Complex roots/unsorted multi-input answers",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/Complex-Numbers/text_4_complex-De_Moivres.xml",
+  "question": "text_4_complex-De Moivre's",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/Limits/Limits_2a.xml",
+  "question": "Limits_2a",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/LinearAlgebra/EigenVectVal/Eigenvalues-vectors-3-3.xml",
+  "question": "Eigenvalues and vectors of 3*3 matrices.",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/LinearAlgebra/Matrix-Calculations/Matrices_4.xml",
+  "question": "Matrices_4",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/LinearAlgebra/Matrix-Calculations/Matrices_Add_1.xml",
+  "question": "Matrices_Add_1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/LinearAlgebra/Proof/Proof-dot-product.xml",
+  "question": "Dot product formula proof comprehension",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/LinearAlgebra/Proof/Proof-gaps-linear-dependence.xml",
+  "question": "Span proof",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/LinearAlgebra/Vector-Spaces/Subspace_Dimension_1.xml",
+  "question": "Subspace_Dimension_1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/LinearAlgebra/Vector-Spaces/Vector_1.xml",
+  "question": "Vector_1",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/LinearAlgebra/Vector-Spaces/Vector_2.xml",
+  "question": "Vector_2",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/LinearAlgebra/Vector-Spaces/Vector_3.xml",
+  "question": "Vector_3",
+  "before": "pass"
+ },
+ {
+  "group": "stack-library/Topics",
+  "rel": "moodle-qtype_stack/samplequestions/stacklibrary/Topics/Series/Maclaurin-Series/Series_3.xml",
+  "question": "Series_3",
+  "before": "pass"
+ },
+ {
+  "group": "stack-samplequestions/JSXGraph-behat.xml",
+  "rel": "moodle-qtype_stack/samplequestions/JSXGraph-behat.xml",
+  "question": "JSX behat test",
+  "before": "pass"
+ },
+ {
+  "group": "stack-samplequestions/importtest",
+  "rel": "moodle-qtype_stack/samplequestions/importtest/Course1/top/CR_Diff_01/CR-Diff-01-basic-2-g.xml",
+  "question": "CR-Diff-01-basic-2.g",
+  "before": "pass"
+ },
+ {
+  "group": "stack-samplequestions/importtest",
+  "rel": "moodle-qtype_stack/samplequestions/importtest/Course1/top/CR_Diff_01/CR-Diff-01-basic-2-h.xml",
+  "question": "CR-Diff-01-basic-2.h",
+  "before": "pass"
+ },
+ {
+  "group": "stack-samplequestions/importtest",
+  "rel": "moodle-qtype_stack/samplequestions/importtest/Course1/top/CR_Diff_01/CR-Diff-01-basic-3-e.xml",
+  "question": "CR-Diff-01-basic-3.e",
+  "before": "pass"
+ },
+ {
+  "group": "stack-samplequestions/importtest",
+  "rel": "moodle-qtype_stack/samplequestions/importtest/Course1_quiz_quiz-1/top/Default-for-Quiz-1/Matrix.xml",
+  "question": "Matrix",
+  "before": "pass"
+ },
+ {
+  "group": "stack-samplequestions/stackdemo",
+  "rel": "moodle-qtype_stack/samplequestions/stackdemo/20_multiple_properties.xml",
+  "question": "Assessing by mathematical properties",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-samplequestions/stackdemo",
+  "rel": "moodle-qtype_stack/samplequestions/stackdemo/35_odd_even_functions.xml",
+  "question": "Odd and even functions",
+  "before": "pass"
+ },
+ {
+  "group": "stack-samplequestions/stackdemo",
+  "rel": "moodle-qtype_stack/samplequestions/stackdemo/50_equivelence_reasoning.xml",
+  "question": "Quadratic Factorisation",
+  "before": "not-passing"
+ },
+ {
+  "group": "stack-samplequestions/stackdemo",
+  "rel": "moodle-qtype_stack/samplequestions/stackdemo/60_logic.xml",
+  "question": "Propositional logic",
+  "before": "pass"
+ },
+ {
+  "group": "stack-tests-fixtures",
+  "rel": "moodle-qtype_stack/tests/behat/old_question.xml",
+  "question": "Question without format fields",
+  "before": "pass"
+ },
+ {
+  "group": "stack-tests-fixtures",
+  "rel": "moodle-qtype_stack/tests/behat/sample_questions.xml",
+  "question": "test_3_matrix",
+  "before": "pass"
+ }
+]

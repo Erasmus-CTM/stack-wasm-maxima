@@ -1,0 +1,10 @@
+[
+  "block([r],r:errcatch(plot2d(sin(x),[x,0,1])),string(error))",
+  "block([r],r:errcatch(plot3d(x*y,[x,0,1],[y,0,1])),string(error))",
+  "block([r],r:errcatch(draw2d(explicit(x,x,0,1))),string(error))",
+  "block([r],r:errcatch(contour_plot(x*y,[x,0,1],[y,0,1])),string(error))",
+  "block([r],r:errcatch(plot2d([discrete,[[0,0],[1,1]]])),string(error))",
+  "block([r],r:errcatch(draw3d(explicit(x*y,x,0,1,y,0,1))),string(error))",
+  "block([r],r:errcatch(draw(gr2d(explicit(x,x,0,1)))),string(error))",
+  "block([r],r:errcatch(set_plot_option([gnuplot_term,png])),string(error))"
+]

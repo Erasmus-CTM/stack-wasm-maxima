@@ -275,6 +275,88 @@ class ReplayEnvelopeTests(unittest.TestCase):
         self.assertEqual(report["summary"]["presentationEquivalent"], 1)
         self.assertEqual(report["summary"]["unaccepted"], 0)
 
+    def test_a_failed_replay_names_the_first_differing_programs_in_its_output(self):
+        observations = [
+            {"index": 0, "operation": "prepare", "question": "A", "passed": True, "unacceptedDifferences": []},
+            {"index": 1, "operation": "prt", "question": "B", "passed": False,
+             "unacceptedDifferences": [{"nativeError": "CAS evaluation failed"}, {"path": "$.x"}]},
+            {"index": 2, "operation": "prt", "question": "C", "passed": False,
+             "unacceptedDifferences": [{"path": "$.y", "expected": "a" * 1000, "actual": "b"}]},
+        ]
+        lines = reference.describe_unaccepted(observations, limit=1)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("program 1 prt 'B': 2 field(s)", lines[0])
+        self.assertIn("CAS evaluation failed", lines[0])
+        both = reference.describe_unaccepted(observations)
+        self.assertEqual(len(both), 2)
+        self.assertLess(len(both[1]), 500)
+        self.assertEqual(reference.describe_unaccepted(observations[:1]), [])
+
+    def test_the_log_shows_both_results_of_a_differing_program(self):
+        rows = [{"index": 0, "passed": True, "wasm": 1, "native": 1, "unacceptedDifferences": []},
+                {"index": 1, "passed": False, "wasm": {"sequence": {"valid": True}}, "native": {"sequence": {"valid": False}},
+                 "unacceptedDifferences": [{"path": "$.sequence.valid", "actual": True, "expected": False}]}]
+        lines = reference.describe_values(rows)
+        self.assertEqual(len(lines), 3)
+        self.assertIn('program 1 wasm result: {"sequence": {"valid": true}}', lines[0])
+        self.assertIn('program 1 native result: {"sequence": {"valid": false}}', lines[1])
+        self.assertIn('"path": "$.sequence.valid"', lines[2])
+        self.assertEqual(reference.describe_values(rows[:1]), [])
+        long = [{"index": 2, "passed": False, "wasm": "w" * 5000, "native": "n", "unacceptedDifferences": []}]
+        self.assertLess(len(reference.describe_values(long)[0]), 1600)
+
+    def test_the_native_log_excerpt_keeps_maxima_messages_and_drops_result_markers(self):
+        output = "CTMNATIVE-VERSION|5.50|2026\n\n -- an error. To debug this try: debugmode(true);\nCTMNATIVE-REFERENCE|0|[true,1]\n" + "x" * 900 + "\nCTMNATIVE-END|1\n"
+        lines = reference.log_excerpt(output)
+        self.assertEqual(lines[0], " -- an error. To debug this try: debugmode(true);")
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(len(lines[1]), 300)
+        self.assertEqual(len(reference.log_excerpt("e\n" * 100)), 30)
+
+    def test_the_same_source_replay_selects_the_bytecodes_compiler_and_the_independent_one_does_not(self):
+        base = {"HOME": "/home/x", "PATH": "/bin"}
+        self.assertEqual(reference.native_environment(False, None, base), base)
+        with tempfile.TemporaryDirectory() as directory:
+            userdir = Path(directory) / "userdir"
+            selected = reference.native_environment(True, userdir, base)
+            self.assertEqual({key: value for key, value in selected.items() if key != "MAXIMA_USERDIR"}, base)
+            self.assertEqual(selected["MAXIMA_USERDIR"], str(userdir))
+            text = (userdir / "maxima-init.lisp").read_text(encoding="utf-8")
+            self.assertIn("(ext:install-bytecodes-compiler)", [line for line in text.splitlines() if not line.startswith(";")])
+        self.assertNotIn("MAXIMA_USERDIR", base)
+        with self.assertRaises(ValueError):
+            reference.native_environment(True, None, base)
+
+    def test_the_replay_runs_the_native_process_with_the_selected_environment(self):
+        seen = []
+
+        def fake_run(command, **options):
+            seen.append(options.get("env"))
+            raise RuntimeError("stop after the first process")
+
+        for flag, expected in ((False, False), (True, True)):
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                report_path = root / "browser.json"
+                report_path.write_text(json.dumps({"passed": True, "runtime": {"stackRevision": reference.STACK_SHA, "stackLibraryVersion": "1"},
+                                                   "programs": [{"operation": "prepare", "question": "q", "expression": "1", "result": 1},
+                                                                {"operation": "validate", "question": "q", "expression": "1", "result": 1},
+                                                                {"operation": "prt", "question": "q", "expression": "1", "result": 1}]}))
+                with patch.object(reference.subprocess, "run", fake_run), \
+                        patch.object(reference.subprocess, "check_output", lambda command, **options: reference.STACK_SHA if "rev-parse" in command else "5.50"), \
+                        patch.object(reference.shutil, "which", lambda name: "/bin/true"), \
+                        patch.object(reference, "checked_stack_files", lambda source: []):
+                    arguments = ["native-reference.py", "--browser-report", str(report_path), "--stack-source", str(root),
+                                 "--output", str(root / "out")] + (["--bytecodes-compiler"] if flag else [])
+                    with patch.object(sys, "argv", arguments):
+                        reference.main()
+                report = json.loads((root / "out/native-reference.json").read_text(encoding="utf-8"))
+                self.assertEqual(report["nativeCompiler"], "ecl-bytecodes" if flag else "default")
+        self.assertNotIn("MAXIMA_USERDIR", seen[0] or {})
+        self.assertEqual(Path(seen[1]["MAXIMA_USERDIR"]).name, "maxima-userdir")
+        self.assertFalse(Path(seen[1]["MAXIMA_USERDIR"]).is_relative_to(reference.BYTECODES_INIT.parents[3]),
+                         "Maxima's compiled-file cache must not land in the repository")
+
 
 if __name__ == "__main__":
     unittest.main()

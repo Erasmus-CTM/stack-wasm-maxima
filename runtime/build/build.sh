@@ -46,11 +46,12 @@ cd "$MAXIMA"
 cd "$MAXIMA/wasm"
 # Build a fresh host on this cold runner. Bootstrap ECL runs during its own
 # build; record the installed host hash before using it for cross compilation.
+# The pinned recipe builds a generic native (x86-64) host ECL.
 make -f "$MAKE_RECIPE" -j2 "$ECL_TO_RUN"
 sha256sum "$ECL_TO_RUN" > "$WORK/logs/host-ecl.sha256"
 file "$ECL_TO_RUN" | tee "$WORK/logs/host-format.txt"
-grep -Eq 'ELF 32-bit.*Intel 80386' "$WORK/logs/host-format.txt"
-"$ECL_TO_RUN" --norc --eval '(unless (= (integer-length most-positive-fixnum) 29) (ext:quit 65))' --eval '(format t "CTM-HOST-ECL|~a|~a~%" (lisp-implementation-version) (integer-length most-positive-fixnum))' --eval '(ext:quit)'
+grep -Eq 'ELF 64-bit.*x86-64' "$WORK/logs/host-format.txt"
+"$ECL_TO_RUN" --norc --eval '(unless (= (integer-length most-positive-fixnum) 61) (ext:quit 65))' --eval '(format t "CTM-HOST-ECL|~a|~a~%" (lisp-implementation-version) (integer-length most-positive-fixnum))' --eval '(ext:quit)'
 sha256sum --check "$WORK/logs/host-ecl.sha256"
 # The native compiler was built from original source. Only now derive the
 # target ECL source, preserving the unchanged upstream Maxima build inputs.

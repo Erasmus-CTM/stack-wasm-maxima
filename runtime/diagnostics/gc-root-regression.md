@@ -1,5 +1,6 @@
 The collector root-capacity fixture builds the unmodified BDWGC 8.2.8 bundled
-at ECL commit `e4bdb2e5b1e444e1773032a53650773848f4d6cd`. Its driver verifies the
+at ECL commit `b32625bd4044b14eb73ddd32b01dd05359163f25` (the same 321 files, byte for byte, as at the
+runtime-v3 pin `e4bdb2e5b1e444e1773032a53650773848f4d6cd`). Its driver verifies the
 complete 321-file collector tree before and after execution. It requires Linux,
 Python 3, GCC, make, and the pristine `src/bdwgc` directory from that pin.
 

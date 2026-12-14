@@ -1,0 +1,7 @@
+{
+ "block([r],r:errcatch(load(\"descriptive\")),string([r,error]))": {
+  "reason": "A program may not load a library file: the runtime refuses, and the refusal names the share directory, whose name is the Maxima version (branch_5_49_base_90_g813903d33 on runtime-v3, 5.50.0_88_g81ab11aba on runtime-v4). Only these two exact outputs are accepted: a release in which the load succeeds, or fails in other words, is a failure.",
+  "v3": "ERR Maxima state could not be restored: Error: a library file loaded during the program: /share/maxima/branch_5_49_base_90_g813903d33/share/descriptive/descriptive.mac, /share/maxima/branch_5_49_base_90_g813903d33/share/descriptive/descriptive_util.lisp",
+  "v4": "ERR Maxima state could not be restored: Error: a library file loaded during the program: /share/maxima/5.50.0_88_g81ab11aba/share/descriptive/descriptive.mac, /share/maxima/5.50.0_88_g81ab11aba/share/descriptive/descriptive_util.lisp"
+ }
+}

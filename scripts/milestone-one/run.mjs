@@ -7,6 +7,8 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { loadOwnedRuntime } from '../../runtime/build/runtime-source.mjs';
+import { retargetShare } from '../../runtime/build/inventory.mjs';
+import { withPlotProbes, plotStubs, checkPlotStubs } from './plot-stubs.mjs';
 import { requireCompiledEntryReads } from './result.mjs';
 import { checkPinned, informationalDrift } from './pinned-drift.mjs';
 
@@ -27,10 +29,12 @@ const allAssets = [...lock.assets, ...supplement.assets];
 const expected = new Map(runtimeURLs.map(url => [new URL(url).pathname, allAssets.find(asset => asset.url === url)]));
 const owned = await loadOwnedRuntime(process.env.CTM_MAXIMA_RUNTIME_SOURCE, root);
 if (owned) {
-  for (const pathname of expected.keys()) if (!owned.records.has(pathname)&&!owned.omittedRuntimePaths.includes(pathname.slice(1))) throw new Error('Missing required owned runtime file: ' + pathname);
+  for (const pathname of expected.keys()) if (!owned.records.has(retargetShare(pathname, owned.maximaVersion))&&!owned.omittedRuntimePaths.includes(pathname.slice(1))) throw new Error('Missing required owned runtime file: ' + pathname);
   expected.clear();
   for (const [pathname, record] of owned.records) expected.set(pathname, record);
 }
+// The owned no-gnuplot runtime carries the plotting stubs; its session must answer every plotting probe with their message.
+const stubbed = Boolean(owned?.startup.includes('CTM plotting unavailable; use JSXGraph.'));
 const served = new Map();
 const declaredPaths = new Set();
 const requestedPaths = new Set();
@@ -125,10 +129,14 @@ try {
     try {
       await page.goto(address);
       result = await page.evaluate(({ files, batch, served }) => window.runMilestoneOne({ files, batch, served }),
-        { files: compiled?.files || version.files, batch: (owned?.startup||'')+version.batch,
+        { files: compiled?.files || version.files, batch: (owned?.startup||'')+(stubbed ? withPlotProbes(version.batch) : version.batch),
           served: owned ? [...expected.keys()] : null });
     } catch (error) { result = { ok: false, error: String(error.stack || error), stdout: '' }; }
     if (owned) result.runtimeBuild = owned.provenance;
+    if (stubbed) {
+      try { result.plotStubs = checkPlotStubs(plotStubs(result.stdout || '')); }
+      catch (error) { result.plotStubs = plotStubs(result.stdout || ''); if (result.ok) { result.ok = false; result.error = String(error.message); } }
+    }
     result.browser = browser.version();
     result.stackRevision = version.stackRevision;
     result.sourceRevision = process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();

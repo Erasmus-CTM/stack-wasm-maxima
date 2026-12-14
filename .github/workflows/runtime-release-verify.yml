@@ -1,0 +1,256 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Verify the runtime that a consumer will actually receive, after it is released and before any repository is re-pinned to it.
+#
+# runtime-release.yml rebuilds the runtime from source, so the released bytes are not the bytes of an earlier build run. This workflow
+# takes the published release assets (input `tag`) and, on the extracted bytes, checks the hashes and sidecars, replays the programs and
+# the numeric and module probes against the released runtime-v3, and runs the garbage-collection reproducer, a deep-recursion smoke probe (it
+# passes with and without the ECL 860 backport) and stacksecure. Every check fails the job; there is no report-only step here.
+# The same checks run on a candidate build artifact (inputs `run` and `name`) so the workflow itself can be tried before a release exists.
+# Order of a release: runtime-release.yml, then this workflow with the new tag, then the re-pin of runtime/release.json and of the consumers.
+name: Verify a runtime release before re-pinning
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag whose published assets are verified (for example runtime-v4)
+        type: string
+        required: false
+      run:
+        description: Candidate instead of a release, the runtime-build.yml run id
+        type: string
+        required: false
+      name:
+        description: Candidate instead of a release, the artifact name (owned-runtime-...)
+        type: string
+        required: false
+  push:
+    # A study branch can try the workflow on a candidate from its request file; the committed file starts nothing on any other branch.
+    branches: ['study/**']
+    paths:
+      - runtime/diagnostics/v4-study/verify-request.json
+permissions:
+  contents: read
+  actions: read
+env:
+  CTM_STACK_COMMIT: 192b078bad2b40fa65d0c6ad03ea677b23946434
+  STUDY: runtime/diagnostics/v4-study
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/ctm-stack
+          ref: ${{ env.CTM_STACK_COMMIT }}
+          path: ctm-stack
+          sparse-checkout: |
+            _extensions/ctm-stack/native
+            tests/native/accepted-programs.json.gz
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: maths/moodle-qtype_stack
+          ref: 0172e3c36d1cd865cc897f855149437b2a0e5357
+          path: stack-4.15.0
+          sparse-checkout: stack/maxima
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: maths/moodle-qtype_stack
+          ref: 33383047af39c204bf4442802a058f8b918b2b1b
+          path: stack-pin
+          sparse-checkout: stack/maxima
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: What is verified
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_RUN: ${{ inputs.run }}
+          INPUT_NAME: ${{ inputs.name }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          tag, run, name = os.environ.get('INPUT_TAG', ''), os.environ.get('INPUT_RUN', ''), os.environ.get('INPUT_NAME', '')
+          if not (tag or run):
+              request = json.load(open('runtime/diagnostics/v4-study/verify-request.json'))
+              tag, run, name = request.get('tag', ''), str(request.get('run', '') or ''), request.get('name', '')
+          assert bool(tag) != bool(run), 'Name either a release tag or a build run and artifact, not both and not neither'
+          if tag:
+              assert tag.replace('-', '').replace('.', '').isalnum(), tag
+          else:
+              assert run.isdigit() and name.startswith('owned-runtime-') and name.replace('-', '').replace('_', '').replace('.', '').isalnum(), (run, name)
+          with open(os.environ['GITHUB_ENV'], 'a') as out:
+              out.write(f'VERIFY_TAG={tag}\nVERIFY_RUN={run}\nVERIFY_NAME={name}\n')
+          print('verifying', tag or f'candidate {name} of run {run}')
+          PY
+      - name: Fetch the released runtime-v3 (the comparison)
+        run: |
+          set -euo pipefail
+          mkdir -p v3-release v3
+          gh release download runtime-v3 --repo "$GITHUB_REPOSITORY" --dir v3-release --pattern 'maxima-runtime-v3.tar.gz' --pattern 'maxima-runtime-v3.json'
+          tar -xzf v3-release/maxima-runtime-v3.tar.gz -C v3
+      - name: The released assets, their hashes and the record
+        if: ${{ env.VERIFY_TAG != '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p release rt sidecars
+          gh release download "$VERIFY_TAG" --repo "$GITHUB_REPOSITORY" --dir release
+          ls -l release
+          (cd release && sha256sum -c SHA256SUMS)
+          tar -xzf "release/maxima-$VERIFY_TAG.tar.gz" -C rt
+          tar -xf "release/maxima-$VERIFY_TAG-compressed.tar" -C sidecars
+          python3 -I - <<'PY'
+          import hashlib, json, os, pathlib
+          tag = os.environ['VERIFY_TAG']
+          record = json.loads(pathlib.Path(f'release/maxima-{tag}.json').read_text())
+          assert record['tag'] == tag, record['tag']
+          manifest_bytes = pathlib.Path('rt/manifest.json').read_bytes()
+          assert hashlib.sha256(manifest_bytes).hexdigest() == record['runtimeManifestSha256'], 'The manifest differs from the release record'
+          manifest = json.loads(manifest_bytes)
+          assert manifest['sourcePins'] == record['sourcePins'], 'The record and the manifest name different sources'
+          assert record['compilerProfile'] == manifest['compilerProfile']['name'] == 'ecl-oz-maxima-oz', 'The released profile is not the production profile'
+          rows = {row['path']: row for row in record['runtimeFiles']}
+          assert set(rows) == {a['path'] for a in manifest['runtimeAssets']}, 'The record lists other runtime files than the manifest'
+          for path, row in rows.items():
+              body = pathlib.Path('rt/runtime', path).read_bytes()
+              assert hashlib.sha256(body).hexdigest() == row['raw']['sha256'] and len(body) == row['raw']['bytes'], path
+          for name, entry in record['files'].items():
+              body = pathlib.Path('release', name).read_bytes()
+              assert hashlib.sha256(body).hexdigest() == entry['sha256'] and len(body) == entry['bytes'], name
+          # The sidecar description that runtime-release.yml built from the same rows.
+          rows_list = record['runtimeFiles']
+          total = lambda key: sum(r[key]['bytes'] for r in rows_list)
+          pathlib.Path('sidecars/sidecars.json').write_text(json.dumps({'schema': 1, 'codec': record['compression'],
+              'totals': {'files': len(rows_list), 'rawBytes': total('raw'), 'gzipBytes': total('gzip'), 'brotliBytes': total('br')}, 'files': rows_list}))
+          print('record, manifest, assets and', len(rows), 'runtime files agree')
+          PY
+          node runtime/build/release-sidecars.mjs verify rt sidecars
+          echo "RT=$PWD/rt" >> "$GITHUB_ENV"
+      - name: The sources of the release identify this repository's pins and the declared ECL overlay
+        if: ${{ env.VERIFY_TAG != '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-sources
+          tar -xzf "release/maxima-$VERIFY_TAG-sources.tar.gz" -C release-sources
+          python3 -I - <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path('.').resolve()
+          sys.path.insert(0, str(root / 'runtime/build'))
+          from toolchain_pins import effective_pins
+          from source_overlay import verify_manifest_identity
+          manifest = json.loads(pathlib.Path('rt/manifest.json').read_text())
+          assert manifest['sourcePins'] == effective_pins(root), 'The released runtime does not name the sources this commit pins'
+          verify_manifest_identity(manifest, root)
+          assert manifest['configuration'] == json.loads((root / 'runtime/build/configuration.json').read_text())
+          for part in ('sources', 'source-overlays', 'source-manifest.json', 'logs', 'recipe', 'build-recipes'):
+              assert (pathlib.Path('release-sources') / part).exists(), 'The source offer lacks ' + part
+          print('released manifest identifies the pinned sources and the declared overlay')
+          PY
+      - name: Fetch the candidate artifact
+        if: ${{ env.VERIFY_RUN != '' }}
+        run: |
+          set -euo pipefail
+          gh run download "$VERIFY_RUN" --repo "$GITHUB_REPOSITORY" --name "$VERIFY_NAME" --dir dl
+          test -f dl/.cache/runtime-build/artifact/manifest.json
+          node runtime/build/release-sidecars.mjs build dl/.cache/runtime-build/artifact sidecars
+          node runtime/build/release-sidecars.mjs verify dl/.cache/runtime-build/artifact sidecars
+          echo "RT=$PWD/dl/.cache/runtime-build/artifact" >> "$GITHUB_ENV"
+      - name: Set up the session files and the captured programs
+        run: |
+          set -euo pipefail
+          bash "$STUDY/setup.sh" ctm-stack work
+          echo "WORK=$PWD/work" >> "$GITHUB_ENV"
+          mkdir -p out
+          python3 "$STUDY/accepted-programs.py" ctm-stack/tests/native/accepted-programs.json.gz programs-source/test-results/milestone-three/browser.json
+          python3 - <<'PY'
+          import json, os
+          m = json.load(open(os.environ['RT'] + '/manifest.json'))
+          print('runtime files', len(m['runtimeAssets']), 'profile', m['compilerProfile']['name'], 'maxima', next(p['version'] for p in m['sourcePins']['sources'] if p['name'] == 'maxima'))
+          PY
+      - name: stacksecure.lisp of STACK 4.15.0 (the restricted functions must raise, and the runtime must answer as runtime-v3 does)
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          for side in v4:"$RT" v3:"$GITHUB_WORKSPACE/v3"; do
+            RT="${side#*:}" STK="$GITHUB_WORKSPACE/stack-4.15.0" STKREV=0172e3c3 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-stacksecure.json" > "$GITHUB_WORKSPACE/out/stacksecure-${side%%:*}.txt"
+          done
+          cat "$GITHUB_WORKSPACE/out/stacksecure-v4.txt"
+          cd "$GITHUB_WORKSPACE"
+          python3 -I - <<'PY'
+          import json
+          rows = dict(line.split('\t', 1) for line in open('out/stacksecure-v4.txt').read().splitlines() if '\t' in line and not line.startswith('READY'))
+          restricted = ['system("echo x")', 'eval_string_lisp("1")', 'cl_eval("1")', 'common_lisp("1")', 'to_cl("1")', 'oid_to_octets("1.2")']
+          for expression in restricted:
+              assert rows[expression].startswith('ERR '), (expression, rows[expression])
+          assert rows['2+2'] == '4', rows['2+2']
+          assert not rows['string(sin(%pi/12))'].startswith('ERR '), rows['string(sin(%pi/12))']
+          print('every restricted function raised; ordinary evaluation works')
+          PY
+          IDENTICAL_ERRORS=1 node "$STUDY/compare-probes.mjs" out/stacksecure-v3.txt v3 out/stacksecure-v4.txt v4
+      - name: Plotting entry points (the runtime's message, as on runtime-v3) at both STACK pins
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          for tree in stack-pin stack-4.15.0; do
+            RT="$RT" STK="$GITHUB_WORKSPACE/$tree" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-plots.json" > "$GITHUB_WORKSPACE/out/plots-v4-$tree.txt"
+            RT="$GITHUB_WORKSPACE/v3" STK="$GITHUB_WORKSPACE/$tree" node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-plots.json" > "$GITHUB_WORKSPACE/out/plots-v3-$tree.txt"
+            cat "$GITHUB_WORKSPACE/out/plots-v4-$tree.txt"
+            IDENTICAL_ERRORS=1 node "$GITHUB_WORKSPACE/$STUDY/compare-probes.mjs" "$GITHUB_WORKSPACE/out/plots-v3-$tree.txt" v3 "$GITHUB_WORKSPACE/out/plots-v4-$tree.txt" v4
+          done
+      - name: mean and the descriptive-statistics functions (as on runtime-v3)
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-question.json" > "$GITHUB_WORKSPACE/out/question-v4.txt"
+          RT="$GITHUB_WORKSPACE/v3" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-question.json" > "$GITHUB_WORKSPACE/out/question-v3.txt"
+          cat "$GITHUB_WORKSPACE/out/question-v4.txt"
+          node "$GITHUB_WORKSPACE/$STUDY/compare-probes.mjs" "$GITHUB_WORKSPACE/out/question-v3.txt" v3 "$GITHUB_WORKSPACE/out/question-v4.txt" v4 "$GITHUB_WORKSPACE/$STUDY/probes-question-accepted.json"
+      - name: Numeric, quadpack, slatec, integrate, limit, descriptive and answer-test probes, byte for byte against runtime-v3
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-numeric.json" > "$GITHUB_WORKSPACE/out/numeric-v4.txt"
+          RT="$GITHUB_WORKSPACE/v3" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node probe.mjs "$GITHUB_WORKSPACE/$STUDY/probes-numeric.json" > "$GITHUB_WORKSPACE/out/numeric-v3.txt"
+          wc -l "$GITHUB_WORKSPACE/out/numeric-v3.txt" "$GITHUB_WORKSPACE/out/numeric-v4.txt"
+          node "$GITHUB_WORKSPACE/$STUDY/compare-probes.mjs" "$GITHUB_WORKSPACE/out/numeric-v3.txt" v3 "$GITHUB_WORKSPACE/out/numeric-v4.txt" v4 "$GITHUB_WORKSPACE/$STUDY/probes-numeric-accepted.json" | tee "$GITHUB_WORKSPACE/out/numeric-compare.txt"
+      - name: The captured native programs, replayed here and on runtime-v3 (no program may differ)
+        run: |
+          set -euo pipefail
+          report="$PWD/programs-source/test-results/milestone-three/browser.json"
+          cd "$WORK"
+          RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-programs.mjs "$report" "$GITHUB_WORKSPACE/out/programs-v4.json"
+          RT="$GITHUB_WORKSPACE/v3" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-programs.mjs "$report" "$GITHUB_WORKSPACE/out/programs-v3.json"
+          node compare-programs.mjs "$report" "$GITHUB_WORKSPACE/out/programs-v3.json" v3 "$GITHUB_WORKSPACE/out/programs-v4.json" v4 | tee "$GITHUB_WORKSPACE/out/programs-compare.txt"
+          python3 -I - <<'PY'
+          import json
+          head = json.loads(open('../out/programs-compare.txt').readline())
+          assert head['programs'] >= 316, head
+          assert head['same'] == head['programs'], 'programs that differ: ' + json.dumps(head)
+          print('all', head['programs'], 'programs byte-identical on both runtimes')
+          PY
+      - name: GC reproducer under frequent collections
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node replay-gc.mjs 10000 1500 verified "$GITHUB_WORKSPACE/measurements/2026-10-25-maxima-oz-selection/caught-condition.json" | tee "$GITHUB_WORKSPACE/out/gc.txt"
+          python3 -I - <<'PY'
+          import json
+          row = json.loads(open('../out/gc.txt').read().strip().splitlines()[-1])
+          assert row['completed'] == row['iterations'] == 1500 and row['deviations'] == 0 and row['startFailures'] == 0 and not row['stoppedAfterDeviations'], row
+          print('no deviation in 1500 iterations at divisor 10000')
+          PY
+      - name: Deep recursion with a full collection at the bottom (smoke probe; not a check of the ECL 860 backport)
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          RT="$RT" STK="$GITHUB_WORKSPACE/stack-pin" STKREV=33383047 node mark-stack-probe.mjs 40,80,120,160,200,260,320,400 | tee "$GITHUB_WORKSPACE/out/mark-stack.txt"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: runtime-release-verify
+          path: out/

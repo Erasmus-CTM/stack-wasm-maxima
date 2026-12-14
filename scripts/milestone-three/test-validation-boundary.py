@@ -49,6 +49,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stack-source", type=Path, required=True)
     parser.add_argument("--maxima", default="maxima")
+    parser.add_argument("--bytecodes-compiler", action="store_true",
+                        help="Use ECL's bytecodes compiler, as the Wasm runtime does (same-source ECL build only)")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     executable = shutil.which(args.maxima)
@@ -72,7 +74,8 @@ def main() -> int:
         batch = home / "boundary.mac"
         batch.write_text("\n".join(lines) + "\n", encoding="utf-8")
         process = subprocess.run([executable, "--very-quiet", f"--batch={batch}"],
-                                 capture_output=True, text=True, timeout=900, check=False)
+                                 capture_output=True, text=True, timeout=900, check=False,
+                                 env=reference.native_environment(args.bytecodes_compiler, home / "maxima-userdir"))
     output = process.stdout + process.stderr
     assert process.returncode == 0, output[-2000:]
     observed = {}
@@ -93,6 +96,7 @@ def main() -> int:
               "stackRevision": reference.STACK_SHA,
               "classifierSha256": hashlib.sha256(reference.CLASSIFIER.read_bytes()).hexdigest(),
               "engineSha256": hashlib.sha256((ROOT / "prototype/native/engine.js").read_bytes()).hexdigest(), "maxima": subprocess.check_output([executable, "--version"], text=True).strip(),
+              "nativeCompiler": "ecl-bytecodes" if args.bytecodes_compiler else "default",
               "observed": observed,
               "scope": "Engine-generated validation programs in one native Maxima process with pinned STACK source. "
                        "Domain error stays learner-invalid; a Lisp error fails the program as an internal fault."}

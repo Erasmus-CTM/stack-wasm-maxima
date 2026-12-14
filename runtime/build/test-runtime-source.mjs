@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {join,resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {loadOwnedRuntime} from './runtime-source.mjs';
-import {expectedRuntimePaths} from './inventory.mjs';
+import {expectedRuntimePaths,retargetShare,DEPLOYED_SHARE_VERSION} from './inventory.mjs';
 // Fixtures use the released pins, whatever toolchain the calling job selects.
 delete process.env.CTM_EMSDK;
 const repository=resolve('.'),work=join(repository,'.cache/runtime-build/tests');
@@ -26,11 +26,26 @@ async function check(manifest){await writeFile(join(root,'manifest.json'),JSON.s
 try {
  assert.equal(await loadOwnedRuntime(undefined,repository),null);
  assert.equal((await check(valid)).records.size,paths.length);
+ // The share directory is named after the pinned Maxima version, not the deployed spelling.
+ const pinnedVersion=sourcePins.sources.find(p=>p.name==='maxima').version;
+ assert.ok(pinnedVersion!==DEPLOYED_SHARE_VERSION,'These tests are about a build that is not the deployed Maxima');
+ assert.ok(paths.some(path=>path.startsWith('share/maxima/'+pinnedVersion+'/')),'The closure includes the pinned share directory');
+ assert.ok(!paths.some(path=>path.includes(DEPLOYED_SHARE_VERSION)),'No path keeps the deployed share directory name');
+ assert.equal(retargetShare('share/maxima/'+DEPLOYED_SHARE_VERSION+'/share/x.mac','5.50.0_1_gabc'),'share/maxima/5.50.0_1_gabc/share/x.mac');
+ assert.equal(retargetShare('libecl.so','5.50.0_1_gabc'),'libecl.so');
+ for(const kept of ['share/maxima/x'+DEPLOYED_SHARE_VERSION+'/a','share/'+DEPLOYED_SHARE_VERSION+'.mac','share/maxima/'+DEPLOYED_SHARE_VERSION+'x/a'])assert.equal(retargetShare(kept,'5.50.0_1_gabc'),kept);
+ assert.equal(retargetShare('share/maxima/other/x','5.50.0_1_gabc'),'share/maxima/other/x');
+ assert.throws(()=>retargetShare('share/maxima/'+DEPLOYED_SHARE_VERSION+'/x','../evil'),/Unsafe Maxima version/);
+ const deployedNamed=new Set([...await expectedRuntimePaths(repository,DEPLOYED_SHARE_VERSION)]);
+ assert.equal(deployedNamed.size,paths.length);assert.ok([...deployedNamed].some(path=>path.includes(DEPLOYED_SHARE_VERSION)));
+ await assert.rejects(()=>check({...valid,runtimeAssets:valid.runtimeAssets.map(r=>({...r,path:r.path.replace(pinnedVersion,DEPLOYED_SHARE_VERSION)}))}),'A build that names the deployed share directory is not the pinned build');
  const oldPins={...sourcePins};delete oldPins.buildPatches;
  const oldConfiguration={...configuration};delete oldConfiguration.targetSourceOverlaySha256;
  await assert.rejects(()=>check({...valid,sourcePins:oldPins,configuration:oldConfiguration,sourceIntegrity:undefined}),'Unchanged older runtime must not be admitted');
  await assert.rejects(()=>check({...valid,sourceIntegrity:undefined}),'Relabelled older manifest still lacks overlay evidence');
  await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,allVerifiedFilesUnmodified:true}}));
+ // A runtime-v3 manifest carries the v3 overlay of the earlier ECL pin; it must not be admitted as runtime-v4.
+ await assert.rejects(()=>check({...valid,sourceIntegrity:{...valid.sourceIntegrity,overlays:[{...valid.sourceIntegrity.overlays[0],revision:'e4bdb2e5b1e444e1773032a53650773848f4d6cd',derived:{bytes:38245,sha256:'daec4a8a78be8a67114bb14f6ea13bacff5c78977b8ed652924c3a5df18ec585'}}]}}),'The runtime-v3 overlay must not be admitted');
  await assert.rejects(()=>check({...valid,compilerProfile:undefined}));
  await assert.rejects(()=>check({...valid,compilerProfile:{...compilerProfile,name:"fabricated"}}));
  const profiles=JSON.parse(await readFile(join(repository,'runtime/build/compiler-profiles.json'))).profiles;

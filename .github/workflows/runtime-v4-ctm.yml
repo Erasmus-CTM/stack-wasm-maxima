@@ -1,0 +1,218 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Measurement only. Runs ctm-stack's own native suites and a sample of its scripts/measure question set against the released
+# runtime-v3 and against an accepted runtime-v4 build, both staged by ctm-stack's own stage-native.py. The v4 candidate is packaged
+# like a release (runtime/diagnostics/v4-study/make-candidate.sh) but nothing is published, and ctm-stack itself is only re-pinned in
+# the runner's scratch checkout (repin-ctm-stack.py). Every result is in the job logs and the step summaries; nothing here is a release gate.
+name: Runtime v4 ctm-stack study
+on:
+  # A push that changes ctm-request.json runs the study of the runtime it names; a dispatch passes the same fields.
+  push:
+    # Only a study branch starts a study from its request file: the committed file must not start a run when it reaches main.
+    branches: ['study/**']
+    paths:
+      - runtime/diagnostics/v4-study/ctm-request.json
+  workflow_dispatch:
+    inputs:
+      run:
+        description: runtime-build run id that holds the accepted artifact of the profile under study
+        type: string
+        required: false
+      name:
+        description: 'artifact name, e.g. owned-runtime-ecl-oz-maxima-oz-<sha>'
+        type: string
+        required: false
+      profile:
+        description: compiler profile of that artifact
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+env:
+  STUDY: swm/runtime/diagnostics/v4-study
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      run: ${{ steps.read.outputs.run }}
+      name: ${{ steps.read.outputs.name }}
+      profile: ${{ steps.read.outputs.profile }}
+      adapter: ${{ steps.read.outputs.adapter }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        env:
+          INPUT_RUN: ${{ inputs.run }}
+          INPUT_NAME: ${{ inputs.name }}
+          INPUT_PROFILE: ${{ inputs.profile }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          request = json.load(open('runtime/diagnostics/v4-study/ctm-request.json'))
+          run = int(os.environ.get('INPUT_RUN') or request['run'])
+          name = os.environ.get('INPUT_NAME') or request['name']
+          profile = os.environ.get('INPUT_PROFILE') or request['profile']
+          # "repository": the startup adapter of this commit (runtime/build/no-plot.mac) replaces the one in the artifact's manifest, for a
+          # study of a startup-file change on a build that already exists. The runtime files are the artifact's.
+          adapter = request.get('adapter', 'artifact')
+          assert run > 0 and re.fullmatch(r'owned-runtime-[A-Za-z0-9._-]+', name) and re.fullmatch(r'[a-z0-9-]+', profile) and adapter in ('artifact', 'repository')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f'run={run}\nname={name}\nprofile={profile}\nadapter={adapter}\n')
+          PY
+  suites:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ctm-stack main, then its feature/equiv-input branch (the equivalence-input suites are only there), each on both runtimes.
+          - {runtime: v3, ctm: main, ref: 192b078bad2b40fa65d0c6ad03ea677b23946434, equiv: '', measure: 'yes'}
+          - {runtime: v4, ctm: main, ref: 192b078bad2b40fa65d0c6ad03ea677b23946434, equiv: '', measure: 'yes'}
+          - {runtime: v3, ctm: equiv, ref: 612b64f8b899e442b6a4edbe51d3dff413c35939, equiv: 'equiv', measure: ''}
+          - {runtime: v4, ctm: equiv, ref: 612b64f8b899e442b6a4edbe51d3dff413c35939, equiv: 'equiv', measure: ''}
+    name: suites (${{ matrix.runtime }}, ctm-stack ${{ matrix.ctm }})
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LABEL: ${{ matrix.runtime }}-${{ matrix.ctm }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/ctm-stack
+          ref: ${{ matrix.ref }}
+          fetch-depth: 2
+      - uses: actions/checkout@v7
+        with:
+          path: swm
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.8.27
+      - name: Make this repository's commit readable in the ctm-stack checkout
+        # ctm-dependencies reads the trailers of github.sha with git log in the checkout it runs in.
+        run: git fetch --quiet --no-tags ./swm "$GITHUB_SHA"
+      - uses: ./.github/actions/ctm-dependencies
+      - name: Read the owned STACK revision
+        id: stack-pin
+        run: echo "revision=$(jq -r .revision _extensions/ctm-stack/native/stack-pin.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: maths/moodle-qtype_stack
+          ref: ${{ steps.stack-pin.outputs.revision }}
+          path: .cache/stack
+          persist-credentials: false
+      - name: Test-only dependencies and system packages
+        run: |
+          python -m pip install -r requirements-dev.txt
+          npm ci --prefix tools/compiler
+          sudo sed -i \
+            -e 's|mirror+file:/etc/apt/apt-mirrors.txt|https://archive.ubuntu.com/ubuntu|g' \
+            -e 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' \
+            /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -qq
+          sudo apt-get install -y php-cli php-intl php-mbstring maxima maxima-share
+          python scripts/fetch-examples.py
+          python -m playwright install --with-deps chromium
+      - name: Fetch the released runtime-v3
+        run: gh release download runtime-v3 --repo Erasmus-CTM/stack-wasm-maxima --dir .cache/release-v3 --pattern maxima-runtime-v3.json --pattern maxima-runtime-v3.tar.gz
+      - name: Fetch the accepted runtime-v4 build and package it as a release candidate (nothing is published)
+        if: ${{ matrix.runtime == 'v4' }}
+        env:
+          PROFILE: ${{ needs.plan.outputs.profile }}
+          ADAPTER: ${{ needs.plan.outputs.adapter }}
+        run: |
+          set -euo pipefail
+          gh run download "${{ needs.plan.outputs.run }}" --repo "$GITHUB_REPOSITORY" --name "${{ needs.plan.outputs.name }}" --dir dl
+          test -f dl/.cache/runtime-build/artifact/manifest.json
+          if [ "$ADAPTER" = repository ]; then
+            python3 - <<'PY'
+          import hashlib, json, pathlib
+          manifest_path = pathlib.Path('dl/.cache/runtime-build/artifact/manifest.json')
+          body = pathlib.Path('swm/runtime/build/no-plot.mac').read_bytes()
+          manifest = json.loads(manifest_path.read_text())
+          manifest['startupAdapter'] = {'content': body.decode().strip() + '\n', 'sha256': hashlib.sha256(body).hexdigest()}
+          manifest_path.write_text(json.dumps(manifest))
+          print('startup adapter of this commit', manifest['startupAdapter']['sha256'])
+          PY
+          fi
+          (cd swm && GITHUB_SHA="$(git rev-parse HEAD)" bash runtime/diagnostics/v4-study/make-candidate.sh \
+            ../dl/.cache/runtime-build/artifact ../dl/.cache/runtime-build/validation/acceptance.json runtime-v4 ../.cache/release-v4)
+      - name: Re-pin the scratch checkout of ctm-stack to the candidate
+        if: ${{ matrix.runtime == 'v4' }}
+        run: |
+          python3 swm/runtime/diagnostics/v4-study/repin-ctm-stack.py . .cache/release-v4 runtime-v3 runtime-v4 | tee repin.json
+          python3 swm/runtime/diagnostics/v4-study/consumer-patch.py . | tee consumer-patch.json
+          git diff --stat
+      - name: Stage the runtime with ctm-stack's stage-native.py
+        run: |
+          set -euo pipefail
+          release=.cache/release-${{ matrix.runtime }}
+          python _extensions/ctm-stack/stage-native.py --release "$release" --stack-source .cache/stack --output .cache/native
+          ls .cache/native | head -30
+      - name: ctm-stack native suites
+        run: bash swm/runtime/diagnostics/v4-study/ctm-suites.sh .cache/native .cache/stack results-${{ env.LABEL }} "${{ matrix.equiv }}"
+      - name: Measure the question sample (scripts/measure)
+        if: ${{ matrix.measure != '' }}
+        run: bash swm/runtime/diagnostics/v4-study/ctm-measure.sh swm/runtime/diagnostics/v4-study/measure-sample.json .cache/native .cache/stack measure-${{ env.LABEL }}
+      - name: Result table
+        if: always()
+        run: |
+          {
+            echo "### ${{ env.LABEL }}: ctm-stack native suites"
+            echo '| suite | exit | seconds |'; echo '|---|---|---|'
+            awk -F'\t' '{printf "| %s | %s | %s |\n", $1, $2, $3}' results-${{ env.LABEL }}/suites.tsv
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          ! awk -F'\t' '$2 != 0 {bad=1} END {exit !bad}' results-${{ env.LABEL }}/suites.tsv
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ctm-study-${{ env.LABEL }}
+          include-hidden-files: true
+          path: |
+            results-${{ env.LABEL }}/
+            measure-${{ env.LABEL }}/
+            repin.json
+  compare:
+    needs: [plan, suites]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: ctm-study-*
+          path: study
+      - name: Suites side by side, and every state change of the measured sample
+        run: |
+          set -euo pipefail
+          ls study
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import csv, pathlib
+          rows = {}
+          for label in ('v3-main', 'v4-main', 'v3-equiv', 'v4-equiv'):
+              path = pathlib.Path('study') / f'ctm-study-{label}' / f'results-{label}' / 'suites.tsv'
+              if path.exists():
+                  for name, status, seconds in csv.reader(path.open(), delimiter='\t'):
+                      rows.setdefault(name, {})[label] = (status, seconds)
+          print('### ctm-stack suites on runtime-v3 and on the v4 candidate (exit status / seconds)\n')
+          print('| suite | v3 main | v4 main | v3 equiv | v4 equiv |\n|---|---|---|---|---|')
+          for name, by in rows.items():
+              print('| ' + name + ' | ' + ' | '.join('/'.join(by[l]) if l in by else '' for l in ('v3-main', 'v4-main', 'v3-equiv', 'v4-equiv')) + ' |')
+          PY
+          if [ -d study/ctm-study-v3-main/measure-v3-main ] && [ -d study/ctm-study-v4-main/measure-v4-main ]; then
+            python3 runtime/diagnostics/v4-study/compare-measure.py study/ctm-study-v3-main/measure-v3-main v3 study/ctm-study-v4-main/measure-v4-main v4 | tee measure-comparison.txt
+            { echo '### measured sample, v3 against v4'; echo '```'; head -c 60000 measure-comparison.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ctm-study-comparison
+          path: measure-comparison.txt
+          if-no-files-found: ignore

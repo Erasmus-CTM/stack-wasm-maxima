@@ -1,25 +1,54 @@
 {
   "schema": 1,
-  "id": "ecl-eager-owned-root-ranges",
+  "id": "ecl-860-stacks-scanner-backport",
   "source": "ecl",
-  "revision": "e4bdb2e5b1e444e1773032a53650773848f4d6cd",
+  "revision": "b32625bd4044b14eb73ddd32b01dd05359163f25",
   "path": "src/c/alloc_2.d",
   "target": "wasm32-unknown-emscripten",
-  "applyAfter": "verified-original-native-ecl32",
+  "applyAfter": "verified-original-native-ecl",
   "original": {
-    "gitBlob": "57f945305a16e2bd6a932d49bfa928c11ae091ff",
-    "bytes": 38136,
-    "sha256": "d7492e257e5dc9a143bb86461686b6f3e030b1d741c93c31ab645a9f74d2f5d7"
+    "gitBlob": "4fa5e22860faea85e951866a40aace0fd3ef25a9",
+    "bytes": 38489,
+    "sha256": "055b0ebc8926609cc246c47ab32aa76ede45c2aef3ca7af82c81cd03977cdc4e"
   },
   "derived": {
-    "bytes": 38245,
-    "sha256": "daec4a8a78be8a67114bb14f6ea13bacff5c78977b8ed652924c3a5df18ec585"
+    "bytes": 40269,
+    "sha256": "dca66f659a39bf2b036513e2ae1394fcca76824d2096a7a9c016952b85f880a1"
   },
   "patch": {
     "path": "runtime/build/patches/ecl-root-scanner.patch",
-    "bytes": 2040,
-    "sha256": "cf1b01e1a67be3a6af8159c8f9b26f0e2741b1e0d0ee04c8b16cf45122e75dab"
+    "bytes": 4003,
+    "sha256": "0a5a68c21da4dfad6272b18fdafc2c020b2ec21290fcdd5bcd6eb6dc6e16090d"
+  },
+  "upstream": {
+    "kind": "backport of two upstream ECL commits, unchanged",
+    "repository": "https://gitlab.com/embeddable-common-lisp/ecl.git",
+    "issue": "https://gitlab.com/embeddable-common-lisp/ecl/-/work_items/860",
+    "libgc": [
+      "https://github.com/bdwgc/bdwgc/issues/997",
+      "https://github.com/bdwgc/bdwgc/pull/1000"
+    ],
+    "commits": [
+      {
+        "commit": "d834d6a90a6c6437118c55985013159d47c7390a",
+        "subject": "stacks-scanner: replace GC_push_conditional with GC_push_all",
+        "author": "Daniel Kochma\u0144ski",
+        "date": "2026-10-28"
+      },
+      {
+        "commit": "5953cb05b5780a93fc3c8242b85f84b5a28e5e68",
+        "subject": "stacks-scanner: use GC_push_all_eager on single-threaded builds",
+        "author": "Daniel Kochma\u0144ski",
+        "date": "2026-10-28",
+        "credit": "reported and fix suggested by Andrey Chesnokov"
+      }
+    ],
+    "inDevelopSince": "f335fb41 (merge of branch fix-860, 2026-11-20)",
+    "whyBackported": "The port's maxima-emscripten-hacks-wip (b32625b) is based on ECL develop f2795231 of 2026-11-12, before that merge.",
+    "dropWhen": "the port rebases onto an ECL develop that contains both commits (then alloc_2.d is already the derived file)",
+    "derivedGitBlob": "513f4b34c6a95b8cb319e7f722048779c764d955",
+    "derivedFile": "src/c/alloc_2.d of upstream ECL commit 5953cb05b5780a93fc3c8242b85f84b5a28e5e68"
   },
   "licence": "LGPL-2.1-or-later; original ECL file notices and LICENSE retained",
-  "scope": "Eight calls in ecl_mark_env and stacks_scanner only; range bounds, null guards, locked-cblock mark bit and previous-root-callback chain preserved."
+  "scope": "The two upstream commits applied to src/c/alloc_2.d in order: the locked-cblock push becomes GC_push_all, and the root-range pushes of ecl_mark_env and stacks_scanner use the macro ECL_push_all, which is GC_push_all_eager on a build without threads and GC_push_all otherwise. The derived file is byte-identical to the file at upstream commit 5953cb05 (git blob 513f4b34)."
 }

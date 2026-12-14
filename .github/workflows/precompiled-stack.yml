@@ -59,13 +59,14 @@ jobs:
           python runtime/build/test-cold-evidence.py
           python runtime/build/test-source-checkout.py
           python runtime/build/test-source-overlay.py
+          python runtime/build/test-share-version.py
       - name: Fetch exact source commits and verify archive hashes
         run: python runtime/build/prepare-sources.py
-      - name: Install native and 32-bit build prerequisites
+      - name: Install native build prerequisites
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential gcc-multilib g++-multilib \
-            libc6-dev-i386 autoconf automake libtool libltdl-dev texinfo bison flex gettext gawk pkg-config strace
+          sudo apt-get install -y --no-install-recommends build-essential \
+            autoconf automake libtool libltdl-dev texinfo bison flex gettext gawk pkg-config strace
       - name: Build the pinned runtime with the selected scoped ECL profile
         run: bash runtime/build/build.sh
       - uses: actions/checkout@v7
@@ -265,7 +266,7 @@ jobs:
         run: |
           python scripts/milestone-three/native-reference.py --browser-report test-results/milestone-three/browser.json \
             --stack-source .site-sources/stack --output test-results/milestone-three/same-source-reference \
-            --maxima "$MAXIMA_PREFIX/bin/maxima"
+            --maxima "$MAXIMA_PREFIX/bin/maxima" --bytecodes-compiler
       - name: Require complete compiled controller evidence and replay bindings
         run: |
           python runtime/precompiled/check-controller-parity.py --site site/_site \
