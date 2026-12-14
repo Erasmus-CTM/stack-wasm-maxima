@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Report files carry no local paths
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'reports/**'
+      - 'scripts/check-report-paths.*'
+      - '.github/workflows/report-paths.yml'
+  pull_request:
+    paths:
+      - 'reports/**'
+      - 'scripts/check-report-paths.*'
+      - '.github/workflows/report-paths.yml'
+permissions:
+  contents: read
+jobs:
+  report-paths:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Check committed report files for absolute local paths
+        run: node --test scripts/check-report-paths.test.mjs

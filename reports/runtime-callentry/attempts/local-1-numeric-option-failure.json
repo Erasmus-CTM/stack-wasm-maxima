@@ -69,7 +69,7 @@
     }
   ],
   "errors": [
-    "Error: baseline failed: [{\"type\":\"failure\",\"error\":\"Error: An error was caught by errcatch.\\n    at MaximaSession.evaluate (http://127.0.0.1:50590/runtime/maxima-session.js:143:17)\\n    at call (http://127.0.0.1:50590/suite.js:6:44)\\n    at runSuite (http://127.0.0.1:50590/suite.js:14:3)\\n    at self.onmessage (http://127.0.0.1:50590/baseline.js:5:67)\"}]\n    at file:///C:/Users/andreyac/Documents/Codex/2026-10-22/files-pasted-by-the-user-codex/work/stack-wasm-maxima/prototype/runtime-callentry/run.mjs:56:22"
+    "Error: baseline failed: [{\"type\":\"failure\",\"error\":\"Error: An error was caught by errcatch.\\n    at MaximaSession.evaluate (http://127.0.0.1:50590/runtime/maxima-session.js:143:17)\\n    at call (http://127.0.0.1:50590/suite.js:6:44)\\n    at runSuite (http://127.0.0.1:50590/suite.js:14:3)\\n    at self.onmessage (http://127.0.0.1:50590/baseline.js:5:67)\"}]\n    at prototype/runtime-callentry/run.mjs:56:22"
   ],
   "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
   "assets": [
