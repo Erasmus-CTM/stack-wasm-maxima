@@ -1,6 +1,6 @@
 # STACK Wasm Maxima
 
-Maxima in WebAssembly with CTM Assessment's Quarto frontend and STACK grading libraries. The runtime-v3 release selected `ecl-oz-maxima-oz` with the complete collector spill pass sequence; runtime-v4, the runtime the site serves (`runtime/release.json`), keeps that profile on the port's current sources. See the [selection evidence](measurements/2026-10-25-maxima-oz-selection/README.md), [collector repair](measurements/2026-10-25-maxima-oz-selection/gc-root-cause/README.md) and [production acceptance gates](runtime/build/PRODUCTION-ACCEPTANCE.md). The site release pin is updated in a separate pull request after AC publishes the accepted runtime and the release verification is green.
+Maxima in WebAssembly with CTM Assessment's Quarto frontend and STACK grading libraries. The runtime-v3 release selected `ecl-oz-maxima-oz` with the complete collector spill pass sequence; runtime-v4, the runtime the site serves (`runtime/release.json`), keeps that profile on the port's current sources. See the [production acceptance gates](runtime/build/PRODUCTION-ACCEPTANCE.md). The measurement notes of the selection and the collector repair are no longer in this repository. The site release pin is updated in a separate pull request after AC publishes the accepted runtime and the release verification is green.
 
 ## Where Maxima and ECL come from
 
@@ -23,12 +23,8 @@ Milestone 2 passes in [browser CI](https://github.com/Erasmus-CTM/stack-wasm-max
 
 The [interactive backend comparison](https://erasmus-ctm.github.io/stack-wasm-maxima/previews/research/2026-10-runtime-feasibility/maxima/examples.html) places a SymPy copy and a Maxima copy of each of the 18 worked questions on one page. Enter answers, validate, grade, change variants, reset, or run the authored tests in either copy. Its ordinary [QMD source](site/maxima/examples.qmd) is rendered, tested and published by [GitHub Actions](.github/workflows/site.yml).
 
-- [Prototype plan and milestones](plans/2026-10-prototype.md)
-- [Milestone 3 acceptance plan](plans/2026-10-milestone-three.md)
 - [Native and graphical question page source](site/maxima/native.qmd)
 - [Matched demo source inventory](demos/manifest.json)
-- [Runtime sizes, integration, and tradeoffs](reports/2026-10-21-runtime-size-and-integration.md)
-- [Selectable backend API proposal](reports/2026-10-21-selectable-backends.md)
 - [Recorded asset measurements](measurements/2026-10-21-runtime-assets.json)
 - [Reproducible measurement script](scripts/measure-runtime-assets.mjs)
 

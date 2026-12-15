@@ -91,6 +91,6 @@ negative controls). The [independent diagnostic CI run](https://github.com/Erasm
   --coalesce-locals --reorder-locals`) to stay below V8's limit of 50,000 locals
   per function. Those passes are not needed for this small fixture.
 - The application failure that led here (Maxima's generated C at `-Oz`; see
-  `measurements/2026-10-25-maxima-oz-selection/gc-root-cause/` on branch
+  the collector-repair notes of 25 October 2026, on branch
   `runtime/promote-maxima-oz`) is consistent with this mechanism; this fixture
   is the independent demonstration.
