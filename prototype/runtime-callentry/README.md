@@ -110,8 +110,8 @@ message interface must never be included in a production worker.
 
 ## Evidence and limits
 
-The failed development runs of this work were recorded rather than treated as
-partial successes (the records are no longer in this repository). The first full attempt omitted the
+`reports/runtime-callentry/attempts` preserves failed development runs rather
+than treating partial results as success. The first full attempt omitted the
 existing numeric-option parse fallback. The second passed all direct CAS
 programs, then failed a harness assertion that incorrectly expected
 `validate().valid` rather than `validate().status`. Earlier setup diagnostics
@@ -148,7 +148,7 @@ parity and the oracle version match. Trims and compression remain separate
 later work (step 2), not changes to this step 0 prototype.
 
 The external review's Unicode concern was reproduced and retained as
-the record `local-6-unicode-failure.json`: the original
+`reports/runtime-callentry/attempts/local-6-unicode-failure.json`: the original
 base-string reader returned mojibake instead of the baseline's five code points.
 `local-5-setup-encoding-failure.json` records an earlier local test setup failure:
 Python's default Windows encoding could not write the Unicode test source;
