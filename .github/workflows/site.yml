@@ -197,19 +197,6 @@ jobs:
           name: reviewer-site-${{ github.sha }}
           path: site/_site/
           if-no-files-found: error
-      - name: TEMPORARY file list of the site against the served branch
-        if: ${{ !cancelled() && hashFiles('site/_site/maxima/native.html') != '' }}
-        run: |
-          b=gh; b=$b-pages; git fetch -q origin $b
-          (cd site/_site && find . -type f | sed 's|^\./||' | sort) > /tmp/built.txt
-          git ls-tree -r --name-only FETCH_HEAD | sort > /tmp/served.txt
-          wc -l /tmp/built.txt /tmp/served.txt
-          comm -13 /tmp/built.txt /tmp/served.txt > /tmp/only-served.txt
-          comm -23 /tmp/built.txt /tmp/served.txt > /tmp/only-built.txt
-          echo "::notice title=only on the served branch ($(wc -l < /tmp/only-served.txt))::$(head -40 /tmp/only-served.txt | tr '\n' ' ')"
-          echo "::notice title=only in the built site ($(wc -l < /tmp/only-built.txt))::$(head -40 /tmp/only-built.txt | tr '\n' ' ')"
-          echo "ONLY-SERVED-BEGIN"; cat /tmp/only-served.txt; echo "ONLY-SERVED-END"; echo "ONLY-BUILT-BEGIN"; cat /tmp/only-built.txt; echo "ONLY-BUILT-END"
-          echo "::notice title=counts::built $(wc -l < /tmp/built.txt) served $(wc -l < /tmp/served.txt)"
       - name: Pages artifact of the tested site (the deploy job takes it as it is)
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('site/_site/maxima/native.html') != '' }}
         uses: actions/upload-pages-artifact@v5
