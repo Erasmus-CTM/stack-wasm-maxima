@@ -198,9 +198,11 @@ jobs:
           path: site/_site/
           if-no-files-found: error
       - name: Pages artifact of the tested site (the deploy job takes it as it is)
-        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('site/_site/maxima/native.html') != '' }}
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('site/_site/maxima/native.html') != '' }}
         uses: actions/upload-pages-artifact@v5
         with:
+          # The attempt is in the name, so a re-run does not meet the artifact of the first attempt.
+          name: github-pages-${{ github.run_attempt }}
           path: site/_site/
       - name: Upload browser evidence
         uses: actions/upload-artifact@v7
@@ -245,12 +247,24 @@ jobs:
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # A run for an older commit of main must not deploy over a newer one. The head of
+      # main is read without a token.
+      - name: Check that this commit is still the head of main
+        id: head
+        run: |
+          head=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" refs/heads/main | cut -f1)
+          if [ "$head" = "$GITHUB_SHA" ]; then echo current=true >> "$GITHUB_OUTPUT"; echo "Deploying $GITHUB_SHA"
+          else echo current=false >> "$GITHUB_OUTPUT"; echo "Not deploying $GITHUB_SHA: main is now $head"; fi
       - id: deployment
+        if: steps.head.outputs.current == 'true'
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # The public pages against the tested artifact, with the same browser checks.
   verify:
     needs: [site, deploy]
+    if: needs.deploy.outputs.page_url != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:

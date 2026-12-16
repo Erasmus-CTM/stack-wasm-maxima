@@ -59,20 +59,48 @@ test('the deploy job runs only for a push to main; it alone can write Pages', ()
   assert.doesNotMatch(deploy, /actions\/checkout/);
 });
 
-test('the Pages artifact is the tested site and is made only for a push to main', () => {
-  const upload = site.split('\n').findIndex((line) => line.includes('actions/upload-pages-artifact@'));
-  assert.notEqual(upload, -1);
+test('the Pages artifact is the tested site, made only for a push to main, named by the attempt', () => {
   const lines = site.split('\n');
+  const upload = lines.findIndex((line) => line.includes('actions/upload-pages-artifact@'));
+  assert.notEqual(upload, -1);
   let start = upload;
   while (!lines[start].startsWith('      - ')) start--;
-  assert.match(lines.slice(start, upload + 1).join('\n'), /if: .*github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  let end = upload + 1;
+  while (end < lines.length && !lines[end].startsWith('      - ') && !/^ {0,2}\S/.test(lines[end])) end++;
+  const step = lines.slice(start, end).join('\n');
+  assert.match(step, /if: .*github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(step, /if: \$\{\{ success\(\) && /, 'the upload follows only a successful job');
+  assert.doesNotMatch(step, /!cancelled\(\)/);
+  const name = step.match(/^ {10}name: (.*)$/m);
+  assert.ok(name && name[1].includes('${{ github.run_attempt }}'), 'the artifact name carries the attempt');
+  assert.ok(deployStep().includes(`artifact_name: ${name[1]}`), 'deploy-pages reads the same artifact name');
   assert.equal(site.split('upload-pages-artifact').length - 1, 1);
+  assert.match(step, /upload-pages-artifact@v5/);
+});
+
+function deployStep() {
+  const deploy = job(site, 'deploy');
+  const at = deploy.indexOf('actions/deploy-pages@');
+  assert.notEqual(at, -1);
+  assert.match(deploy.slice(at, at + 30), /^actions\/deploy-pages@v5/);
+  return deploy.slice(at);
+}
+
+test('a deploy of an older commit is skipped: the head check is the first step and guards the deploy', () => {
+  const deploy = job(site, 'deploy');
+  const steps = deploy.slice(deploy.indexOf('\n    steps:\n') + 12).replace(/^ {6}#.*\n/gm, '').split(/\n(?=      - )/);
+  assert.match(steps[0], /git ls-remote "https:\/\/github\.com\/\$\{GITHUB_REPOSITORY\}" refs\/heads\/main/);
+  assert.match(steps[0], /GITHUB_SHA/);
+  assert.doesNotMatch(steps[0], /secrets|token/i);
+  for (const step of steps.slice(1)) assert.match(step, /if: steps\.head\.outputs\.current == 'true'/);
+  assert.match(job(site, 'verify'), /if: needs\.deploy\.outputs\.page_url != ''/);
 });
 
 test('no workflow pushes to a gh-pages branch or reads one, and no branch folder is published', () => {
   for (const file of readdirSync(workflows)) {
     const text = read(file);
     assert.doesNotMatch(text, /peaceiris\/actions-gh-pages|publish_branch|keep_files|gh-pages/, file);
+    if (file !== 'site.yml') assert.doesNotMatch(text, /deploy-pages|upload-pages-artifact|pages: write|id-token: write/, file);
   }
   assert.doesNotMatch(site, /previews|github\.head_ref|github\.ref_name|requestPagesBuild|build_type/);
 });
