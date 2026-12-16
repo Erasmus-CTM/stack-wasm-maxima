@@ -139,8 +139,8 @@
   "parentPresentation": [
     {
       "path": "maxima/examples.html",
-      "sourceSha256": "22f4b8886d18f3f4b55c18b2cdedcfe9da3b2880973ef8f2560bb330caed3bdc",
-      "materializedSha256": "f63c162729963f8cb3ee42bca5211cf009a6dfc0b62e069f462709deecf70af4",
+      "sourceSha256": "d094750e4958123a32f6fd491d025c1959d9daf3c72d90a8d37cc943152f87da",
+      "materializedSha256": "79fbfc85323446c80177fad82c50dc6ef17344a9fb396885e2558f6016ae19bf",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": [
         "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
@@ -148,29 +148,29 @@
     },
     {
       "path": "maxima/native.html",
-      "sourceSha256": "2a44af9647086599f225460075e31a102ca8881a2c07d54ce1934398c65f4368",
-      "materializedSha256": "697e797a6547492eab1021fc40319631d88b3aa2f619a53252ab5187bd6364b7",
+      "sourceSha256": "57d1b6834e0450ae2e413da436d3c2b8487f8fa96e3fba8674b0ed7b67653bfa",
+      "materializedSha256": "cef7d54f8e66f048abcc17bdcf4edba07aaab02c526c8c8f702ac6cf0e8e7ff8",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     },
     {
       "path": "maxima/data-flow.html",
-      "sourceSha256": "7d8c5e4a7f1ce7c5a390f2cf49dddf70c11915925db6d7111a327b21f2ac738d",
-      "materializedSha256": "250aa4683bd88d0a71f2660bc4abb1427205bf3934b50d46c6cde8888d28a115",
+      "sourceSha256": "42de24df12c9e474e5c05e3ea657525ab38cde51cf47225356e9b7f0a18d8324",
+      "materializedSha256": "110d685ad7bc183354b4f68b341db10cec47070134b50039c9257957b3d91d90",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     },
     {
       "path": "maxima/startup.html",
-      "sourceSha256": "10f8e3a9f6952b51dbe684a6ceb2791391c85d66c83dca13fb3750175ee0363b",
-      "materializedSha256": "e1d031adab0c38e03ac6ba4aa0ac9a9017a1464fc5552430ab9a72d7010ff39e",
+      "sourceSha256": "8305972e06316c85786bcd071184fa90c08995be60fcd77a2ff24c85a530c21b",
+      "materializedSha256": "658fc0835417738ef36eed1ef6186fc6a2c58ecf46b597535a502be67b639d87",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     },
     {
       "path": "licenses.html",
-      "sourceSha256": "0714e0235dc643f23731ca793ec3423f2843e0d9d6c0b3b67ca5835f94b49a3b",
-      "materializedSha256": "bfcbd9b4051b8dd4a70b2f16e2e8f386931f25d1dcd02a4a09457fc9cbdb30e0",
+      "sourceSha256": "dd7784a43ee5af3a78219f1a31ac89e24099540721dddbb2be1aac52e2c16357",
+      "materializedSha256": "75da5bbf78ccdf1d3669d43da6a5ab5a816841645348a77c9512eee4059e4e16",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     }
@@ -178,8 +178,8 @@
   "renderedPagePatches": [
     {
       "path": "maxima/examples.html",
-      "sourceSha256": "f63c162729963f8cb3ee42bca5211cf009a6dfc0b62e069f462709deecf70af4",
-      "materializedSha256": "4cab71abcdeafb397d1ac7165d75744d79e0dc49af1cfdd6a51b7885679bd3bf",
+      "sourceSha256": "79fbfc85323446c80177fad82c50dc6ef17344a9fb396885e2558f6016ae19bf",
+      "materializedSha256": "2b02945d6184dac6f981bef31f6c4bc237c8a1f5e62895538b90cf1a7d905919",
       "obsoleteEs6PolyfillRemoved": 1,
       "sourcePanelCount": 36,
       "authoredBlocks": [
