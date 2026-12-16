@@ -91,6 +91,9 @@ test('a deploy of an older commit is skipped: the head check is the first step a
   const steps = deploy.slice(deploy.indexOf('\n    steps:\n') + 12).replace(/^ {6}#.*\n/gm, '').split(/\n(?=      - )/);
   assert.match(steps[0], /git ls-remote "https:\/\/github\.com\/\$\{GITHUB_REPOSITORY\}" refs\/heads\/main/);
   assert.match(steps[0], /GITHUB_SHA/);
+  // a head that cannot be read fails the job; it must not look like "main moved on"
+  assert.ok(steps[0].includes('test -n "$head" || { echo "::error::could not read the head of main"; exit 1; }'));
+  assert.ok(steps[0].indexOf('test -n "$head"') < steps[0].indexOf('if [ "$head" = "$GITHUB_SHA" ]'));
   assert.doesNotMatch(steps[0], /secrets|token/i);
   for (const step of steps.slice(1)) assert.match(step, /if: steps\.head\.outputs\.current == 'true'/);
   assert.match(job(site, 'verify'), /if: needs\.deploy\.outputs\.page_url != ''/);

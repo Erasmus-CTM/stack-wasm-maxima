@@ -253,6 +253,7 @@ jobs:
         id: head
         run: |
           head=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" refs/heads/main | cut -f1)
+          test -n "$head" || { echo "::error::could not read the head of main"; exit 1; }
           if [ "$head" = "$GITHUB_SHA" ]; then echo current=true >> "$GITHUB_OUTPUT"; echo "Deploying $GITHUB_SHA"
           else echo current=false >> "$GITHUB_OUTPUT"; echo "Not deploying $GITHUB_SHA: main is now $head"; fi
       - id: deployment
