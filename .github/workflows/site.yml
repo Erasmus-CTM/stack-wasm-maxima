@@ -55,6 +55,8 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: 1.8.27
+      - name: Only a run for main may publish
+        run: node --test scripts/site-publish-policy.test.mjs
       - name: Install the pinned authoring dependencies
         run: python -m pip install sympy==1.13.3 'networkx>=3.4' 'PyYAML>=6'
       - uses: actions/checkout@v7
@@ -214,7 +216,11 @@ jobs:
 
   publish:
     needs: site
-    if: github.event_name == 'push' && needs.site.result == 'success'
+    # Only a push to main publishes. Branches (research/**) and pull requests build and
+    # test the site and publish nothing: every site of the organisation shares one
+    # browser origin, so a page from a branch next to the real sites could read what
+    # they save in the browser.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.site.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -229,7 +235,7 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const branch = context.ref.replace(/^refs\/heads\//, '');
+            const branch = 'main';
             const {data} = await github.rest.git.getRef({
               ...context.repo, ref: `heads/${branch}`
             });
@@ -257,7 +263,9 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: reviewer-site
           publish_branch: gh-pages
-          destination_dir: ${{ github.ref == 'refs/heads/main' && '.' || format('previews/{0}', github.ref_name) }}
+          destination_dir: .
+          # Kept on purpose for now: the folders that earlier runs of research branches
+          # published stay on gh-pages until their owner decides to remove them.
           keep_files: true
       - name: Request deployment of the published Pages branch
         id: pages
@@ -280,8 +288,7 @@ jobs:
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
             if (!built) throw new Error('Pages deployment did not finish in five minutes.');
-            const suffix = context.ref === 'refs/heads/main' ? '' : `previews/${context.ref.replace(/^refs\/heads\//, '')}/`;
-            const base = `${pages.html_url.replace(/\/$/, '')}/${suffix}`;
+            const base = `${pages.html_url.replace(/\/$/, '')}/`;
             core.setOutput('base', base);
             core.summary.addLink('Backend comparison page', `${base}maxima/examples.html`);
             await core.summary.write();
