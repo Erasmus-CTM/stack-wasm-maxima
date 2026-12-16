@@ -4,7 +4,8 @@ on:
   push:
     branches: [main, 'research/**']
     paths:
-      - '.github/workflows/site.yml'
+      - '.github/workflows/**'
+      - 'scripts/site-publish-policy.test.mjs'
       - 'site/**'
       - 'prototype/**'
       - 'scripts/milestone-two/**'
@@ -18,7 +19,8 @@ on:
       - 'package*.json'
   pull_request:
     paths:
-      - '.github/workflows/site.yml'
+      - '.github/workflows/**'
+      - 'scripts/site-publish-policy.test.mjs'
       - 'site/**'
       - 'prototype/**'
       - 'scripts/milestone-two/**'

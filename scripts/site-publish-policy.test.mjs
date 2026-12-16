@@ -25,12 +25,28 @@ function job(text, name) {
   return lines.slice(start, end).join('\n');
 }
 
-test('the publish job runs only for a push to main', () => {
+test('the publish job runs only for a push to main, and only the publish job can write', () => {
+  assert.match(site, /^permissions:\n {2}contents: read\n/m);
+  const jobNames = [...site.slice(site.indexOf('\njobs:')).matchAll(/^ {2}([\w-]+):\s*$/gm)].map(m => m[1]);
+  assert.ok(jobNames.includes('publish'));
+  for (const name of jobNames) {
+    const permissions = job(site, name).match(/^ {4}permissions:(.*)$/m);
+    if (permissions) assert.equal(permissions[1].trim(), '', `permissions of ${name} is a mapping`);
+  }
   const publish = job(site, 'publish');
   const condition = publish.match(/^ {4}if: (.*)$/m);
   assert.ok(condition, 'the publish job has a condition');
-  assert.match(condition[1], /github\.event_name == 'push'/);
-  assert.match(condition[1], /github\.ref == 'refs\/heads\/main'/);
+  assert.ok(condition[1].startsWith("github.event_name == 'push' && github.ref == 'refs/heads/main'"), condition[1]);
+  assert.doesNotMatch(condition[1], /\|\|/);
+});
+
+test('the policy test and the workflows start the site workflow when they change', () => {
+  const filters = [...site.matchAll(/^ {4}paths:\n((?: {6}- .*\n)+)/gm)].map(m => m[1]);
+  assert.equal(filters.length, 2, 'push and pull_request both filter paths');
+  for (const filter of filters) {
+    assert.match(filter, /- '\.github\/workflows\/\*\*'/);
+    assert.match(filter, /- 'scripts\/site-publish-policy\.test\.mjs'/);
+  }
 });
 
 test('the publish job writes the whole site at the root, never into a branch folder', () => {
