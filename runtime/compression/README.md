@@ -30,7 +30,7 @@ digest; encoded bytes and decoded digests are verified before serving.
 This negotiation is a policy for servers/offline hosting we control. GitHub
 Pages does not deploy these sidecars or this per-file policy. Pages may apply
 its own automatic gzip independently; `runtime/build/measure-pages.mjs` records
-the public preview's actual headers and encoded body counts separately.
+the actual headers of the public Pages site and encoded body counts separately.
 
 The workflow takes an explicit successful owned-build run ID, or selects a
 successful owned-build run of the exact current head and branch. Both selection
