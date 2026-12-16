@@ -1,3 +1,0 @@
-load("unicode-sniffer.lisp")$
-load("stringproc.lisp")$
-load("sregex.lisp")$
