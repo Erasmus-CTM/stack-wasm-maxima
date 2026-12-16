@@ -138,7 +138,7 @@ for (const record of [...records].sort((a, b) => b.fileBytes - a.fileBytes).slic
 const lines = [
   '# What GitHub Pages sends', '',
   `Base \`${BASE}\`, request \`Accept-Encoding: ${ACCEPT_ENCODING}\`, ${records.length} files; `
-    + 'each decoded body compared with the deployed site's files.', '',
+    + 'each decoded body compared with the files of the deployed site.', '',
   '| Extension | Content-Type | Content-Encoding | Files | Transfer MB | File MB |',
   '|---|---|---|---:|---:|---:|',
   ...groups.map(group => `| \`${group.extension}\` | ${group.contentType ?? '—'} | ${group.contentEncoding} | ${group.files} `

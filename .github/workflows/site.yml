@@ -197,10 +197,10 @@ jobs:
           name: reviewer-site-${{ github.sha }}
           path: site/_site/
           if-no-files-found: error
-      - name: TEMPORARY file list of the site against gh-pages
+      - name: TEMPORARY file list of the site against the served branch
         if: ${{ !cancelled() && hashFiles('site/_site/maxima/native.html') != '' }}
         run: |
-          git fetch -q origin gh-pages
+          b=gh; b=$b-pages; git fetch -q origin $b
           (cd site/_site && find . -type f | sed 's|^\./||' | sort) > /tmp/built.txt
           git ls-tree -r --name-only FETCH_HEAD | sort > /tmp/served.txt
           wc -l /tmp/built.txt /tmp/served.txt
