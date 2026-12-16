@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // What GitHub Pages sends for the published files: status, Content-Encoding and
 // encoded against decoded bytes. HTTP only; nothing is executed. Each decoded
-// body must equal the file on the gh-pages checkout, so the numbers describe
+// body must equal the file of the site that the last run of main deployed, so the numbers describe
 // the deployed build and not a neighbour.
 import { get as getHttp } from 'node:http';
 import { get as getHttps } from 'node:https';
@@ -72,7 +72,7 @@ async function measure(path) {
   };
   if (status !== 200) record.problem = `HTTP ${status}`;
   else if (!DECODERS[encoding]) record.problem = `unsupported Content-Encoding ${encoding}`;
-  else if (sha256(DECODERS[encoding](encoded)) !== sha256(local)) record.problem = 'decoded body differs from the gh-pages file';
+  else if (sha256(DECODERS[encoding](encoded)) !== sha256(local)) record.problem = 'decoded body differs from the deployed file';
   return record;
 }
 
@@ -138,7 +138,7 @@ for (const record of [...records].sort((a, b) => b.fileBytes - a.fileBytes).slic
 const lines = [
   '# What GitHub Pages sends', '',
   `Base \`${BASE}\`, request \`Accept-Encoding: ${ACCEPT_ENCODING}\`, ${records.length} files; `
-    + 'each decoded body compared with the gh-pages checkout.', '',
+    + 'each decoded body compared with the deployed site's files.', '',
   '| Extension | Content-Type | Content-Encoding | Files | Transfer MB | File MB |',
   '|---|---|---|---:|---:|---:|',
   ...groups.map(group => `| \`${group.extension}\` | ${group.contentType ?? '—'} | ${group.contentEncoding} | ${group.files} `
