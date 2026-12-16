@@ -1,6 +1,6 @@
 # Production selection and historical compiler experiments
 
-The runtime-v3 release registered `ecl-oz-maxima-oz` as production, retaining explicit legacy comparator choices. See [selection results](../../measurements/2026-10-25-maxima-oz-selection/README.md), the [collector repair](../../measurements/2026-10-25-maxima-oz-selection/gc-root-cause/README.md), and [release acceptance](PRODUCTION-ACCEPTANCE.md). The original experimental notes below describe earlier revisions.
+The runtime-v3 release registered `ecl-oz-maxima-oz` as production, retaining explicit legacy comparator choices. See [release acceptance](PRODUCTION-ACCEPTANCE.md). The selection results and the collector repair notes are no longer in this repository. The original experimental notes below describe earlier revisions.
 
 # Scoped ECL compiler experiments â€” local draft
 
@@ -41,7 +41,7 @@ The experimental `ecl-oz-maxima-oz` profile also sets `gcSpillPasses`. Plain
 `--spill-pointers` spills only pointer locals live after a call; a pointer
 waiting on the Wasm value stack for an enclosing call stays invisible to the
 collector, which caused the source validation failure recorded in
-`measurements/2026-10-25-maxima-oz-selection/gc-root-cause/`. The profile's
+the collector-repair notes of 25 October 2026. The profile's
 injected flags add `-sBINARYEN_EXTRA_PASSES=flatten,spill-pointers,...`, which
 Emscripten applies after the setting of the pinned ECL port, to the ECL, Maxima and compiled
 STACK phases. Compiler evidence requires that exact contiguous sequence, after
