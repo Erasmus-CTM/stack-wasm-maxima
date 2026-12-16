@@ -4,11 +4,13 @@ import https from 'node:https';
 import {gunzipSync,brotliDecompressSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
-const base='https://erasmus-ctm.github.io/stack-wasm-maxima/previews/research/2026-10-native-stack/maxima-runtime/';
+// The page this measured (a research preview, now removed) served the runtime copied from maxima-on-wasm.pages.dev; name the folder of a copy that is still served.
+if(!process.env.PAGES_RUNTIME_BASE)throw new Error('Set PAGES_RUNTIME_BASE to the maxima-runtime/ folder to measure (ending with /). The preview this script measured has been removed.');
+const base=process.env.PAGES_RUNTIME_BASE;
 const hash=body=>createHash('sha256').update(body).digest('hex');
 const report={schema:1,base,measuredAt:new Date().toISOString(),passed:false,assets:[],
  toolchain:{node:process.version,zlib:process.versions.zlib,platform:process.platform,arch:process.arch},
- scope:'Read-only observation of the existing public GitHub Pages preview. These response headers/body counts do not establish deployment of CTM gzip/Brotli sidecars. The tested sidecar negotiation is for servers/offline hosting under our control.'};
+ scope:'Read-only observation of a public GitHub Pages runtime folder. These response headers/body counts do not establish deployment of CTM gzip/Brotli sidecars. The tested sidecar negotiation is for servers/offline hosting under our control.'};
 const request=url=>new Promise((resolve,reject)=>{
  const req=https.get(url,{headers:{'Accept-Encoding':'br, gzip','User-Agent':'CTM-runtime-encoding-measurement'}},res=>{
   const chunks=[];let length=0;
