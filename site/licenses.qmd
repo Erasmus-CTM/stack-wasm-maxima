@@ -22,12 +22,9 @@ Everything below was checked on 2026-10-22 and 2026-10-23 against the files
 deployed on this site; the runtime section was updated on 2026-10-26, when the
 site switched to the runtime release `runtime-v3`, and again on 2026-12-14, when it
 moved to `runtime-v4`; that update was checked against the release's own sources
-archive, `BUILD-NOTICES.md`, licence texts and runtime files. Older preview copies of
-research branches under `previews/research/` (`2026-10-native-stack` and
-`2026-10-runtime-feasibility`), where still present, serve the earlier runtime
-copied from <https://maxima-on-wasm.pages.dev/>;
-[the previous version of this page](https://github.com/Erasmus-CTM/stack-wasm-maxima/blob/64d02c43d839ac6e8f9fb686b7c618f8a292901f/site/licenses.qmd)
-describes that runtime, gnuplot included. "Evidence" means a notice inside a shipped file, a licence file in the
+archive, `BUILD-NOTICES.md`, licence texts and runtime files. The earlier runtime,
+copied from <https://maxima-on-wasm.pages.dev/> and no longer served,
+is described, gnuplot included, in [the previous version of this page](https://github.com/Erasmus-CTM/stack-wasm-maxima/blob/64d02c43d839ac6e8f9fb686b7c618f8a292901f/site/licenses.qmd). "Evidence" means a notice inside a shipped file, a licence file in the
 upstream source tree at the stated version, or both. Where neither could be
 found the entry says so.
 
@@ -256,8 +253,8 @@ LLGPL files (`mring.lisp` here, `maxmin.lisp` and `nummod.lisp` above) are cover
 
 - Not served since the switch to `runtime-v2`: that release and later ones are built without
   plotting (`libgnuplot.so` and `maxima-plot.fas` are omitted). The licence text
-  [`LICENSES/gnuplot.txt`](LICENSES/gnuplot.txt) stays for older preview copies,
-  which still serve the earlier deployed build; the
+  [`LICENSES/gnuplot.txt`](LICENSES/gnuplot.txt) stays because the
+  earlier deployed build served it; the
   [previous version of this page](https://github.com/Erasmus-CTM/stack-wasm-maxima/blob/64d02c43d839ac6e8f9fb686b7c618f8a292901f/site/licenses.qmd#gnuplot)
   has the notes on that build.
 
@@ -307,7 +304,7 @@ HELM materials, which are under Creative Commons Attribution-NonCommercial 4.0.
 |---|---|---|---|---|
 | STACK Maxima libraries | the 77 files embedded in [`stack-sources.json`](stack-sources.json) (`stack/maxima/*.mac`, `*.lisp`, `contrib/`), which the runtime loads | `33383047af39c204bf4442802a058f8b918b2b1b` | GPL version 3 per STACK's `COPYING.txt` and `License.md` ([GPL-3.0 text](LICENSES/GPL-3.0-or-later.txt)); the file headers differ, see [notes](#stack-notes) | [`stack/maxima`](https://github.com/maths/moodle-qtype_stack/tree/33383047af39c204bf4442802a058f8b918b2b1b/stack/maxima) |
 | STACK-MP-lite parser | `native/stack-parser.js` (the file `corsscripts/stackmplite.js`, wrapped; see `native/input-provenance.json`) | same | GPL-3.0-or-later from its header ("either version 3 of the License, or (at your option) any later version"; copyright 2025 Matti Harjula, Aalto University; [GPL-3.0 text](LICENSES/GPL-3.0-or-later.txt)) | [`corsscripts/stackmplite.js`](https://github.com/maths/moodle-qtype_stack/blob/33383047af39c204bf4442802a058f8b918b2b1b/corsscripts/stackmplite.js) |
-| STACK JSXGraph bindings | shared content-addressed module under `native/boards/assets/`, byte-identical to the upstream file (inlined in legacy previews) | same | GPL-3.0-or-later from its `@license` line ("GNU GPL v3 or later"; copyright 2023 Aalto University; [GPL-3.0 text](LICENSES/GPL-3.0-or-later.txt)) | [`corsscripts/stackjsxgraph.js`](https://github.com/maths/moodle-qtype_stack/blob/33383047af39c204bf4442802a058f8b918b2b1b/corsscripts/stackjsxgraph.js) |
+| STACK JSXGraph bindings | shared content-addressed module under `native/boards/assets/`, byte-identical to the upstream file | same | GPL-3.0-or-later from its `@license` line ("GNU GPL v3 or later"; copyright 2023 Aalto University; [GPL-3.0 text](LICENSES/GPL-3.0-or-later.txt)) | [`corsscripts/stackjsxgraph.js`](https://github.com/maths/moodle-qtype_stack/blob/33383047af39c204bf4442802a058f8b918b2b1b/corsscripts/stackjsxgraph.js) |
 | STACK data extracted for input handling and feedback | `native/input-rules.json`, `native/feedback-messages.json` (sources and hashes in `native/input-provenance.json` and `native/feedback-provenance.json`) | same | derived from STACK files; GPL version 3 under STACK's `COPYING.txt` (the English language file `lang/en/qtype_stack.php`, the source of the messages, has a GPL "version 3 ... or (at your option) any later version" header) | [`lang/en/qtype_stack.php`](https://github.com/maths/moodle-qtype_stack/blob/33383047af39c204bf4442802a058f8b918b2b1b/lang/en/qtype_stack.php) |
 | STACK sample questions | `maxima/questions/corpus/` (35 unchanged exports, with [COPYING.txt](maxima/questions/corpus/COPYING.txt)), `maxima/questions/corrected/` (four corrected derivatives), `maxima/questions/upstream/algmap-6-1.xml` | `10d323311b7f39fb7b092dd10ce75f7d8632f525` | [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt); each export names its authors | [`samplequestions/stacklibrary`](https://github.com/maths/moodle-qtype_stack/tree/10d323311b7f39fb7b092dd10ce75f7d8632f525/samplequestions/stacklibrary); per-file paths in `maxima/questions/corpus/manifest.json` |
 | STACK HELM questions | `maxima/questions/upstream/bodmas.xml`, `maxima/questions/upstream/rounding-three-dp.xml` (test data, unchanged) | `10d323311b7f39fb7b092dd10ce75f7d8632f525` | [CC-BY-NC-4.0](LICENSES/CC-BY-NC-4.0.txt) (NonCommercial) | `maxima/questions/upstream/sources.json` |
@@ -335,8 +332,8 @@ HELM materials, which are under Creative Commons Attribution-NonCommercial 4.0.
 
 | Component | Where on this site | Version | Licence | Source |
 |---|---|---|---|---|
-| JSXGraph | shared content-addressed script under `native/boards/assets/`, extracted from the pinned renderer (inlined in legacy previews) | 1.14.1 | [LGPL-3.0-or-later](LICENSES/LGPL-3.0-or-later.txt) or [MIT](LICENSES/MIT.txt) ([JSXGraph's LICENSE.MIT](LICENSES/JSXGraph-LICENSE.MIT.txt)), at the user's choice | [jsxgraph v1.14.1](https://github.com/jsxgraph/jsxgraph/tree/v1.14.1) (`51c9777855dcce87a89a31587c8797fb60893ab0`) |
-| jsxgraph-quarto (the assessment-bridge and graph-editor scripts that its Quarto filter writes into the pages) | inlined into the reusable board templates (and legacy preview pages) | `ba2daa52fa6b1c65b37322bca3f02643e31a688e` | [MIT](LICENSES/MIT.txt), copyright 2026 JSXGraph group, Center for Mobile Learning with Digital Technology, University of Bayreuth ([its LICENSE](LICENSES/jsxgraph-quarto-LICENSE.txt)) | [jsxgraph-quarto](https://github.com/jsxgraph/jsxgraph-quarto/tree/ba2daa52fa6b1c65b37322bca3f02643e31a688e) |
+| JSXGraph | shared content-addressed script under `native/boards/assets/`, extracted from the pinned renderer | 1.14.1 | [LGPL-3.0-or-later](LICENSES/LGPL-3.0-or-later.txt) or [MIT](LICENSES/MIT.txt) ([JSXGraph's LICENSE.MIT](LICENSES/JSXGraph-LICENSE.MIT.txt)), at the user's choice | [jsxgraph v1.14.1](https://github.com/jsxgraph/jsxgraph/tree/v1.14.1) (`51c9777855dcce87a89a31587c8797fb60893ab0`) |
+| jsxgraph-quarto (the assessment-bridge and graph-editor scripts that its Quarto filter writes into the pages) | inlined into the reusable board templates | `ba2daa52fa6b1c65b37322bca3f02643e31a688e` | [MIT](LICENSES/MIT.txt), copyright 2026 JSXGraph group, Center for Mobile Learning with Digital Technology, University of Bayreuth ([its LICENSE](LICENSES/jsxgraph-quarto-LICENSE.txt)) | [jsxgraph-quarto](https://github.com/jsxgraph/jsxgraph-quarto/tree/ba2daa52fa6b1c65b37322bca3f02643e31a688e) |
 
 Each board template links the same shared stylesheet under `native/boards/assets/`
 (SHA-256 `58ff5704eb9bb8db66e8b002d01c44a6ddfe0ced7f887ab2ef602feff2f3c0f6`). It is
@@ -357,8 +354,7 @@ and Peter Wilfahrt.
 The reusable native board documents link shared JSXGraph JavaScript/CSS and
 STACK binding modules under `native/boards/assets/`. These resources are
 extracted byte for byte from the pinned renderer; original licence headers
-remain intact. The table above also describes legacy preview copies, where
-those same files remain inlined.
+remain intact.
 
 Native board MathJax and its original speech worker, mathmaps and dynamic font
 ranges are served locally. The build reuses canonical CTM archive integrity and

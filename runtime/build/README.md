@@ -109,8 +109,7 @@ and simple call controls retain result equality checks. A retained-object/forced
 GC smoke is additional evidence; Wasm linear-memory capacity is not live heap.
 No internet-performance or statistical speed claim follows from these trials.
 
-`measure-pages.mjs` independently observes the public Pages preview's actual
-response encodings and encoded body sizes for .wasm/.so/.fas. Pages' own
+What GitHub Pages sends for the published runtime (response encodings and encoded body sizes) is not part of this acceptance run; `.github/workflows/pages-encoding.yml` measures it on the site that main serves. Pages' own
 automatic compression is distinct from the tested CTM sidecar negotiation,
 which is a server/offline policy and is not deployed by this PR. No page,
 frontend, hosting, tag or release is published. AC merges and creates tags.

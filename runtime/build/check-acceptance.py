@@ -175,9 +175,6 @@ def main():
                 assert len(smoke['plotting']) == 4
                 assert all('CTM plotting unavailable; use JSXGraph' in row['diagnostic'] and row['afterError'] == 42 for row in smoke['plotting'])
                 assert not any(row['pathname'].endswith(tuple('/'+p for p in config['omittedRuntimePaths'])) for row in sample['requests'])
-        pages = read(OUT / 'public-pages-encoding.json')
-        assert pages['passed'] and len(pages['assets']) == 3
-        assert all(row['status']==200 and row['url'].startswith('https://erasmus-ctm.github.io/') for row in pages['assets'])
 
         report['artifactManifestSha256'] = artifact_sha
         report['browserReportSha256'] = browser_sha
@@ -187,7 +184,6 @@ def main():
         report['sourceIntegrity'] = source_integrity
         report['compilerEvidenceSha256'] = digest(artifact_path.parent / 'logs/compiler-experiment.json')
         report['configuration'] = config
-        report['publicPagesEncodings'] = pages['assets']
         report['plotDiagnostic'] = diagnostic
         report['environment'] = environment
         if profile['name'] == 'ecl-oz-maxima-oz':
