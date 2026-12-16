@@ -208,6 +208,7 @@ jobs:
           comm -23 /tmp/built.txt /tmp/served.txt > /tmp/only-built.txt
           echo "::notice title=only on the served branch ($(wc -l < /tmp/only-served.txt))::$(head -40 /tmp/only-served.txt | tr '\n' ' ')"
           echo "::notice title=only in the built site ($(wc -l < /tmp/only-built.txt))::$(head -40 /tmp/only-built.txt | tr '\n' ' ')"
+          echo "ONLY-SERVED-BEGIN"; cat /tmp/only-served.txt; echo "ONLY-SERVED-END"; echo "ONLY-BUILT-BEGIN"; cat /tmp/only-built.txt; echo "ONLY-BUILT-END"
           echo "::notice title=counts::built $(wc -l < /tmp/built.txt) served $(wc -l < /tmp/served.txt)"
       - name: Pages artifact of the tested site (the deploy job takes it as it is)
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('site/_site/maxima/native.html') != '' }}
