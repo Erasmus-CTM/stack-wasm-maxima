@@ -148,8 +148,8 @@
     },
     {
       "path": "maxima/native.html",
-      "sourceSha256": "0ec572c67582a04beeff2c113f19ba945ce0d03f835a69a5d852b122b5a34842",
-      "materializedSha256": "4a79663b7a82861fab444a84c167c4a69a8e9a1882784a8576d72753939e0bad",
+      "sourceSha256": "ea691a2f6024bb95c410f18ebda9a2f4deb077c914aabbb63f62b082bcf76760",
+      "materializedSha256": "385e8a5d385c1146cabb1c419c48e636efee6c27436a7822bbcfa4f4b7b49363",
       "runtime": "native/boards/mathjax/npm/mathjax@3.2.2/es5/tex-chtml.js",
       "existingLoader": []
     },
