@@ -153,24 +153,17 @@ def main():
         timings = read(OUT / 'timings.json')
         from timing_evidence import validate_workload
         validate_workload(timings,browser)
-        assert timings['passed'] and len(timings['samples']) == 12
-        assert {(r['candidate'], r['repetition'],r['mode']) for r in timings['samples']} == {(candidate,n,mode) for candidate in ('owned','deployed','baseline') for n in (1,2) for mode in ('cold','warm-profile-reload')}
+        assert timings['passed'] and len(timings['samples']) == 8
+        assert {(r['candidate'], r['repetition'],r['mode']) for r in timings['samples']} == {(candidate,n,mode) for candidate in ('owned','baseline') for n in (1,2) for mode in ('cold','warm-profile-reload')}
         baseline_pin = read(ROOT / 'runtime/build/baseline.json')
         assert timings['baseline']['runtimeBuild']['manifestSha256'] == baseline_pin['manifestSha256']
         assert timings['baseline']['runtimeBuild']['sourcePins'] == baseline_pin['sourcePins']
         assert assets(timings['owned']['runtimeAssets'], 'fileBytes') == owned_assets
         assert timings['owned']['runtimeBuild']['manifestSha256'] == artifact_sha
         assert timings['owned']['runtimeBuild']['sourcePins'] == pins
-        baseline = read(ROOT / '.cache/runtime-build/deployed-demo/stack-sources.json')
-        assert timings['deployed']['runtimeBuild'] is None
-        assert timings['deployed']['runtimeAssets'] == baseline['runtimeAssets']
-        assert all(row['sourceURL'].startswith('https://maxima-on-wasm.pages.dev/') for row in baseline['runtimeAssets'])
-        from timing_evidence import informational_deployed_failure
         baseline_version = next(row['version'] for row in baseline_pin['sourcePins']['sources'] if row['name'] == 'maxima')
         for sample in timings['samples']:
-            if informational_deployed_failure(timings, sample):
-                continue
-            assert sample['initialization']['maximaVersion'] == (pinned_version if sample['candidate'] == 'owned' else baseline_version if sample['candidate'] == 'baseline' else sample['initialization']['maximaVersion'])
+            assert sample['initialization']['maximaVersion'] == (pinned_version if sample['candidate'] == 'owned' else baseline_version)
             assert len(sample['nativeCalls']) == 3
             assert {row['operation'] for row in sample['nativeCalls']} == {'prepare','validate','prt'}
             assert all(row['result'] == row['expected'] for row in sample['nativeCalls'])
