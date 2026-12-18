@@ -43,6 +43,9 @@ concurrency:
 
 jobs:
   site:
+    # A deploy-only retry must reuse the successful build’s artifact.
+    outputs:
+      site: github-pages-${{ github.run_attempt }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -197,6 +200,13 @@ jobs:
           name: reviewer-site-${{ github.sha }}
           path: site/_site/
           if-no-files-found: error
+      - name: Pages artifact of the tested site (the deploy job takes it as it is)
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('site/_site/maxima/native.html') != '' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          # The attempt is in the name, so a re-run does not meet the artifact of the first attempt.
+          name: github-pages-${{ github.run_attempt }}
+          path: site/_site/
       - name: Upload browser evidence
         uses: actions/upload-artifact@v7
         if: always()
@@ -216,7 +226,10 @@ jobs:
             test-results/milestone-three/
           if-no-files-found: warn
 
-  publish:
+  # The tested site goes to GitHub Pages through the Actions deploy, in the
+  # github-pages environment (its deployment branches are set to main only). This
+  # job alone can write Pages; it has no checkout and no repository token.
+  deploy:
     needs: site
     # Only a push to main publishes. Branches (research/**) and pull requests build and
     # test the site and publish nothing: every site of the organisation shares one
@@ -226,89 +239,58 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
-      contents: write
       pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     concurrency:
       group: stack-maxima-pages
       cancel-in-progress: false
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check branch source under publication lock
+      # A run for an older commit of main must not deploy over a newer one. The head of
+      # main is read without a token.
+      - name: Check that this commit is still the head of main
         id: head
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const branch = 'main';
-            const {data} = await github.rest.git.getRef({
-              ...context.repo, ref: `heads/${branch}`
-            });
-            let current = data.object.sha === context.sha;
-            if (!current) {
-              const {data: comparison} = await github.rest.repos.compareCommitsWithBasehead({
-                ...context.repo, basehead: `${context.sha}...${data.object.sha}`
-              });
-              // The milestone suite may archive reports during this build.
-              current = comparison.status === 'ahead' && comparison.files.length > 0 &&
-                comparison.files.length < 300 && comparison.files.every(file =>
-                  file.filename.startsWith('reports/milestone-two/') &&
-                  (!file.previous_filename || file.previous_filename.startsWith('reports/milestone-two/')));
-            }
-            core.setOutput('current', String(current));
-      - uses: actions/download-artifact@v7
+        run: |
+          head=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" refs/heads/main | cut -f1)
+          test -n "$head" || { echo "::error::could not read the head of main"; exit 1; }
+          if [ "$head" = "$GITHUB_SHA" ]; then echo current=true >> "$GITHUB_OUTPUT"; echo "Deploying $GITHUB_SHA"
+          else echo current=false >> "$GITHUB_OUTPUT"; echo "Not deploying $GITHUB_SHA: main is now $head"; fi
+      - id: deployment
         if: steps.head.outputs.current == 'true'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.site.outputs.site }}
+
+  # The public pages against the tested artifact, with the same browser checks.
+  verify:
+    needs: [site, deploy]
+    if: needs.deploy.outputs.page_url != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v7
         with:
           name: reviewer-site-${{ github.sha }}
           path: reviewer-site
-      - name: Publish only the tested Quarto output
-        if: steps.head.outputs.current == 'true'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: reviewer-site
-          publish_branch: gh-pages
-          destination_dir: .
-          # Kept on purpose for now: the folders that earlier runs of research branches
-          # published stay on gh-pages until their owner decides to remove them.
-          keep_files: true
-      - name: Request deployment of the published Pages branch
-        id: pages
-        if: steps.head.outputs.current == 'true'
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const {owner, repo} = context.repo;
-            const {data: pages} = await github.rest.repos.getPages({owner, repo});
-            if (pages.build_type !== 'legacy' || pages.source?.branch !== 'gh-pages') {
-              throw new Error('Expected the activated gh-pages branch publishing source.');
-            }
-            const {data: published} = await github.rest.git.getRef({owner, repo, ref: 'heads/gh-pages'});
-            await github.rest.repos.requestPagesBuild({owner, repo});
-            let built = false;
-            for (let attempt = 0; attempt < 60; attempt++) {
-              const {data: build} = await github.rest.repos.getLatestPagesBuild({owner, repo});
-              if (build.commit === published.object.sha && build.status === 'built') { built = true; break; }
-              if (build.commit === published.object.sha && build.status === 'errored') throw new Error(build.error?.message || 'Pages build failed');
-              await new Promise(resolve => setTimeout(resolve, 5000));
-            }
-            if (!built) throw new Error('Pages deployment did not finish in five minutes.');
-            const base = `${pages.html_url.replace(/\/$/, '')}/`;
-            core.setOutput('base', base);
-            core.summary.addLink('Backend comparison page', `${base}maxima/examples.html`);
-            await core.summary.write();
       - uses: actions/checkout@v7
-        if: steps.head.outputs.current == 'true'
         with:
           persist-credentials: false
           path: verifier-source
       - uses: actions/setup-node@v7
-        if: steps.head.outputs.current == 'true'
         with:
           node-version: '24'
       - name: Verify the deployed page with the same browser checks
-        if: steps.head.outputs.current == 'true'
         env:
-          REVIEWER_URL: ${{ steps.pages.outputs.base }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
         working-directory: verifier-source
         run: |
+          export REVIEWER_URL="${PAGE_URL%/}/"
           npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium
           node --input-type=module <<'JS'
