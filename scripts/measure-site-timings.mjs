@@ -16,7 +16,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const siteRoot = process.env.TIMING_SITE_ROOT ? resolve(process.env.TIMING_SITE_ROOT) : null;
 const app = siteRoot ? await serveDemo({ root: siteRoot }) : null;
 const pageURL = app ? new URL('maxima/examples.html', app.baseURL)
-  : new URL(process.env.TIMING_PAGE_URL || 'https://erasmus-ctm.github.io/stack-wasm-maxima/previews/research/2026-10-native-stack/maxima/examples.html');
+  : new URL(process.env.TIMING_PAGE_URL || 'https://erasmus-ctm.github.io/stack-wasm-maxima/maxima/examples.html');
 if (!app) {
   assert.equal(pageURL.origin, 'https://erasmus-ctm.github.io');
   assert.ok(pageURL.pathname.startsWith('/stack-wasm-maxima/'));

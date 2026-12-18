@@ -83,22 +83,25 @@ spill-pointers are unchanged; compiler optimization follows in a separate PR.
 ## Measurements and comparator isolation
 
 The "deployed" runtime is the third-party site `maxima-on-wasm.pages.dev`, which
-can be redeployed at any time; its files were hashed once, on 21 October 2026.
-A build never depends on it: `validate-probes.sh` and the timing-comparator
-staging run with `CTM_DEPLOYED_DRIFT=informational`. A file that no longer
+can be redeployed at any time and no longer serves the runtime that was
+hashed on 21 October 2026. It is not a timing comparator any more: the timing
+trials below compare the frozen owned baseline with the current owned runtime
+only. What remains is the probe comparison with that site in `validate-probes.sh`,
+which runs with `CTM_DEPLOYED_DRIFT=informational`: a file that no longer
 matches the record is served as found, listed in `deployed-status.json` and
-`deployed-drift.json` with both hashes, and reported as a warning. The probe
-comparison with the deployed site is likewise recorded, not required. The owned
-candidates keep every check; a changed owned file is still fatal. Without the
-setting, a mismatch is still an error.
+`deployed-drift.json` with both hashes, and reported as a warning, and the
+comparison is recorded, not required. The owned candidates keep every check; a
+changed owned file is still fatal. Without the setting, a mismatch is still an
+error. Timing reports made while the deployed runtime was still a comparator
+(with `deployed` samples) stay readable by `timing_evidence.py`.
 
 The old fully validated owned build is frozen by exact manifest/artifact hashes
 and original pins in `baseline.json`. Every manifested byte and its acceptance
 record are checked. Only the explicit comparator staging option admits that
 historical pin set; current candidates must match current pins/configuration.
 
-Two alternating-order trials on each runner compare deployed, historical owned
-and current runtimes under the same gzip-6 local server policy. Every trial
+Two alternating-order trials on each runner compare the historical owned
+and the current runtimes under the same gzip-6 local server policy. Every trial
 records a fresh profile and a page reload in the same profile/context and live
 origin with a new worker/session. Reload request deltas/readiness are separate
 from warm calls. Real captured native-rational prepare/validate/PRT programs
@@ -106,8 +109,7 @@ and simple call controls retain result equality checks. A retained-object/forced
 GC smoke is additional evidence; Wasm linear-memory capacity is not live heap.
 No internet-performance or statistical speed claim follows from these trials.
 
-`measure-pages.mjs` independently observes the public Pages preview's actual
-response encodings and encoded body sizes for .wasm/.so/.fas. Pages' own
+What GitHub Pages sends for the published runtime (response encodings and encoded body sizes) is not part of this acceptance run; `.github/workflows/pages-encoding.yml` measures it on the site that main serves. Pages' own
 automatic compression is distinct from the tested CTM sidecar negotiation,
 which is a server/offline policy and is not deployed by this PR. No page,
 frontend, hosting, tag or release is published. AC merges and creates tags.

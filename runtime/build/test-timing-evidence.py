@@ -20,7 +20,7 @@ class WorkloadEvidence(unittest.TestCase):
             browser['programs'] += [{'operation':'other'} for _ in range(313)]
             programs=captured_workload(browser)
             timing={'passed':True,'owned':{'runtimeBuild':{'manifestSha256':'a'*64}},'nativePrograms':programs,
-                    'samples':[{'candidate':candidate,'repetition':n,'mode':mode,'ok':True,'nativeCalls':[{**row,'result':row['expected'],'elapsedMs':1} for row in programs]} for candidate in ['baseline','deployed','owned'] for n in [1,2] for mode in ['cold','warm-profile-reload']]}
+                    'samples':[{'candidate':candidate,'repetition':n,'mode':mode,'ok':True,'nativeCalls':[{**row,'result':row['expected'],'elapsedMs':1} for row in programs]} for candidate in ['baseline','owned'] for n in [1,2] for mode in ['cold','warm-profile-reload']]}
             def save(t=timing,b=browser):
                 timing_path.write_text(json.dumps(t));browser_path.write_text(json.dumps(b))
                 return {'timingReportSha256':digest(timing_path.read_bytes()),'browserReportSha256':digest(browser_path.read_bytes())}
@@ -47,6 +47,29 @@ class WorkloadEvidence(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):verify_workload_files(timing_path,browser_path,accepted,'a'*64)
             accepted=save();del accepted['timingReportSha256']
             with self.assertRaises(KeyError):verify_workload_files(timing_path,browser_path,accepted,'a'*64)
+
+    def test_the_current_sample_set_is_the_baseline_and_the_owned_runtime(self):
+        browser={'passed':True,'manifest':{'questions':[{'id':'native-rational','question':{'name':'Pinned rational'}}]},
+                 'programs':[{'operation':op,'question':'Pinned rational','expression':'captured_'+op+'(real_question)','result':[op,42]} for op in ['prepare','validate','prt']]}
+        browser['programs'] += [{'operation':'other'} for _ in range(313)]
+        programs=captured_workload(browser)
+        def sample(candidate,n,mode):
+            return {'candidate':candidate,'repetition':n,'mode':mode,'ok':True,'nativeCalls':[{**row,'result':row['expected'],'elapsedMs':1} for row in programs]}
+        def report(candidates):
+            return {'passed':True,'nativePrograms':programs,'samples':[sample(c,n,m) for c in candidates for n in [1,2] for m in ['cold','warm-profile-reload']]}
+        validate_workload(report(['baseline','owned']),browser)
+        for incomplete in (report(['owned']),report(['baseline']),report(['baseline','owned','other'])):
+            with self.assertRaises(AssertionError):validate_workload(incomplete,browser)
+        short=report(['baseline','owned']);short['samples'].pop()
+        with self.assertRaises(AssertionError):validate_workload(short,browser)
+
+    def test_a_report_made_with_the_deployed_runtime_still_validates(self):
+        browser={'passed':True,'manifest':{'questions':[{'id':'native-rational','question':{'name':'Pinned rational'}}]},
+                 'programs':[{'operation':op,'question':'Pinned rational','expression':'captured_'+op+'(real_question)','result':[op,42]} for op in ['prepare','validate','prt']]}
+        browser['programs'] += [{'operation':'other'} for _ in range(313)]
+        programs=captured_workload(browser)
+        samples=[{'candidate':c,'repetition':n,'mode':m,'ok':True,'nativeCalls':[{**row,'result':row['expected'],'elapsedMs':1} for row in programs]} for c in ['baseline','deployed','owned'] for n in [1,2] for m in ['cold','warm-profile-reload']]
+        validate_workload({'passed':True,'nativePrograms':programs,'samples':samples},browser)
 
     def test_third_party_deployed_failure_is_informational_only_when_recorded_as_such(self):
         browser={'passed':True,'manifest':{'questions':[{'id':'native-rational','question':{'name':'Pinned rational'}}]},
