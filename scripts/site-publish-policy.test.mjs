@@ -72,8 +72,9 @@ test('the Pages artifact is the tested site, made only for a push to main, named
   assert.match(step, /if: \$\{\{ success\(\) && /, 'the upload follows only a successful job');
   assert.doesNotMatch(step, /!cancelled\(\)/);
   const name = step.match(/^ {10}name: (.*)$/m);
+  assert.ok(job(site, 'site').includes(`outputs:\n      site: ${name[1]}`));
   assert.ok(name && name[1].includes('${{ github.run_attempt }}'), 'the artifact name carries the attempt');
-  assert.ok(deployStep().includes(`artifact_name: ${name[1]}`), 'deploy-pages reads the same artifact name');
+  assert.ok(deployStep().includes('artifact_name: ${{ needs.site.outputs.site }}'), 'deploy-pages reads the same artifact name');
   assert.equal(site.split('upload-pages-artifact').length - 1, 1);
   assert.match(step, /upload-pages-artifact@v5/);
 });
