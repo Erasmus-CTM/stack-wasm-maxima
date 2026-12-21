@@ -22,7 +22,7 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 STACK_REVISION = "33383047af39c204bf4442802a058f8b918b2b1b"
 CHECKERS_REVISION = "c366f175aba6b62caa628bc60f57bb1167fc087b"
-JSXGRAPH_REVISION = "ba2daa52fa6b1c65b37322bca3f02643e31a688e"
+JSXGRAPH_REVISION = "7a6cc3580b95a7bfc672ee87c03e98ff172a1c3a"
 UPSTREAM = "samplequestions/stacklibrary/Doc-Examples/Specialist-Tools-Docs/JSXgraphs/"
 BOARD = re.compile(r"\[\[jsxgraph\b((?:\"[^\"]*\"|'[^']*'|[^\]])*)\]\](.*?)\[\[/jsxgraph\]\]", re.S)
 ESCAPE = re.compile(r"\[\[escape\s+value=([\"'])(.*?)\1\s*/\]\]", re.S)
