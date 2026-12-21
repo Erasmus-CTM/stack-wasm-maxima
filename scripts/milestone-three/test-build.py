@@ -10,6 +10,8 @@ import re
 import unittest
 from xml.etree import ElementTree as ET
 
+import yaml
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CHECKERS_SOURCE = Path(os.environ.get("CTM_CHECKERS_SOURCE", ROOT / ".m3-sources/ctm-checkers")).resolve()
@@ -29,6 +31,22 @@ importer = module("native_structural_reader", CHECKERS_SOURCE / "src/ctm_checker
 
 
 class NativeBuild(unittest.TestCase):
+    def test_jsxgraph_renderer_pin_matches_site_and_builds(self):
+        revision = "7a6cc3580b95a7bfc672ee87c03e98ff172a1c3a"  # renderer with JSXGraph 1.14.4
+        self.assertEqual(compiler.JSXGRAPH_REVISION, revision)
+        licenses = (ROOT / "site/licenses.qmd").read_text(encoding="utf-8")
+        self.assertIn(f"https://github.com/jsxgraph/jsxgraph-quarto/tree/{revision})", licenses)
+        checkouts = set()
+        for path in (ROOT / ".github/workflows").glob("*.yml"):
+            workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+            for name, job in workflow["jobs"].items():
+                for step in job.get("steps", []):
+                    inputs = step.get("with", {})
+                    if inputs.get("repository") == "jsxgraph/jsxgraph-quarto":
+                        self.assertEqual(inputs.get("ref"), revision, f"{path.name}: {name}")
+                        checkouts.add(path.name)
+        self.assertIn("site.yml", checkouts)
+
     def test_python_nodes_preserve_options_edges_and_authored_scores(self):
         body = compiler.authored_question("Mixed", compiler.POINT_PROMPT, "[2,2]", mixed=True, python="positive_x")
         q = compiler.compile_question(body, importer, "mixed", python=True)

@@ -332,17 +332,17 @@ HELM materials, which are under Creative Commons Attribution-NonCommercial 4.0.
 
 | Component | Where on this site | Version | Licence | Source |
 |---|---|---|---|---|
-| JSXGraph | shared content-addressed script under `native/boards/assets/`, extracted from the pinned renderer | 1.14.1 | [LGPL-3.0-or-later](LICENSES/LGPL-3.0-or-later.txt) or [MIT](LICENSES/MIT.txt) ([JSXGraph's LICENSE.MIT](LICENSES/JSXGraph-LICENSE.MIT.txt)), at the user's choice | [jsxgraph v1.14.1](https://github.com/jsxgraph/jsxgraph/tree/v1.14.1) (`51c9777855dcce87a89a31587c8797fb60893ab0`) |
-| jsxgraph-quarto (the assessment-bridge and graph-editor scripts that its Quarto filter writes into the pages) | inlined into the reusable board templates | `ba2daa52fa6b1c65b37322bca3f02643e31a688e` | [MIT](LICENSES/MIT.txt), copyright 2026 JSXGraph group, Center for Mobile Learning with Digital Technology, University of Bayreuth ([its LICENSE](LICENSES/jsxgraph-quarto-LICENSE.txt)) | [jsxgraph-quarto](https://github.com/jsxgraph/jsxgraph-quarto/tree/ba2daa52fa6b1c65b37322bca3f02643e31a688e) |
+| JSXGraph | shared content-addressed script under `native/boards/assets/`, extracted from the pinned renderer | 1.14.4 | [LGPL-3.0-or-later](LICENSES/LGPL-3.0-or-later.txt) or [MIT](LICENSES/MIT.txt) ([JSXGraph's LICENSE.MIT](LICENSES/JSXGraph-LICENSE.MIT.txt)), at the user's choice | [jsxgraph v1.14.4](https://github.com/jsxgraph/jsxgraph/tree/v1.14.4) (`d4ca3bbe23454f51c22f9814cc1e76449f6b7c18`) |
+| jsxgraph-quarto (the assessment-bridge and graph-editor scripts that its Quarto filter writes into the pages) | inlined into the reusable board templates | `7a6cc3580b95a7bfc672ee87c03e98ff172a1c3a` | [MIT](LICENSES/MIT.txt), copyright 2026 JSXGraph group, Center for Mobile Learning with Digital Technology, University of Bayreuth ([its LICENSE](LICENSES/jsxgraph-quarto-LICENSE.txt)) | [jsxgraph-quarto](https://github.com/jsxgraph/jsxgraph-quarto/tree/7a6cc3580b95a7bfc672ee87c03e98ff172a1c3a) |
 
 Each board template links the same shared stylesheet under `native/boards/assets/`
-(SHA-256 `58ff5704eb9bb8db66e8b002d01c44a6ddfe0ced7f887ab2ef602feff2f3c0f6`). It is
-identical to `distrib/jsxgraph.css` of JSXGraph v1.14.1 and starts with the same
-header as the script (JSXGraph 1.14.1, dual licence LGPL-3.0-or-later or MIT), so the
+(SHA-256 `03899cf509a058c131b898f3ffaf01e99f26bd91c681515647c76ded470562ee`). It is
+identical to `distrib/jsxgraph.css` of JSXGraph v1.14.4 and starts with the same
+header as the script (JSXGraph 1.14.4, dual licence LGPL-3.0-or-later or MIT), so the
 JSXGraph row covers it too.
 
 The shared JSXGraph file (SHA-256
-`b6ebd07421e560431b888efeb472cfb7f2cfc495a853200963f97d2c28e6e474`) starts with
+`b45b9040a63b888f90eefb3514f47b25be94e0f785379452ccacffcf924e26b6`) starts with
 JSXGraph's own copyright and licence header, which offers the two licences above,
 and it includes a UTF-8 decoder by Bjoern Hoehrmann (MIT permission notice,
 reproduced in that header). Copyright 2008-2026 Matthias Ehmann, Michael

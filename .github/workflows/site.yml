@@ -98,7 +98,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: jsxgraph/jsxgraph-quarto
-          ref: ba2daa52fa6b1c65b37322bca3f02643e31a688e
+          ref: 7a6cc3580b95a7bfc672ee87c03e98ff172a1c3a
           path: .site-sources/jsxgraph-quarto
           persist-credentials: false
       - uses: actions/checkout@v7
